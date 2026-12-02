@@ -11,7 +11,7 @@ namespace Tandem.App.Views.Net;
 
 public sealed class TerminalControl : Control
 {
-    private static readonly FontFamily TerminalFont = new("Menlo, monospace");
+    private FontFamily _font = FontFamily.Default;
     private TerminalViewModel? _model;
     private (int Column, int Line)? _anchor;
     private bool _dragging;
@@ -53,6 +53,10 @@ public sealed class TerminalControl : Control
     internal void Attach(TerminalViewModel model)
     {
         _model = model;
+        // Шрифт из настроек, иначе моноширинный шрифт темы (на Windows — Cascadia Mono/Consolas, на macOS — Menlo).
+        _font = !string.IsNullOrWhiteSpace(model.FontFamily) ? new FontFamily(model.FontFamily)
+            : this.TryFindResource("Tandem.Font.Mono", out var mono) && mono is FontFamily theme ? theme
+            : new FontFamily("Cascadia Mono, Consolas, Menlo, Courier New");
         var letter = Format("M", CellStyle.None, Brushes.Transparent);
         _cellWidth = Math.Ceiling(letter.Width);
         _cellHeight = Math.Ceiling(letter.Height);
@@ -308,7 +312,7 @@ public sealed class TerminalControl : Control
     }
 
     private FormattedText Format(string text, CellStyle style, IBrush brush) =>
-        new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(TerminalFont,
+        new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(_font,
             style.HasFlag(CellStyle.Italic) ? FontStyle.Italic : FontStyle.Normal,
             style.HasFlag(CellStyle.Bold) ? FontWeight.Bold : FontWeight.Normal), _model?.FontSize ?? 14, brush);
 

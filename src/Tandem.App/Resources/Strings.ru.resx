@@ -1159,6 +1159,12 @@
   <data name="Settings_SshPanel" xml:space="preserve">
     <value>Панель для новых вкладок</value>
   </data>
+  <data name="Settings_SshFont" xml:space="preserve">
+    <value>Шрифт консоли</value>
+  </data>
+  <data name="Settings_SshFontDefault" xml:space="preserve">
+    <value>Из темы (моноширинный)</value>
+  </data>
   <data name="Settings_SshPlacementHint" xml:space="preserve">
     <value>Настройка применяется к новым подключениям. Чтобы изменить ширину панелей, потяните разделитель.</value>
   </data>

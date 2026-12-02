@@ -264,6 +264,10 @@
                                       SelectedIndex="{Binding SshPanelIndex}" />
                         </StackPanel>
                         <TextBlock Text="{loc:Tr Key=Settings_SshPlacementHint}" Classes="secondary" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Tr Key=Settings_SshFont}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <ComboBox x:Name="SshFontChoice" Width="280" MaxDropDownHeight="360"
+                                  ItemsSource="{x:Static vm:SettingsViewModel.SshFontOptions}"
+                                  SelectedItem="{Binding SshFont}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

@@ -57,6 +57,9 @@ public sealed partial class TerminalViewModel : ObservableObject, ICloseGuard, I
     public TerminalEmulator Screen { get; private set; }
     public object ScreenLock { get; } = new();
     public double FontSize { get; init; } = AppSettings.DefaultFontSize;
+
+    /// <summary>Шрифт консоли из настроек; null — моноширинный шрифт темы.</summary>
+    public string? FontFamily { get; init; }
     public TerminalState State => _state;
     public string Title
     {

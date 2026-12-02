@@ -212,6 +212,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private int _terminalIndex;
 
+    /// <summary>Шрифты для SSH-консоли: первым — «из темы», дальше установленные в системе по алфавиту.</summary>
+    public static IReadOnlyList<string> SshFontOptions =>
+    [
+        Loc.Get("Settings_SshFontDefault"),
+        ..Avalonia.Media.FontManager.Current.SystemFonts.Select(f => f.Name)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase),
+    ];
+
+    /// <summary>Выбранный шрифт консоли; пункт «из темы» сохраняется как null.</summary>
+    [ObservableProperty]
+    private string _sshFont;
+
     public static IReadOnlyList<string> SshPanelOptions =>
         [Loc.Get("Settings_LeftPanel"), Loc.Get("Settings_RightPanel")];
 
@@ -247,6 +259,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _externalEditor = current.ExternalEditor ?? "";
         _sshInPanelTab = current.SshConsolePlacement == SshConsolePlacement.PanelTab;
         _sshPanelIndex = current.SshConsolePanel == SshConsoleSide.Left ? 0 : 1;
+        _sshFont = current.SshConsoleFont ?? Loc.Get("Settings_SshFontDefault");
         _terminalIndex = Math.Max(0, TerminalChoices.ToList().IndexOf(current.Terminal));
         FileColors = new(current.FileColors.Select(r => new FileColorRuleRow { Mask = r.Mask, Color = r.Color }));
         LeftColumns = new(current.LeftColumns.Select(c => new ColumnRow(c.Column, c.Visible, c.Width)));
@@ -464,6 +477,7 @@ public sealed partial class SettingsViewModel : ObservableObject
                 : current.ThemeName,
             SshConsolePlacement = SshInPanelTab ? SshConsolePlacement.PanelTab : SshConsolePlacement.SeparateWindow,
             SshConsolePanel = SshPanelIndex == 0 ? SshConsoleSide.Left : SshConsoleSide.Right,
+            SshConsoleFont = SshFont == Loc.Get("Settings_SshFontDefault") ? null : SshFont,
             Terminal = TerminalChoices[Math.Clamp(TerminalIndex, 0, TerminalChoices.Count - 1)],
             FontSize = FontSize,
             RowHeight = RowHeight,

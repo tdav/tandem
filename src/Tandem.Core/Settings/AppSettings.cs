@@ -41,6 +41,9 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
     public SshConsolePlacement SshConsolePlacement { get; init; }
     public SshConsoleSide SshConsolePanel { get; init; }
 
+    /// <summary>Шрифт SSH-консоли — имя установленного семейства; null — моноширинный шрифт темы.</summary>
+    public string? SshConsoleFont { get; init; }
+
     /// <summary>The theme file (its name without ".json" in the app's <c>Themes</c> folder) whose colours, fonts and
     /// sizes the app shows; null means the built-in theme. Independent of <see cref="Theme"/>, the light/dark choice.</summary>
     public string? ThemeName { get; init; }
@@ -91,6 +94,7 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
             SshConsolePlacement = Enum.IsDefined(SshConsolePlacement) ? SshConsolePlacement : SshConsolePlacement.SeparateWindow,
             SshConsolePanel = Enum.IsDefined(SshConsolePanel) ? SshConsolePanel : SshConsoleSide.Right,
             Terminal = Enum.IsDefined(Terminal) ? Terminal : TerminalChoice.Default,
+            SshConsoleFont = string.IsNullOrWhiteSpace(SshConsoleFont) ? null : SshConsoleFont.Trim(),
             FontSize = fontSize,
             RowHeight = rowHeight,
             LeftColumns = NormalizedColumns(LeftColumns),
