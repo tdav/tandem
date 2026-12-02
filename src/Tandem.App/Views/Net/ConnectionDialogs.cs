@@ -105,7 +105,7 @@ public sealed class ConnectionEditDialog : DialogWindow
         var encoding = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch, Name = "NameEncoding" };
         encoding.ItemsSource = TextEncodings.All
             .Where(info => info.Id is not ("utf-16le" or "utf-16be"))
-            .Select(info => new ComboBoxItem { Content = new TextBlock { Text = info.Id }, Tag = info.Id }).ToArray();
+            .Select(info => new ComboBoxItem { Content = info.Id, Tag = info.Id }).ToArray();
         Select(encoding, model.NameEncoding);
         encoding.SelectionChanged += (_, _) =>
         {
@@ -221,7 +221,9 @@ public sealed class ConnectionEditDialog : DialogWindow
         new() { Spacing = 4, Children = { Text(Loc.Get(label)), field } };
 
     private static ComboBoxItem Item<T>(T value) where T : struct, Enum =>
-        new() { Content = new TextBlock { Text = Loc.Enum(value) }, Tag = value };
+        // Строка, а не TextBlock: элемент-контрол ComboBox показывает в поле выбора «снимком» через VisualBrush —
+        // мелко, по центру и тусклым цветом; строку он рисует обычным текстом цвета темы.
+        new() { Content = Loc.Enum(value), Tag = value };
 
     private static void Select<T>(ComboBox box, T value) =>
         box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(item => Equals(item.Tag, value));
