@@ -81,7 +81,8 @@ public class DialogWindowTests : LanguageTestBase
         var dialog = Dialog<CopyMoveDialog>(owner);
         var buttons = ActionButtons(dialog);
 
-        Assert.Equal(["Copy", "Move", "Cancel"], buttons.Select(b => b.Content as string));
+        // «Отмена» слева, действия — справа.
+        Assert.Equal(["Cancel", "Copy", "Move"], buttons.Select(b => b.Content as string));
         Assert.Equal(["Move"], buttons.Where(b => b.IsDefault).Select(b => b.Content as string));
         Press(dialog, Key.Enter);
         Assert.Equal(new CopyMoveAnswer("/dst/a.txt", false, false, IsMove: true), await Finish(asking));
@@ -101,7 +102,7 @@ public class DialogWindowTests : LanguageTestBase
         var asking = service.AskCopyMoveAsync(new CopyMoveRequest(false, 1, "a.txt", "/dst/a.txt"));
         var dialog = Dialog<CopyMoveDialog>(owner);
 
-        Assert.Equal(["Copy", "Cancel"], ActionButtons(dialog).Select(b => b.Content as string));
+        Assert.Equal(["Cancel", "Copy"], ActionButtons(dialog).Select(b => b.Content as string));
         Press(dialog, Key.Escape);
         Assert.Null(await Finish(asking));
         owner.Close();
@@ -235,8 +236,8 @@ public class DialogWindowTests : LanguageTestBase
             CancellationToken.None);
         var dialog = Dialog<ErrorDialog>(owner);
 
-        Assert.Equal(["Reconnect and Retry", Loc.Enum(ErrorAction.Skip), Loc.Enum(ErrorAction.SkipAll),
-                Loc.Enum(ErrorAction.Abort)],
+        Assert.Equal([Loc.Enum(ErrorAction.Abort), "Reconnect and Retry", Loc.Enum(ErrorAction.Skip),
+                Loc.Enum(ErrorAction.SkipAll)],
             ActionButtons(dialog).Select(b => b.Content as string));
         Assert.True(ActionButtons(dialog).Single(b => b.Name == nameof(ErrorAction.Retry)).IsDefault);
         Press(dialog, Key.Enter);

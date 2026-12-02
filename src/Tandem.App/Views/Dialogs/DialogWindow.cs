@@ -8,7 +8,7 @@ namespace Tandem.App.Views.Dialogs;
 
 /// <summary>
 /// The frame every file-command dialog shares: a fixed-size window centred on its owner, a column of content and a
-/// row of buttons on the right. Enter presses the default button and Esc the cancel button (Avalonia's
+/// row of buttons on the right, the cancel button left of the main action. Enter presses the default button and Esc the cancel button (Avalonia's
 /// <see cref="Button.IsDefault"/> and <see cref="Button.IsCancel"/>); the default button has the focus when the
 /// dialog opens, unless a text field asks for it. All logic lives in the dialog's view model.
 /// </summary>
@@ -41,6 +41,9 @@ public abstract class DialogWindow : Window
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 8, 0, 0),
         };
+        // «Отмена», переданная последней, встаёт в начало ряда: основное действие (Сохранить, ОК) — крайнее справа,
+        // «Отмена» — слева от него. Где «Отмена» уже в середине ряда, порядок оставлен как задан.
+        if (buttons.Length > 1 && buttons[^1].IsCancel) buttons = [buttons[^1], .. buttons[..^1]];
         foreach (var button in buttons) row.Children.Add(button);
         panel.Children.Add(row);
         Content = panel;
