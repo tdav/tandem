@@ -2,7 +2,13 @@ namespace Tandem.Core.Platform;
 
 /// <summary>A mounted volume: its display name, where it is mounted, its size and free space in bytes (0 when they
 /// cannot be read), and whether it is removable or ejectable media.</summary>
-public sealed record VolumeInfo(string Name, string MountPoint, long TotalBytes, long FreeBytes, bool IsRemovable);
+public sealed record VolumeInfo(string Name, string MountPoint, long TotalBytes, long FreeBytes, bool IsRemovable)
+{
+    /// <summary>Короткая подпись кнопки диска: буква в нижнем регистре для «C:\», иначе полное имя (тома macOS без
+    /// буквы).</summary>
+    public string ShortName =>
+        MountPoint.Length is 2 or 3 && MountPoint[1] == ':' ? char.ToLowerInvariant(MountPoint[0]).ToString() : Name;
+}
 
 /// <summary>The volumes the user sees (hidden system volumes are left out).</summary>
 public interface IVolumeService

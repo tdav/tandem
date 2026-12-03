@@ -61,10 +61,19 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="platform:VolumeInfo">
                             <!-- A text block, not string content: a "_" in a volume name is no access key. -->
-                            <Button Classes="flat" ToolTip.Tip="{Binding MountPoint}"
+                            <!-- Как в Total Commander: на кнопке буква, полное имя — в подсказке. -->
+                            <!-- Фон кнопки совпадает с фоном полосы, поэтому контур задан явно цветом разделителей. -->
+                            <Button ToolTip.Tip="{Binding Name}" Padding="6.5,1" Margin="1,2"
+                                    BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="1"
                                     Command="{Binding $parent[v:PanelView].((vm:SideViewModel)DataContext).OpenVolumeCommand}"
                                     CommandParameter="{Binding}">
-                                <TextBlock Text="{Binding Name}" />
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Path Data="{StaticResource Tandem.DriveGlyph}" VerticalAlignment="Center"
+                                          Stroke="{DynamicResource Tandem.SecondaryForeground}" StrokeThickness="1.2"
+                                          Stretch="Uniform" Width="14" Height="10" />
+                                    <TextBlock Text="{Binding ShortName}" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
                             </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
