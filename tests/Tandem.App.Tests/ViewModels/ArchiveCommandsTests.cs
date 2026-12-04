@@ -32,7 +32,7 @@ public class ArchiveCommandsTests : LanguageTestBase
     private static void AltF9(TestApp app) => app.Press(Key.F9, RawInputModifiers.Alt, PhysicalKey.F9);
 
     [AvaloniaFact]
-    public async Task Alt_F5_packs_marked_items_into_the_passive_folder()
+    public async Task Alt_F5_packs_marked_items_into_the_active_folder()
     {
         await using var app = await ArchiveApp.StartAsync();
         Mark(app, "notes.txt", "docs");
@@ -43,12 +43,13 @@ public class ArchiveCommandsTests : LanguageTestBase
 
         var request = Assert.Single(app.Dialogs.PackRequests);
         Assert.Equal((2, null), (request.ItemCount, request.SingleName));
-        Assert.Equal("/dst/home.zip", request.Destination); // named after the active panel's folder
-        Assert.Contains("home.zip", ArchiveApp.Names(app.Right));
-        var root = await app.Main.ArchiveMounts.MountAsync(VfsPath.Local("/dst/home.zip"), CancellationToken.None);
+        Assert.Equal("/home/home.zip", request.Destination); // в папке активной панели и названо по ней
+        Assert.Contains("home.zip", ArchiveApp.Names(app.Left));
+        Assert.DoesNotContain("home.zip", ArchiveApp.Names(app.Right));
+        var root = await app.Main.ArchiveMounts.MountAsync(VfsPath.Local("/home/home.zip"), CancellationToken.None);
         await app.Right.NavigateToAsync(root);
         Assert.Equal(["docs", "notes.txt"], ArchiveApp.Names(app.Right));
-        Assert.Equal("notes", ArchiveApp.ZipEntries(app.Fs, "/dst/home.zip")["notes.txt"]);
+        Assert.Equal("notes", ArchiveApp.ZipEntries(app.Fs, "/home/home.zip")["notes.txt"]);
         Assert.Empty(app.Dialogs.Messages);
         Assert.Empty(app.Failures);
     }
@@ -57,10 +58,10 @@ public class ArchiveCommandsTests : LanguageTestBase
     public async Task Pack_dialog_offers_only_creatable_formats_and_rejects_an_existing_name()
     {
         var fs = ArchiveApp.FileSystem();
-        fs.AddFile("/dst/notes.zip", "taken");
+        fs.AddFile("/home/notes.zip", "taken");
         await using var app = await ArchiveApp.StartAsync(fs);
         ArchiveApp.Cursor(app, app.Left, "notes.txt");
-        app.Dialogs.AnswerPack();                                   // /dst/notes.zip exists: refused
+        app.Dialogs.AnswerPack();                                   // /home/notes.zip exists: refused
         app.Dialogs.AnswerPack(format: ArchiveFormat.TarGz);       // the format changes the extension
 
         AltF5(app);
@@ -69,12 +70,12 @@ public class ArchiveCommandsTests : LanguageTestBase
         var request = Assert.Single(app.Dialogs.PackRequests);
         Assert.Equal(ArchiveFormats.Creatable, request.Formats);
         Assert.DoesNotContain(ArchiveFormat.SevenZip, request.Formats);
-        Assert.Equal((1, "notes.txt", "/dst/notes.zip"), (request.ItemCount, request.SingleName, request.Destination));
-        Assert.Equal([Loc("OperationError_AlreadyExists", "/dst/notes.zip")], app.Dialogs.ValidationErrors);
-        Assert.Equal(["/dst/notes.zip", "/dst/notes.tar.gz"], app.Dialogs.PackTextsAfterFormat);
-        Assert.Equal("taken", app.Fs.ReadAllText("/dst/notes.zip"));
-        Assert.True(app.Fs.Exists("/dst/notes.tar.gz"));
-        var root = await app.Main.ArchiveMounts.MountAsync(VfsPath.Local("/dst/notes.tar.gz"), CancellationToken.None);
+        Assert.Equal((1, "notes.txt", "/home/notes.zip"), (request.ItemCount, request.SingleName, request.Destination));
+        Assert.Equal([Loc("OperationError_AlreadyExists", "/home/notes.zip")], app.Dialogs.ValidationErrors);
+        Assert.Equal(["/home/notes.zip", "/home/notes.tar.gz"], app.Dialogs.PackTextsAfterFormat);
+        Assert.Equal("taken", app.Fs.ReadAllText("/home/notes.zip"));
+        Assert.True(app.Fs.Exists("/home/notes.tar.gz"));
+        var root = await app.Main.ArchiveMounts.MountAsync(VfsPath.Local("/home/notes.tar.gz"), CancellationToken.None);
         await app.Right.NavigateToAsync(root);
         Assert.Equal(["notes.txt"], ArchiveApp.Names(app.Right));
     }
@@ -86,7 +87,7 @@ public class ArchiveCommandsTests : LanguageTestBase
 
         foreach (var (name, proposed) in new[]
                  {
-                     ("notes.txt", "/dst/notes.zip"), ("sample.tar.gz", "/dst/sample.zip"), ("docs", "/dst/docs.zip"),
+                     ("notes.txt", "/home/notes.zip"), ("sample.tar.gz", "/home/sample.zip"), ("docs", "/home/docs.zip"),
                  })
         {
             ArchiveApp.Cursor(app, app.Left, name);
@@ -125,10 +126,9 @@ public class ArchiveCommandsTests : LanguageTestBase
         Assert.Equal([Loc("Archive_NeedsFileName", "/dst")], app.Dialogs.ValidationErrors);
         Assert.True(app.Fs.Exists("/fine.zip"));
 
-        // Into a 7z nothing can be written: packing is off.
-        var seven = await app.Main.ArchiveMounts.MountAsync(VfsPath.Local("/home/sample.7z"), CancellationToken.None);
-        await app.Right.NavigateToAsync(seven);
-        ArchiveApp.Cursor(app, app.Left, "notes.txt");
+        // Внутрь 7z ничего не записать: в нём упаковка выключена, а запись в соседнюю панель на неё не влияет.
+        await ArchiveApp.EnterAsync(app, "sample.7z");
+        ArchiveApp.Cursor(app, app.Left, "a.txt");
         Assert.False(app.Main.Commands.CanExecute(CommandIds.ArchivePack));
     }
 
@@ -137,13 +137,13 @@ public class ArchiveCommandsTests : LanguageTestBase
     {
         await using var app = await ArchiveApp.StartAsync();
         ArchiveApp.Cursor(app, app.Left, "sample.zip");
-        app.Dialogs.AnswerUnpack();
+        app.Dialogs.AnswerUnpack("/dst"); // предложена /home, но там уже есть docs
 
         AltF9(app);
         await ArchiveApp.SettleAsync(app);
 
         var request = Assert.Single(app.Dialogs.UnpackRequests);
-        Assert.Equal((1, "sample.zip", "/dst", false),
+        Assert.Equal((1, "sample.zip", "/home", false),
             (request.ArchiveCount, request.SingleName, request.Destination, request.SeparateFolders));
         Assert.Equal(ArchiveApp.RootNames, ArchiveApp.Names(app.Right));
         Assert.Equal("a", app.Fs.ReadAllText("/dst/a.txt"));
@@ -158,7 +158,7 @@ public class ArchiveCommandsTests : LanguageTestBase
         await using var app = await ArchiveApp.StartAsync();
         var before = app.Fs.AllPaths.ToHashSet(StringComparer.Ordinal);
         ArchiveApp.Cursor(app, app.Left, "slip.zip");
-        app.Dialogs.AnswerUnpack();
+        app.Dialogs.AnswerUnpack("/dst");
 
         AltF9(app);
         await ArchiveApp.SettleAsync(app);
@@ -174,7 +174,7 @@ public class ArchiveCommandsTests : LanguageTestBase
     {
         await using var app = await ArchiveApp.StartAsync();
         Mark(app, "sample.zip", "sample.tar.gz", "notes.txt");
-        app.Dialogs.AnswerUnpack();
+        app.Dialogs.AnswerUnpack("/dst");
 
         AltF9(app);
         await ArchiveApp.SettleAsync(app);
@@ -220,7 +220,7 @@ public class ArchiveCommandsTests : LanguageTestBase
         await using var app = await ArchiveApp.StartAsync(fs);
         ArchiveApp.Cursor(app, app.Left, "report.docx");
         Assert.True(app.Main.Commands.CanExecute(CommandIds.ArchiveUnpack)); // the content decides when it runs
-        app.Dialogs.AnswerUnpack();
+        app.Dialogs.AnswerUnpack("/dst");
 
         AltF9(app);
         await ArchiveApp.SettleAsync(app);
@@ -293,7 +293,7 @@ public class ArchiveCommandsTests : LanguageTestBase
         await ArchiveApp.SettleAsync(app);
 
         var request = Assert.Single(app.Dialogs.PackRequests);
-        Assert.Equal("/dst/" + Loc("Archive_DefaultName") + ".zip", request.Destination);
+        Assert.Equal("/proj/a/" + Loc("Archive_DefaultName") + ".zip", request.Destination); // папка первого элемента
         var entries = ArchiveApp.ZipEntries(app.Fs, "/proj/a/out.zip"); // the first item's folder
         Assert.Equal(("x", "y"), (entries["x.txt"], entries["y.txt"]));
         Assert.Empty(app.Dialogs.Messages);
@@ -310,7 +310,7 @@ public class ArchiveCommandsTests : LanguageTestBase
         AltF9(app);
         await ArchiveApp.SettleAsync(app);
 
-        Assert.Equal("/dst", Assert.Single(app.Dialogs.UnpackRequests).Destination);
+        Assert.Equal("/proj/b", Assert.Single(app.Dialogs.UnpackRequests).Destination); // папка архива
         Assert.Equal("hello\n", app.Fs.ReadAllText("/proj/b/unpacked/docs/readme.txt"));
         Assert.Empty(app.Dialogs.Messages);
         Assert.Empty(app.Failures);

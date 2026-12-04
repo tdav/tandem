@@ -505,6 +505,34 @@ public sealed class ShellCommands : IDisposable
                 Loc.Format("Shell_TerminalFailed", panel.CurrentPath.Display()))
             : Task.CompletedTask;
 
+    /// <summary>У платформы есть системное контекстное меню файлов (Проводник).</summary>
+    public bool HasSystemMenu => _shell.HasSystemMenu;
+
+    /// <summary>Можно ли показать системное меню: курсор или отметки на локальных элементах.</summary>
+    public bool CanShowSystemMenu() => HasSystemMenu && QuickLookTargets().Count > 0;
+
+    /// <summary>Системное меню для локальных целей операции активной панели (отмеченных или под курсором), у
+    /// указателя мыши. Сначала отдаёт ход, чтобы закрылось меню, из которого его выбрали. Отказ оболочки
+    /// сообщается пользователю; никогда не бросает.</summary>
+    public async Task ShowSystemMenuAsync()
+    {
+        var paths = QuickLookTargets();
+        if (!HasSystemMenu || paths.Count == 0) return;
+        await Task.Yield();
+        try
+        {
+            _shell.ShowSystemMenu(paths);
+        }
+        catch (IOException e)
+        {
+            await TellAsync(Loc.Get("Shell_SystemMenuFailed"), e);
+        }
+        catch (Exception e)
+        {
+            _reportFailure(e);
+        }
+    }
+
     private Task RequestOpenWithMenu()
     {
         OpenWithMenuRequested?.Invoke(this, EventArgs.Empty);

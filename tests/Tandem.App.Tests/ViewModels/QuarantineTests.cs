@@ -27,7 +27,7 @@ public class QuarantineTests : LanguageTestBase
         await using var app = await ArchiveApp.StartAsync();
         app.Quarantine.Add("/home/sample.zip", Mark);
         ArchiveApp.Cursor(app, app.Left, "sample.zip");
-        app.Dialogs.AnswerUnpack();
+        app.Dialogs.AnswerUnpack("/dst"); // не в предложенную /home: там уже есть docs
 
         AltF9(app);
         await ArchiveApp.SettleAsync(app);
@@ -44,7 +44,7 @@ public class QuarantineTests : LanguageTestBase
     {
         await using var app = await ArchiveApp.StartAsync();
         ArchiveApp.Cursor(app, app.Left, "sample.zip");
-        app.Dialogs.AnswerUnpack();
+        app.Dialogs.AnswerUnpack("/dst"); // не в предложенную /home: там уже есть docs
 
         AltF9(app);
         await ArchiveApp.SettleAsync(app);
@@ -97,7 +97,7 @@ public class QuarantineTests : LanguageTestBase
         app.Quarantine.Add("/home/sample.zip", Mark);
         app.Quarantine.SetFailure = new IOException("xattr refused");
         ArchiveApp.Cursor(app, app.Left, "sample.zip");
-        app.Dialogs.AnswerUnpack();
+        app.Dialogs.AnswerUnpack("/dst"); // не в предложенную /home: там уже есть docs
 
         AltF9(app);
         await ArchiveApp.SettleAsync(app);

@@ -1628,6 +1628,10 @@
   <data name="Shell_RevealFailed_Windows" xml:space="preserve">
     <value>Не удалось показать «{0}» в Проводнике.</value>
   </data>
+  <data name="Context_SystemMenu" xml:space="preserve"><value>Системное меню</value></data>
+  <data name="Context_SystemMenu_Windows" xml:space="preserve"><value>Меню Проводника</value></data>
+  <data name="Shell_SystemMenuFailed" xml:space="preserve"><value>Не удалось показать системное меню.</value></data>
+  <data name="Shell_SystemMenuFailed_Windows" xml:space="preserve"><value>Не удалось показать меню Проводника.</value></data>
   <data name="RejectionReason_VolumeRoot" xml:space="preserve">
     <value>Целый диск нельзя удалить или переместить</value>
   </data>

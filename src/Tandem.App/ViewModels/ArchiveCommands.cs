@@ -16,8 +16,8 @@ namespace Tandem.App.ViewModels;
 /// </summary>
 /// <remarks>
 /// Created and used on the UI thread; mounting and listing archives run off it. Packing applies to the active panel's
-/// targets and proposes the passive panel's folder; unpacking applies to the archives among the marked targets (by
-/// name; unavailable when there is none) or to the file under the cursor, whose content decides when it runs. Both need a passive panel showing a folder that can be written, and both run
+/// targets and proposes the active panel's own folder, so the archive lands next to them; unpacking applies to the archives among the marked targets (by
+/// name; unavailable when there is none) or to the file under the cursor, whose content decides when it runs. Both need the active panel's folder (the folder of the item under the cursor for search results) to be writable; the result stays there, not in the passive panel, and both run
 /// their operation through <see cref="FileCommands.StartOperation"/>, so the panels are read again and errors told as
 /// for copying. <see cref="CommandRegistry.RaiseCanExecuteChanged"/> is raised only when availability changes.
 /// </remarks>
@@ -94,21 +94,25 @@ public sealed class ArchiveCommands : IDisposable
 
     private PanelViewModel? Active => _workspace.IsLoaded ? _workspace.ActivePanel : null;
 
-    private PanelViewModel? Passive => _workspace.IsLoaded ? _workspace.PassivePanel : null;
-
     private bool HasTargets() =>
         Active is { } panel && panel.CurrentPath != default &&
         (panel.SelectedCount > 0 || panel.CursorRow is { IsParentLink: false });
 
-    private bool PassiveCanTakeFiles() => Passive is { Error: null } passive && _files.CanWriteTo(passive.CurrentPath);
+    /// <summary>Папка, куда кладётся архив или распакованное: папка активной панели, а у панели чужих элементов
+    /// (результаты поиска) — папка элемента под курсором.</summary>
+    private VfsPath? HereOf(PanelViewModel panel) =>
+        panel.HasForeignEntries ? panel.CursorRow?.Entry?.Path.Parent : panel.CurrentPath;
 
-    private bool CanPack() => HasTargets() && PassiveCanTakeFiles();
+    private bool HereCanTakeFiles() =>
+        Active is { Error: null } active && HereOf(active) is { } here && _files.CanWriteTo(here);
+
+    private bool CanPack() => HasTargets() && HereCanTakeFiles();
 
     /// <summary>Marked rows count by name; a single file under the cursor (nothing marked) may be an archive by its
     /// content, which is looked at when the command runs.</summary>
     private bool CanUnpack()
     {
-        if (!HasTargets() || !PassiveCanTakeFiles()) return false;
+        if (!HasTargets() || !HereCanTakeFiles()) return false;
         var panel = Active!;
         return panel.SelectedCount == 0
             ? panel.CursorRow is { IsParentLink: false, Entry.Kind: EntryKind.File }
@@ -238,12 +242,12 @@ public sealed class ArchiveCommands : IDisposable
 
     // ---- Packing -----------------------------------------------------------------------------------------
 
-    /// <summary>Alt+F5: the targets into a new archive, proposed in the passive panel's folder and named after the
+    /// <summary>Alt+F5: the targets into a new archive, proposed in the active panel's folder (next to the targets) and named after the
     /// single target (without its extension) or the active panel's folder (a panel of entries from elsewhere, such as
     /// search results, has no folder to name it after: a plain default name).</summary>
     private async Task PackAsync()
     {
-        if (!CanPack() || Active is not { } active || Passive is not { } passive) return;
+        if (!CanPack() || Active is not { } active) return;
         var targets = active.GetOperationTargets();
         if (targets.Count == 0) return;
         var sources = targets.Select(t => t.Path).ToArray();
@@ -255,7 +259,7 @@ public sealed class ArchiveCommands : IDisposable
             : active.HasForeignEntries ? null : active.CurrentPath.Name;
         if (string.IsNullOrEmpty(baseName)) baseName = Loc.Get("Archive_DefaultName");
         var formats = ArchiveFormats.Creatable;
-        var to = passive.CurrentPath;
+        var to = BaseDirectoryOf(active, targets[0]);
         var proposal = to.Combine(baseName + "." + ArchiveFormats.DefaultExtension(formats[0])).Display();
         var from = BaseDirectoryOf(active, targets[0]);
 
@@ -276,16 +280,16 @@ public sealed class ArchiveCommands : IDisposable
 
     // ---- Unpacking ---------------------------------------------------------------------------------------
 
-    /// <summary>Alt+F9: every archive among the targets into the passive panel's folder (or, with "each into its own
+    /// <summary>Alt+F9: every archive among the targets into the active panel's folder (next to it) (or, with "each into its own
     /// folder", into a folder named after it there). Each archive is mounted and the entries of its root copied
     /// (<see cref="OperationKind.Unpack"/>), one operation per archive. An archive whose password the user declined
     /// is left out; one that cannot be opened is told.</summary>
     private async Task UnpackAsync()
     {
-        if (!CanUnpack() || Active is not { } active || Passive is not { } passive) return;
+        if (!CanUnpack() || Active is not { } active) return;
         var archives = ArchivesAmong(active);
         if (archives.Count == 0) return;
-        var to = passive.CurrentPath;
+        var to = BaseDirectoryOf(active, archives[0]);
         var from = BaseDirectoryOf(active, archives[0]);
         if (active.SelectedCount == 0 && !IsArchive(archives[0]) && !await IsArchiveByContentAsync(archives[0])) return;
 

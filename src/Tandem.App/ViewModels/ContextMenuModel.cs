@@ -91,8 +91,16 @@ public static class ContextMenuModel
             Command(main, CommandIds.ArchivePack, "Menu_archive_pack"),
             Command(main, CommandIds.ArchiveUnpack, "Menu_archive_unpack"),
             Command(main, CommandIds.FileProperties, "Context_Properties"),
+            .. SystemMenu(main),
         ];
     }
+
+    /// <summary>Последний пункт: системное меню файлов (Проводника); его нет на платформе без такого меню.</summary>
+    private static ContextMenuItem[] SystemMenu(MainViewModel main) =>
+        main.Shell.HasSystemMenu
+            ? [new ContextMenuItem(null, "Context_SystemMenu", Loc.Get("Context_SystemMenu"), null,
+                main.Shell.CanShowSystemMenu(), main.Shell.ShowSystemMenuAsync)]
+            : [];
 
     /// <summary>New folder, Open terminal here, Refresh.</summary>
     public static IReadOnlyList<ContextMenuItem> ForEmptySpace(MainViewModel main)

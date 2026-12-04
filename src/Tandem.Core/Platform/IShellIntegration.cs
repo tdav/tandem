@@ -44,4 +44,13 @@ public interface IShellIntegration
     /// <summary>Opens the system settings page where the user grants Full Disk Access.</summary>
     /// <exception cref="IOException">The launcher could not be started.</exception>
     Task OpenFullDiskAccessSettings();
+
+    /// <summary>Есть ли у платформы системное контекстное меню файлов (меню Проводника), которое умеет показать
+    /// <see cref="ShowSystemMenu"/>.</summary>
+    bool HasSystemMenu => false;
+
+    /// <summary>Показывает у указателя мыши системное контекстное меню для элементов одной папки и выполняет
+    /// выбранную в нём команду. Вызывать на UI-потоке: возвращается, когда меню закрыто.</summary>
+    /// <exception cref="IOException">Оболочка не смогла построить меню для этих элементов.</exception>
+    void ShowSystemMenu(IReadOnlyList<string> paths) { }
 }

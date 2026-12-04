@@ -241,8 +241,8 @@ public class ArchiveWindowTests : LanguageTestBase
         await app.Right.NavigateToAsync(VfsPath.Local(TestApp.Home));
         ArchiveApp.Cursor(app, app.Right, "notes.txt");
         Assert.False(app.Main.Commands.CanExecute(CommandIds.FileCopy));
-        Assert.False(app.Main.Commands.CanExecute(CommandIds.ArchivePack));
-        Assert.False(app.Main.Commands.CanExecute(CommandIds.ArchiveUnpack));
+        // Упаковка и распаковка пишут в папку активной панели, а не в 7z напротив: они доступны.
+        Assert.True(app.Main.Commands.CanExecute(CommandIds.ArchivePack));
     }
 
     [AvaloniaFact]
