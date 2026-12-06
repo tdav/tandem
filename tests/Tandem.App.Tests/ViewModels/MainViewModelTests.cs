@@ -11,6 +11,7 @@ using Tandem.Core.Operations;
 using Tandem.Core.Platform;
 using Tandem.Core.Settings;
 using Tandem.Core.Vfs;
+using Tandem.Core.Vfs.InMemory;
 
 namespace Tandem.App.Tests.ViewModels;
 
@@ -300,6 +301,27 @@ public class MainViewModelTests : LanguageTestBase
         await app.Main.OpenFavoriteAsync("/home");
         app.Main.RemoveCurrentFromFavorites();
         Assert.Empty(app.Main.Workspace.Favorites.Items);
+    }
+
+    [AvaloniaFact]
+    public async Task Nonlocal_folders_do_not_change_local_favorites()
+    {
+        var remote = new InMemoryFileSystem("remote");
+        remote.AddDirectory("/home");
+        remote.AddDirectory("/docs");
+        await using var app = await TestApp.StartAsync(show: false, extraProviders: [remote]);
+        app.Main.AddCurrentToFavorites();
+
+        await app.Left.NavigateToAsync(new VfsPath(remote.Id, "/home"));
+        Assert.False(app.Main.IsCurrentFavorite);
+        app.Main.RemoveCurrentFromFavorites();
+
+        await app.Left.NavigateToAsync(new VfsPath(remote.Id, "/docs"));
+        app.Main.AddCurrentToFavorites();
+        Assert.Equal(["/home"], app.Main.Workspace.Favorites.Items);
+
+        await app.Main.OpenFavoriteAsync("/home");
+        Assert.Equal(VfsPath.Local("/home"), app.Left.CurrentPath);
     }
 
     [AvaloniaFact]

@@ -4,14 +4,14 @@
 
 Tandem is a dual-pane file manager for macOS: two panels with tabs, keyboard control, copying and moving through
 an operation queue with a progress window, Trash, Quick Look, drag and drop from and to Finder, permissions and
-tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.4.0.
+tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.8.0.
 
 ![Tandem main window: two panels with tabs](docs/screenshots/main-window.jpg)
 
 ## Download
 
-A ready-made build for Apple Silicon Macs (M1 and newer), macOS 14 or newer, is available in
-[releases](https://github.com/tdav/tandem/releases/latest): `Tandem-<version>-macOS-arm64.zip`. It is Native AOT —
+A universal build for Apple Silicon and Intel Macs running macOS 14 or newer is available in
+[releases](https://github.com/tdav/tandem/releases/latest) as `Tandem-<version>-macOS-universal.zip`. It is Native AOT —
 the app is compiled ahead of time to machine code, so you do not need to install .NET.
 
 1. Unpack the archive and move `Tandem.app` to Applications.
@@ -25,10 +25,10 @@ the app is compiled ahead of time to machine code, so you do not need to install
    Or: right-click `Tandem.app` → Open → Open; on macOS 15 and newer — System Settings →
    Privacy & Security → Open Anyway.
 
-### Windows x64 (preview)
+### Windows x64
 
 Windows 10/11 x64: `Tandem-<version>-win-x64.zip` in the
-[releases](https://github.com/tdav/tandem/releases) (marked pre-release). It is Native AOT, compiled ahead of time to
+[releases](https://github.com/tdav/tandem/releases). It is Native AOT, compiled ahead of time to
 machine code, so .NET does not need to be installed. Unpack it anywhere and run `Tandem.exe` (keep the
 three DLLs beside it). The exe is not signed, so SmartScreen may warn once:
 "More info" → "Run anyway".
@@ -45,6 +45,10 @@ lists. Saved passwords go to the Windows Credential Manager.
 | Find files (Alt+F7) | Viewer, hex mode (F3) | Settings: keys (Cmd+,) |
 | --- | --- | --- |
 | ![Find files](docs/screenshots/find-files.jpg) | ![Built-in viewer in hex mode](docs/screenshots/viewer-hex.jpg) | ![Key rebinding](docs/screenshots/settings-keys.jpg) |
+
+## Favorite folders
+
+Double-click either panel's address bar to open Favorites. Choose **Add Current Folder** to save the local folder, or select a saved folder to open it in that panel. The list is shared by both panels and persists across restarts. The default shortcut is `Ctrl+D` on Windows and `⌘D` on macOS.
 
 ## What's new in 0.4.0
 

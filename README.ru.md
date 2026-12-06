@@ -4,14 +4,14 @@
 
 Tandem — двухпанельный файловый менеджер для macOS: две панели с вкладками, управление с клавиатуры, копирование
 и перенос через очередь операций с окном прогресса, корзина, Quick Look, перетаскивание из Finder и в Finder,
-права и теги, встроенная командная строка, FTP/FTPS/SFTP и SSH-консоль. Текущая версия — 0.4.0.
+права и теги, встроенная командная строка, FTP/FTPS/SFTP и SSH-консоль. Текущая версия — 0.8.0.
 
 ![Главное окно Tandem: две панели с вкладками](docs/screenshots/main-window.jpg)
 
 ## Скачать
 
-Готовая сборка для Mac с Apple Silicon (M1 и новее), macOS 14 или новее, лежит в
-[релизах](https://github.com/tdav/tandem/releases/latest): `Tandem-<версия>-macOS-arm64.zip`. Это Native AOT —
+Универсальная сборка для Mac с Apple Silicon и Intel на macOS 14 или новее доступна в
+[релизах](https://github.com/tdav/tandem/releases/latest) как `Tandem-<версия>-macOS-universal.zip`. Это Native AOT —
 приложение скомпилировано в машинный код заранее, .NET устанавливать не нужно.
 
 1. Распакуйте архив и перенесите `Tandem.app` в «Программы».
@@ -25,10 +25,10 @@ Tandem — двухпанельный файловый менеджер для m
    Или: правый щелчок по `Tandem.app` → «Открыть» → «Открыть»; на macOS 15 и новее — «Системные настройки →
    Конфиденциальность и безопасность → Всё равно открыть».
 
-### Windows x64 (предварительная версия)
+### Windows x64
 
-Windows 10/11 x64: `Tandem-<версия>-win-x64.zip` в [релизах](https://github.com/tdav/tandem/releases) (помечен как
-pre-release). Это Native AOT, .NET устанавливать не нужно. Распакуйте в любую папку и запустите `Tandem.exe`
+Windows 10/11 x64: `Tandem-<версия>-win-x64.zip` в [релизах](https://github.com/tdav/tandem/releases).
+Это Native AOT, .NET устанавливать не нужно. Распакуйте в любую папку и запустите `Tandem.exe`
 (три DLL рядом с ним должны остаться в той же папке). Exe не подписан, поэтому SmartScreen может один раз предупредить: «Подробнее» → «Выполнить в любом
 случае».
 
@@ -43,6 +43,10 @@ Ctrl+F1 / Ctrl+F2 — краткий / подробный вид, Delete / Shift
 | Поиск файлов (Alt+F7) | Просмотр, режим hex (F3) | Настройки: клавиши (Cmd+,) |
 | --- | --- | --- |
 | ![Поиск файлов](docs/screenshots/find-files.jpg) | ![Встроенный просмотр в режиме hex](docs/screenshots/viewer-hex.jpg) | ![Переназначение клавиш](docs/screenshots/settings-keys.jpg) |
+
+## Избранные папки
+
+Дважды щёлкните по строке адреса любой панели. Выберите **«Добавить текущую папку»**, чтобы сохранить локальную папку, или выберите папку из списка, чтобы открыть её в этой панели. Список общий для обеих панелей и сохраняется между запусками. Сочетание по умолчанию — `Ctrl+D` на Windows и `⌘D` на macOS.
 
 ## Что нового в 0.4.0
 
@@ -174,8 +178,8 @@ Version 0.4.0 can open an SSH console as a tab in a file panel, next to folder t
 chooses between a panel tab and a separate window, and which panel (left or right) gets new console tabs; drag
 the divider to resize the panels. ![SSH console in a panel tab](docs/screenshots/ssh-console-tab.jpg)
 
-**Download.** A Native AOT build for Apple Silicon Macs (macOS 14+) is attached to the
-[latest release](https://github.com/tdav/tandem/releases/latest) as `Tandem-<version>-macOS-arm64.zip`; no .NET
+**Download.** A Native AOT build for Apple Silicon and Intel Macs (macOS 14+) is attached to the
+[latest release](https://github.com/tdav/tandem/releases/latest) as `Tandem-<version>-macOS-universal.zip`; no .NET
 install is needed. The app is signed ad-hoc (no Apple Developer certificate), so after moving it to Applications
 clear the quarantine flag once: `xattr -dr com.apple.quarantine /Applications/Tandem.app` (or right-click → Open).
 

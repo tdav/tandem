@@ -32,6 +32,7 @@ public partial class PanelView : UserControl
             };
         }
         PathRow.AddHandler(PointerPressedEvent, (_, _) => _side?.Activate(), RoutingStrategies.Tunnel);
+        PathRow.DoubleTapped += OnPathRowDoubleTapped;
         SshTerminal.GotFocus += (_, _) => _side?.Activate();
         TabStrip.AddHandler(PointerPressedEvent, OnTabStripPointerPressed, RoutingStrategies.Tunnel);
     }
@@ -106,6 +107,13 @@ public partial class PanelView : UserControl
                 side.CancelPathEdit();
                 break;
         }
+    }
+
+    private void OnPathRowDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (_side is not { IsEditingPath: false } side) return;
+        e.Handled = true;
+        _ = side.ShowFavoritesAsync();
     }
 
     private void OnPathEditorLostFocus(object? sender, RoutedEventArgs e)

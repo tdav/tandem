@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Tandem.App.Commands;
 using Tandem.App.ViewModels;
@@ -673,6 +674,45 @@ public class MainWindowTests : LanguageTestBase
         app.Press(Key.D, RawInputModifiers.Meta, PhysicalKey.D, "d");
 
         Assert.Equal(1, requested);
+    }
+
+    [AvaloniaFact]
+    public async Task Double_clicking_an_address_saves_and_opens_favorites_in_that_panel()
+    {
+        await using var app = await TestApp.StartAsync();
+        await app.Right.NavigateToAsync(VfsPath.Local("/home/docs"));
+        app.Pump();
+
+        var address = app.PanelView(PanelSide.Right).PathRowControl;
+        app.Click(address);
+        Assert.Null(app.Window.FavoritesMenu);
+        app.Click(address);
+
+        Assert.Equal(PanelSide.Right, app.Main.Workspace.ActiveSide);
+        var menu = Assert.IsType<MenuFlyout>(app.Window.FavoritesMenu);
+        Assert.True(menu.IsOpen);
+        Assert.Same(address, menu.Target);
+        var add = menu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Add Current Folder"));
+        add.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        menu.Hide();
+
+        app.Main.Workspace.Save();
+        Assert.Equal(["/home/docs"], new JsonStateStore(app.StateDirectory).Load(TestApp.Home).Favorites);
+
+        await app.Right.NavigateToAsync(VfsPath.Local("/"));
+        app.Pump();
+        app.Click(app.PanelView(PanelSide.Left).PathRowControl);
+        app.Click(address);
+        app.Click(address);
+
+        menu = Assert.IsType<MenuFlyout>(app.Window.FavoritesMenu);
+        Assert.True(menu.IsOpen);
+        Assert.Same(address, menu.Target);
+        var favorite = menu.Items.OfType<MenuItem>().Single(i => Equals(i.CommandParameter, "/home/docs"));
+        favorite.Command!.Execute(favorite.CommandParameter);
+        await TestApp.WaitUntil(() => app.Right.CurrentPath == VfsPath.Local("/home/docs"));
+        Assert.Equal(VfsPath.Local("/home"), app.Left.CurrentPath);
+        menu.Hide();
     }
 
     [AvaloniaFact]

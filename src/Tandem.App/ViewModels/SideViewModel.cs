@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Tandem.App.Commands;
 using Tandem.App.Resources;
 using Tandem.App.Services;
 using Tandem.App.ViewModels.Net;
@@ -196,6 +197,12 @@ public sealed partial class SideViewModel : ObservableObject
     public IReadOnlyList<VfsPath> HistoryEntries => _panel is null ? [] : Tabs.Active.History.Recent;
 
     public void Activate() => _main.Workspace.ActiveSide = Side;
+
+    internal Task ShowFavoritesAsync()
+    {
+        Activate();
+        return _main.ExecuteCommandAsync(CommandIds.FavoritesShow);
+    }
 
     /// <summary>How <paramref name="path"/> reads to the user (a history entry): see
     /// <see cref="PanelViewModel.DisplayPath"/>.</summary>

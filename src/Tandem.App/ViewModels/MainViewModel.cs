@@ -290,9 +290,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         set => _pageSize = Math.Max(1, value);
     }
 
-    /// <summary>Whether the active panel's folder is among the favourites.</summary>
+    private string? CurrentLocalFolder => Workspace.IsLoaded &&
+        Workspace.ActivePanel.CurrentPath is { ProviderId: VfsPath.LocalProviderId } path ? path.Path : null;
+
+    public bool CanFavoriteCurrentFolder => CurrentLocalFolder is not null;
+
+    /// <summary>Whether the active panel's local folder is among the favourites.</summary>
     public bool IsCurrentFavorite =>
-        Workspace.ActivePanel.CurrentPath is var path && path != default && Workspace.Favorites.Items.Contains(path.Path);
+        CurrentLocalFolder is { } path && Workspace.Favorites.Items.Contains(path);
 
     /// <summary>A command failed with an unexpected exception (from a key, a menu or a button). The app logs it and
     /// tells the user; the app keeps running.</summary>
@@ -403,14 +408,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public void AddCurrentToFavorites()
     {
-        var path = Workspace.ActivePanel.CurrentPath;
-        if (path != default) Workspace.Favorites.Add(path.Path);
+        if (CurrentLocalFolder is { } path) Workspace.Favorites.Add(path);
     }
 
     public void RemoveCurrentFromFavorites()
     {
-        var path = Workspace.ActivePanel.CurrentPath;
-        if (path != default) Workspace.Favorites.Remove(path.Path);
+        if (CurrentLocalFolder is { } path) Workspace.Favorites.Remove(path);
     }
 
     /// <summary>Opens a favourite folder (a local path) in the active panel.</summary>

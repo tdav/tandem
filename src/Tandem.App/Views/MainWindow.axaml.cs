@@ -331,7 +331,11 @@ public partial class MainWindow : Window
         if (flyout.Items.Count == 0)
             flyout.Items.Add(new MenuItem { Header = Loc.Get("Menu_FavoritesEmpty"), IsEnabled = false });
         flyout.Items.Add(new Separator());
-        var add = new MenuItem { Header = Loc.Get("Menu_FavoritesAdd"), IsEnabled = !main.IsCurrentFavorite };
+        var add = new MenuItem
+        {
+            Header = Loc.Get("Menu_FavoritesAdd"),
+            IsEnabled = main.CanFavoriteCurrentFolder && !main.IsCurrentFavorite,
+        };
         add.Click += (_, _) => main.AddCurrentToFavorites();
         var remove = new MenuItem { Header = Loc.Get("Menu_FavoritesRemove"), IsEnabled = main.IsCurrentFavorite };
         remove.Click += (_, _) => main.RemoveCurrentFromFavorites();
