@@ -558,7 +558,7 @@ public class MainWindowTests : LanguageTestBase
         await using var app = await TestApp.StartAsync();
         var menus = NativeMenu.GetMenu(app.Window)!.Items.OfType<NativeMenuItem>().ToList();
 
-        Assert.Equal(["File", "Selection", "Go", "Tools", "Network", "View", "Window"], menus.Select(m => m.Header));
+        Assert.Equal(["File", "Selection", "Go", "Tools", "Network", "View", "Window", "Help"], menus.Select(m => m.Header));
 
         static string[] Entries(NativeMenuItem menu) => menu.Menu!.Items
             .Select(i => i is NativeMenuItem { CommandParameter: string id } ? id : "-").ToArray();
@@ -713,6 +713,58 @@ public class MainWindowTests : LanguageTestBase
         await TestApp.WaitUntil(() => app.Right.CurrentPath == VfsPath.Local("/home/docs"));
         Assert.Equal(VfsPath.Local("/home"), app.Left.CurrentPath);
         menu.Hide();
+    }
+
+    [AvaloniaFact]
+    public async Task Plus_button_at_the_end_of_the_address_opens_favorites_in_that_panel()
+    {
+        await using var app = await TestApp.StartAsync();
+        app.Pump();
+
+        var view = app.PanelView(PanelSide.Right);
+        app.Click(view.FavoritesButtonControl);
+
+        Assert.Equal(PanelSide.Right, app.Main.Workspace.ActiveSide);
+        var menu = Assert.IsType<MenuFlyout>(app.Window.FavoritesMenu);
+        Assert.True(menu.IsOpen);
+        Assert.Same(view.PathRowControl, menu.Target);
+        menu.Hide();
+    }
+
+    [AvaloniaFact]
+    public async Task Favorites_menu_items_do_not_take_the_address_colour()
+    {
+        await using var app = await TestApp.StartAsync();
+        app.Main.Workspace.Favorites.Add("/home/docs");
+        app.Pump();
+
+        var view = app.PanelView(PanelSide.Left);
+        app.Click(view.FavoritesButtonControl);
+        var menu = Assert.IsType<MenuFlyout>(app.Window.FavoritesMenu);
+        app.Pump();
+
+        var favorite = menu.Items.OfType<MenuItem>().Single(i => Equals(i.CommandParameter, "/home/docs"));
+        var label = Assert.IsType<TextBlock>(favorite.Header);
+        var pathLabel = view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PathLabel");
+        Assert.NotEqual(pathLabel.Foreground, label.Foreground);
+        menu.Hide();
+    }
+
+    [AvaloniaFact]
+    public async Task About_command_shows_the_version()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        await app.Main.ExecuteCommandAsync(CommandIds.AppAbout);
+        app.Pump();
+
+        var about = Assert.IsType<AboutDialog>(app.Window.About);
+        var version = about.GetVisualDescendants().OfType<SelectableTextBlock>().Single(t => t.Name == "Version");
+        Assert.Contains(Tandem.App.Services.AppVersion.Current, version.Text);
+        Assert.Matches(@"^\d+\.\d+\.\d+$", Tandem.App.Services.AppVersion.Current);
+        about.Close();
+        app.Pump();
+        Assert.Null(app.Window.About);
     }
 
     [AvaloniaFact]

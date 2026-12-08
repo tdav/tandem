@@ -33,6 +33,11 @@ public partial class PanelView : UserControl
         }
         PathRow.AddHandler(PointerPressedEvent, (_, _) => _side?.Activate(), RoutingStrategies.Tunnel);
         PathRow.DoubleTapped += OnPathRowDoubleTapped;
+        FavoritesButton.Click += (_, e) =>
+        {
+            e.Handled = true;
+            if (_side is { } side) _ = side.ShowFavoritesAsync();
+        };
         SshTerminal.GotFocus += (_, _) => _side?.Activate();
         TabStrip.AddHandler(PointerPressedEvent, OnTabStripPointerPressed, RoutingStrategies.Tunnel);
     }
@@ -42,6 +47,9 @@ public partial class PanelView : UserControl
 
     /// <summary>The control the favourites menu opens at.</summary>
     public Control PathRowControl => PathRow;
+
+    /// <summary>The "+" at the end of the path row: opens the favourites menu; for tests.</summary>
+    public Button FavoritesButtonControl => FavoritesButton;
 
     public FileListView List => FileList;
 
@@ -112,6 +120,9 @@ public partial class PanelView : UserControl
     private void OnPathRowDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (_side is not { IsEditingPath: false } side) return;
+        // A double click on the "+" button: its own clicks open the menu already.
+        if (e.Source is Visual source && (ReferenceEquals(source, FavoritesButton) || FavoritesButton.IsVisualAncestorOf(source)))
+            return;
         e.Handled = true;
         _ = side.ShowFavoritesAsync();
     }

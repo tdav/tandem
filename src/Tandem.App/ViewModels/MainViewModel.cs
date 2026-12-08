@@ -309,6 +309,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>The favourites menu should open at the active panel.</summary>
     public event EventHandler? FavoritesMenuRequested;
 
+    /// <summary>The "About Tandem" window should open.</summary>
+    public event EventHandler? AboutRequested;
+
     /// <summary>Something the user should be told in a message box, as localized text.</summary>
     public event EventHandler<string>? NoticeRequested;
 
@@ -671,6 +674,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         On(CommandIds.SortByMode, () => ActiveSide.SortBy(SortColumn.Mode));
         On(CommandIds.SortReverse, () => ActiveSide.ReverseSort());
         // The window starts from the key map in effect; an open one comes to the front instead.
+        On(CommandIds.AppAbout, () => AboutRequested?.Invoke(this, EventArgs.Empty));
         Commands.Register(CommandIds.AppSettings,
             () => Services.Windows.ShowSettingsAsync(new SettingsViewModel(Settings, KeyMap, Services.Shell)));
         // Only on the local disk (not in archives, result sets or elsewhere). The availability flips with the active

@@ -100,6 +100,7 @@ public partial class MainWindow : Window
         main.PropertyChanged += OnMainPropertyChanged;
         main.CommandLineFocusRequested += OnCommandLineFocusRequested;
         main.FavoritesMenuRequested += OnFavoritesMenuRequested;
+        main.AboutRequested += OnAboutRequested;
         main.NoticeRequested += OnNoticeRequested;
         main.Shell.OpenWithMenuRequested += OnOpenWithMenuRequested;
         main.Operations.PropertyChanged += OnOperationsPropertyChanged;
@@ -317,6 +318,22 @@ public partial class MainWindow : Window
     /// <summary>Cmd+L: the field takes the focus; nothing happens while the command line is hidden or disabled.</summary>
     private void OnCommandLineFocusRequested(object? sender, EventArgs e) => CommandLineView.FocusField();
 
+    /// <summary>The "About Tandem" window open now, if any; for tests.</summary>
+    public AboutDialog? About { get; private set; }
+
+    private async void OnAboutRequested(object? sender, EventArgs e)
+    {
+        if (About is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        var dialog = new AboutDialog();
+        About = dialog;
+        dialog.Closed += (_, _) => About = null;
+        await dialog.ShowDialog(this);
+    }
+
     private void OnFavoritesMenuRequested(object? sender, EventArgs e)
     {
         if (_main is not { } main) return;
@@ -400,6 +417,7 @@ public partial class MainWindow : Window
         main.PropertyChanged -= OnMainPropertyChanged;
         main.CommandLineFocusRequested -= OnCommandLineFocusRequested;
         main.FavoritesMenuRequested -= OnFavoritesMenuRequested;
+        main.AboutRequested -= OnAboutRequested;
         main.NoticeRequested -= OnNoticeRequested;
         main.Shell.OpenWithMenuRequested -= OnOpenWithMenuRequested;
         main.Operations.PropertyChanged -= OnOperationsPropertyChanged;

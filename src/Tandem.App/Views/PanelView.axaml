@@ -14,13 +14,21 @@
         <Style Selector="Border#PathRow">
             <Setter Property="Background" Value="{DynamicResource Tandem.PathBackground}" />
         </Style>
-        <Style Selector="Border#PathRow TextBlock">
+        <!-- Only the path itself (and the favourites button): the favourites menu opens from the path row and is its
+             logical child, so a wider selector would paint the menu's own items in the path colour. -->
+        <Style Selector="Border#PathRow TextBlock#PathLabel">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.PathForeground}" />
+        </Style>
+        <Style Selector="Border#PathRow Button#FavoritesButton">
             <Setter Property="Foreground" Value="{DynamicResource Tandem.PathForeground}" />
         </Style>
         <Style Selector="Border#PathRow.active">
             <Setter Property="Background" Value="{DynamicResource Tandem.ActivePathBackground}" />
         </Style>
-        <Style Selector="Border#PathRow.active TextBlock">
+        <Style Selector="Border#PathRow.active TextBlock#PathLabel">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.ActivePathForeground}" />
+        </Style>
+        <Style Selector="Border#PathRow.active Button#FavoritesButton">
             <Setter Property="Foreground" Value="{DynamicResource Tandem.ActivePathForeground}" />
         </Style>
         <Style Selector="Grid#Headers Button">
@@ -137,13 +145,19 @@
                             <MenuFlyout />
                         </Button.ContextFlyout>
                     </Button>
-                    <Border x:Name="PathRow" Grid.Column="2" Classes.active="{Binding IsActive}" Padding="6,2">
-                        <Panel>
-                            <TextBlock x:Name="PathLabel" Text="{Binding Panel.DisplayPath}" VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsEditingPath}" />
-                            <TextBox x:Name="PathEditor" Text="{Binding PathText}" IsVisible="{Binding IsEditingPath}"
-                                     MinHeight="0" Padding="4,1" />
-                        </Panel>
+                    <Border x:Name="PathRow" Grid.Column="2" Classes.active="{Binding IsActive}" Padding="6,2,2,2">
+                        <DockPanel>
+                            <!-- The favourites menu: the folders saved, and adding or removing this one. -->
+                            <Button x:Name="FavoritesButton" DockPanel.Dock="Right" Classes="flat" Content="+"
+                                    Padding="6,0" MinHeight="0" VerticalAlignment="Stretch" Focusable="False"
+                                    IsVisible="{Binding !IsEditingPath}" ToolTip.Tip="{loc:Tr Key=Panel_Favorites}" />
+                            <Panel>
+                                <TextBlock x:Name="PathLabel" Text="{Binding Panel.DisplayPath}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsEditingPath}" />
+                                <TextBox x:Name="PathEditor" Text="{Binding PathText}" IsVisible="{Binding IsEditingPath}"
+                                         MinHeight="0" Padding="4,1" />
+                            </Panel>
+                        </DockPanel>
                     </Border>
                 </Grid>
 

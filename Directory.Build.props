@@ -8,5 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <LangVersion>latest</LangVersion>
+    <!-- The release version; keep build/Info.plist (CFBundleShortVersionString) the same. -->
+    <Version>0.9.0</Version>
   </PropertyGroup>
 </Project>

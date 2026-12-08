@@ -166,7 +166,7 @@ public class KeyMapTests
         var unbound = ConstantIds().Where(id => !bound.Contains(id)).Order();
 
         Assert.Equal(
-            [CommandIds.NetConnectSsh, CommandIds.NetShowConsole, CommandIds.ShellOpenTerminal, CommandIds.ShellOpenWith, CommandIds.ShellReveal,
+            [CommandIds.AppAbout, CommandIds.NetConnectSsh, CommandIds.NetShowConsole, CommandIds.ShellOpenTerminal, CommandIds.ShellOpenWith, CommandIds.ShellReveal,
                 CommandIds.TabCloseOthers, CommandIds.TabDuplicate, CommandIds.ToolsChecksumCreate, CommandIds.ToolsChecksumVerify],
             unbound);
     }

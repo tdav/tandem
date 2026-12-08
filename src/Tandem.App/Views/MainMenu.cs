@@ -12,7 +12,7 @@ using Tandem.Core.Settings;
 namespace Tandem.App.Views;
 
 /// <summary>
-/// The application's native menus: the application menu, and the window's File, Selection, Go, Tools, Network, View, Window. Every command has an item (one registered by a
+/// The application's native menus: the application menu, and the window's File, Selection, Go, Tools, Network, View, Window, Help. Every command has an item (one registered by a
 /// later part of the app shows disabled until then), labelled from <c>Menu_&lt;id&gt;</c> and showing its first
 /// chord from the key map.
 /// </summary>
@@ -67,11 +67,13 @@ public static class MainMenu
     public static string LabelKey(string commandId) => "Menu_" + commandId.Replace('.', '_');
 
     /// <summary>The application menu ("Tandem", the leftmost one), for <see cref="NativeMenu.SetMenu"/> on the
-    /// application: the settings item; the system adds the rest (Hide, Quit, ...).</summary>
+    /// application: "About Tandem" and the settings item; the system adds the rest (Hide, Quit, ...).</summary>
     public static NativeMenu BuildApplicationMenu(MainViewModel main)
     {
         ArgumentNullException.ThrowIfNull(main);
         var menu = new NativeMenu();
+        menu.Items.Add(CommandItem(main, CommandIds.AppAbout));
+        menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(CommandItem(main, CommandIds.AppSettings));
         return menu;
     }
@@ -91,6 +93,7 @@ public static class MainMenu
         menu.Items.Add(Submenu("Menu_Net", Commands(main, NetCommands)));
         menu.Items.Add(Submenu("Menu_View", ViewItems(main)));
         menu.Items.Add(Submenu("Menu_Window", WindowItems(main)));
+        menu.Items.Add(Submenu("Menu_Help", [CommandItem(main, CommandIds.AppAbout)]));
         return menu;
     }
 

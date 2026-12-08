@@ -61,6 +61,9 @@ public static class CommandIds
     // Settings track: the settings window (Cmd+,).
     public const string AppSettings = "app.settings";
 
+    // The "About Tandem" window: the name and the version.
+    public const string AppAbout = "app.about";
+
     // Search track: the file search window (Alt+F7, Cmd+F).
     public const string SearchFiles = "search.files";
 

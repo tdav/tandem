@@ -4,7 +4,7 @@
 
 Tandem is a dual-pane file manager for macOS: two panels with tabs, keyboard control, copying and moving through
 an operation queue with a progress window, Trash, Quick Look, drag and drop from and to Finder, permissions and
-tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.8.0.
+tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.9.0.
 
 ![Tandem main window: two panels with tabs](docs/screenshots/main-window.jpg)
 
@@ -48,7 +48,7 @@ lists. Saved passwords go to the Windows Credential Manager.
 
 ## Favorite folders
 
-Double-click either panel's address bar to open Favorites. Choose **Add Current Folder** to save the local folder, or select a saved folder to open it in that panel. The list is shared by both panels and persists across restarts. The default shortcut is `Ctrl+D` on Windows and `⌘D` on macOS.
+Double-click either panel's address bar, or click **+** at its right end, to open Favorites. Choose **Add Current Folder** to save the local folder, or select a saved folder to open it in that panel. The list is shared by both panels and persists across restarts. The default shortcut is `Ctrl+D` on Windows and `⌘D` on macOS.
 
 ## What's new in 0.4.0
 

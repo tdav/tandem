@@ -1114,6 +1114,24 @@
   <data name="Menu_ThemeDark" xml:space="preserve">
     <value>Тёмная</value>
   </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>Справка</value>
+  </data>
+  <data name="Menu_app_about" xml:space="preserve">
+    <value>О программе Tandem</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>О программе Tandem</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Двухпанельный файловый менеджер.</value>
+  </data>
+  <data name="Panel_Favorites" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
   <data name="Menu_app_settings" xml:space="preserve">
     <value>Настройки…</value>
   </data>
