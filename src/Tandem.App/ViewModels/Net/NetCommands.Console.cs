@@ -1,6 +1,7 @@
 using Tandem.App.Commands;
 using Tandem.App.Services;
 using Tandem.Core.Settings;
+using Tandem.Core.Vfs;
 using Tandem.Net;
 using Tandem.Net.Ssh;
 
@@ -92,9 +93,12 @@ public sealed partial class NetCommands
         return Task.CompletedTask;
     }
 
-    private ConnectionProfile? ConsoleProfile() =>
-        Active?.CurrentPath.ProviderId is { } providerId && _services.Net?.ProfileOf(providerId) is { } profile &&
-        SshConsoles.Supports(profile) ? profile : null;
+    private ConnectionProfile? ConsoleProfile() => Active is { } panel ? ConsoleProfileOf(panel.CurrentPath) : null;
+
+    /// <summary>Профиль SFTP/SSH, к которому относится папка, если для него можно открыть SSH-консоль.</summary>
+    internal ConnectionProfile? ConsoleProfileOf(VfsPath path) =>
+        _services.Consoles is not null && path.ProviderId is { } providerId &&
+        _services.Net?.ProfileOf(providerId) is { } profile && SshConsoles.Supports(profile) ? profile : null;
 
     private async Task ShowConsoleAsync()
     {

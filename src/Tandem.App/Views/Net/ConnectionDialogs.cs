@@ -23,15 +23,19 @@ public sealed class ConnectionListDialog : DialogWindow
         {
             Name = "Connections",
             MinHeight = 180,
-            MaxHeight = 360,
+            MaxHeight = 480,
+            // Одна строка на подключение: имя и адрес одним шрифтом, адреса выровнены общей колонкой.
             ItemTemplate = new FuncDataTemplate<ConnectionProfile>((profile, _) =>
             {
-                var row = new StackPanel { Spacing = 2 };
-                row.Children.Add(new TextBlock { Text = profile?.Name });
-                row.Children.Add(new TextBlock { Text = profile?.Address, Classes = { "secondary" } });
+                var row = new Grid { ColumnDefinitions = { new ColumnDefinition { SharedSizeGroup = "Name" }, new ColumnDefinition() } };
+                row.Children.Add(new TextBlock { Text = profile?.Name, Margin = new Thickness(0, 0, 16, 0) });
+                var address = new TextBlock { Text = profile?.Address };
+                Grid.SetColumn(address, 1);
+                row.Children.Add(address);
                 return row;
             }),
         };
+        Grid.SetIsSharedSizeScope(list, true);
         list.Bind(ItemsControl.ItemsSourceProperty,
             DialogBinding<ConnectionListViewModel>.Property(nameof(model.Profiles), m => m.Profiles));
         list.Bind(ListBox.SelectedItemProperty,
@@ -42,7 +46,6 @@ public sealed class ConnectionListDialog : DialogWindow
         var edit = MakeButton(Loc.Get("Connection_Edit"), name: "Edit");
         var delete = MakeButton(Loc.Get("Button_Delete"), name: "Delete");
         var vaultAction = MakeButton("", name: "VaultAction");
-        vaultAction.HorizontalAlignment = HorizontalAlignment.Left;
         var vaultStatus = Text(null, secondary: true);
         var close = MakeButton(Loc.Get("Connection_Close"), isCancel: true, name: "Close");
         var error = ErrorText("Error");
@@ -61,7 +64,7 @@ public sealed class ConnectionListDialog : DialogWindow
         actions.Children.Add(add);
         actions.Children.Add(edit);
         actions.Children.Add(delete);
-        SetContent(list, [list, actions, vaultStatus, vaultAction, error], connect, close);
+        SetContent(list, [list, actions, vaultStatus, error], vaultAction, [connect, close]);
 
         void Connect()
         {

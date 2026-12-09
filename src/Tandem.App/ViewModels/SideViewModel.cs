@@ -412,6 +412,17 @@ public sealed partial class SideViewModel : ObservableObject
         if (_panel is { } panel) panel.Sort = panel.Sort with { Descending = !panel.Sort.Descending };
     }
 
+    /// <summary>Папка панели лежит на SFTP/SSH-подключении: в полосе дисков есть кнопка SSH-консоли.</summary>
+    public bool CanOpenSshConsole => _panel is { } panel && _main.Net?.ConsoleProfileOf(panel.CurrentPath) is not null;
+
+    /// <summary>Открывает SSH-консоль подключения, на котором стоит эта сторона.</summary>
+    [RelayCommand]
+    private void OpenSshConsole()
+    {
+        Activate();
+        _main.RunCommand.Execute(CommandIds.NetConsole);
+    }
+
     /// <summary>Opens the volume's root in this side's panel.</summary>
     [RelayCommand]
     public Task OpenVolumeAsync(VolumeInfo volume) => OpenFolderAsync(VfsPath.Local(volume.MountPoint));
@@ -498,6 +509,7 @@ public sealed partial class SideViewModel : ObservableObject
         RaiseStatusChanged();
         RaiseSortChanged();
         OnPropertyChanged(nameof(VolumeText));
+        OnPropertyChanged(nameof(CanOpenSshConsole));
         OnPropertyChanged(nameof(HistoryEntries));
     }
 
@@ -516,6 +528,7 @@ public sealed partial class SideViewModel : ObservableObject
                 break;
             case nameof(PanelViewModel.CurrentPath):
                 OnPropertyChanged(nameof(VolumeText));
+                OnPropertyChanged(nameof(CanOpenSshConsole));
                 OnPropertyChanged(nameof(HistoryEntries));
                 break;
         }

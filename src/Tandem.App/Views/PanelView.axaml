@@ -60,6 +60,12 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding VolumeText}"
                            VerticalAlignment="Center" Margin="6,0" />
+                <!-- На SFTP/SSH-подключении: открыть SSH-консоль того же сервера. -->
+                <Button x:Name="OpenSshConsole" DockPanel.Dock="Right" IsVisible="{Binding CanOpenSshConsole}"
+                        Command="{Binding OpenSshConsoleCommand}" ToolTip.Tip="{loc:Tr Key=Menu_net_console}"
+                        Padding="6.5,1" Margin="1,2,4,2" FontWeight="SemiBold"
+                        BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="1"
+                        Content="&gt;_ SSH" />
                 <ItemsControl x:Name="VolumeButtons" ItemsSource="{Binding Volumes}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

@@ -29,7 +29,12 @@ public abstract class DialogWindow : Window
     }
 
     /// <summary>The body above the buttons; <paramref name="initialFocus"/> gets the focus when the dialog opens.</summary>
-    protected void SetContent(Control initialFocus, IEnumerable<Control> body, params Button[] buttons)
+    protected void SetContent(Control initialFocus, IEnumerable<Control> body, params Button[] buttons) =>
+        SetContent(initialFocus, body, null, buttons);
+
+    /// <summary>То же, что <see cref="SetContent(Control, IEnumerable{Control}, Button[])"/>, и
+    /// <paramref name="footerStart"/> у левого края ряда кнопок.</summary>
+    protected void SetContent(Control initialFocus, IEnumerable<Control> body, Control? footerStart, Button[] buttons)
     {
         _initialFocus = initialFocus;
         var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12, MinWidth = 380, MaxWidth = 560 };
@@ -39,13 +44,20 @@ public abstract class DialogWindow : Window
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 8, 0, 0),
         };
         // «Отмена», переданная последней, встаёт в начало ряда: основное действие (Сохранить, ОК) — крайнее справа,
         // «Отмена» — слева от него. Где «Отмена» уже в середине ряда, порядок оставлен как задан.
         if (buttons.Length > 1 && buttons[^1].IsCancel) buttons = [buttons[^1], .. buttons[..^1]];
         foreach (var button in buttons) row.Children.Add(button);
-        panel.Children.Add(row);
+        var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        if (footerStart is not null)
+        {
+            footerStart.Margin = new Thickness(0, 0, 16, 0);
+            DockPanel.SetDock(footerStart, Dock.Left);
+            footer.Children.Add(footerStart);
+        }
+        footer.Children.Add(row);
+        panel.Children.Add(footer);
         Content = panel;
     }
 
