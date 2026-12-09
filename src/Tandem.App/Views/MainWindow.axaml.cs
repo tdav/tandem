@@ -386,6 +386,12 @@ public partial class MainWindow : Window
         if (e.PropertyName != nameof(OperationsViewModel.IsWindowVisible) || _main is not { } main) return;
         if (main.Operations.IsWindowVisible && _progress is null && IsVisible)
         {
+            // Открыт вопрос (конфликт имён, ошибка): окно прогресса появится после ответа, а не рядом с ним.
+            if (OwnedWindows.FirstOrDefault(w => w.IsVisible && w is not ProgressWindow) is { } dialog)
+            {
+                dialog.Closed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => OnOperationsPropertyChanged(sender, e));
+                return;
+            }
             var progress = new ProgressWindow { DataContext = main.Operations };
             progress.Closed += (_, _) =>
             {
