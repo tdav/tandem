@@ -4,7 +4,7 @@
 
 Tandem is a dual-pane file manager for macOS: two panels with tabs, keyboard control, copying and moving through
 an operation queue with a progress window, Trash, Quick Look, drag and drop from and to Finder, permissions and
-tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.11.0.
+tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.11.1.
 
 ![Tandem main window: two panels with tabs](docs/screenshots/main-window.jpg)
 
