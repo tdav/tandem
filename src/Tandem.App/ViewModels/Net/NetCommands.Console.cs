@@ -124,7 +124,10 @@ public sealed partial class NetCommands
         TerminalViewModel? terminal = null;
         terminal = new TerminalViewModel(profile.Name, () => consoles.Open(profile.Id), new WindowTerminalClipboard(),
             question => _services.ToolWindows.ShowDialogAsync(question, ownerModel: embedded ? null : terminal),
-            _reportFailure) { FontSize = settings.FontSize, FontFamily = settings.SshConsoleFont };
+            _reportFailure) {
+                FontSize = settings.SshConsoleFontSize, FontFamily = settings.SshConsoleFont,
+                FontWeight = settings.SshConsoleFontWeight, LineSpacing = settings.SshConsoleLineSpacing,
+            };
         if (!embedded)
         {
             _services.ToolWindows.Show(terminal);

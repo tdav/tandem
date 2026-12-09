@@ -264,10 +264,42 @@
                                       SelectedIndex="{Binding SshPanelIndex}" />
                         </StackPanel>
                         <TextBlock Text="{loc:Tr Key=Settings_SshPlacementHint}" Classes="secondary" TextWrapping="Wrap" />
-                        <TextBlock Text="{loc:Tr Key=Settings_SshFont}" FontWeight="SemiBold" Margin="0,8,0,0" />
-                        <ComboBox x:Name="SshFontChoice" Width="280" MaxDropDownHeight="360"
-                                  ItemsSource="{x:Static vm:SettingsViewModel.SshFontOptions}"
-                                  SelectedItem="{Binding SshFont}" />
+                        <TextBlock Text="{loc:Tr Key=Settings_SshFontSection}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                            <TextBlock Text="{loc:Tr Key=Settings_SshFont}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="SshFontChoice" Grid.Column="1" Width="300" MaxDropDownHeight="360"
+                                      ItemsSource="{x:Static vm:SettingsViewModel.SshFontOptions}"
+                                      SelectedItem="{Binding SshFont}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SshFontOption">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Opacity="{Binding Opacity}">
+                                            <TextBlock Text="{Binding Label}" FontFamily="{Binding Preview}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{loc:Tr Key=Settings_SshFontMonospace}"
+                                                       Classes="secondary" FontSize="11" VerticalAlignment="Center"
+                                                       IsVisible="{Binding IsMonospace}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Text="{loc:Tr Key=Settings_FontSize}" VerticalAlignment="Center" />
+                            <NumericUpDown x:Name="SshFontSizeField" Grid.Row="1" Grid.Column="1" Width="120"
+                                           HorizontalAlignment="Left" Increment="1" FormatString="0"
+                                           Minimum="{x:Static vm:SettingsViewModel.MinConsoleFontSize}"
+                                           Maximum="{x:Static vm:SettingsViewModel.MaxConsoleFontSize}"
+                                           Value="{Binding SshFontSize, Converter={x:Static s:NumberFieldConverter.Instance}}" />
+                            <TextBlock Grid.Row="2" Text="{loc:Tr Key=Settings_SshFontWeight}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="SshFontWeightChoice" Grid.Row="2" Grid.Column="1" Width="180"
+                                      ItemsSource="{x:Static vm:SettingsViewModel.SshFontWeightOptions}"
+                                      SelectedIndex="{Binding SshFontWeightIndex}" />
+                            <TextBlock Grid.Row="3" Text="{loc:Tr Key=Settings_SshLineSpacing}" VerticalAlignment="Center" />
+                            <NumericUpDown x:Name="SshLineSpacingField" Grid.Row="3" Grid.Column="1" Width="120"
+                                           HorizontalAlignment="Left" Increment="0.1" FormatString="0.0"
+                                           Minimum="{x:Static vm:SettingsViewModel.MinLineSpacing}"
+                                           Maximum="{x:Static vm:SettingsViewModel.MaxLineSpacing}"
+                                           Value="{Binding SshLineSpacing, Converter={x:Static s:NumberFieldConverter.Instance}}" />
+                        </Grid>
+                        <TextBlock Text="{loc:Tr Key=Settings_SshFontHint}" Classes="secondary" TextWrapping="Wrap" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

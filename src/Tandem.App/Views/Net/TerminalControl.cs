@@ -17,6 +17,8 @@ public sealed class TerminalControl : Control
     private bool _dragging;
     private double _cellWidth = 8;
     private double _cellHeight = 18;
+    // Сдвиг глифа вниз внутри ячейки: при увеличенном интервале текст стоит посередине строки.
+    private double _glyphOffset;
     private readonly TerminalCursorBlink _blink = new();
     private readonly DispatcherTimer _blinkTimer = new() { Interval = TerminalCursorBlink.HalfPeriod };
     private readonly CursorLayer _cursorLayer;
@@ -59,7 +61,8 @@ public sealed class TerminalControl : Control
             : new FontFamily("Cascadia Mono, Consolas, Menlo, Courier New");
         var letter = Format("M", CellStyle.None, Brushes.Transparent);
         _cellWidth = Math.Ceiling(letter.Width);
-        _cellHeight = Math.Ceiling(letter.Height);
+        _cellHeight = Math.Ceiling(letter.Height * model.LineSpacing);
+        _glyphOffset = Math.Floor((_cellHeight - letter.Height) / 2);
         model.ScreenChanged += OnScreenChanged;
         InvalidateVisual();
         UpdateBlink();
@@ -129,9 +132,9 @@ public sealed class TerminalControl : Control
                     if (cell.Style.HasFlag(CellStyle.Dim))
                     {
                         using var dimmed = context.PushOpacity(0.65);
-                        context.DrawText(glyph, point);
+                        context.DrawText(glyph, point + new Point(0, _glyphOffset));
                     }
-                    else context.DrawText(glyph, point);
+                    else context.DrawText(glyph, point + new Point(0, _glyphOffset));
                 }
                 if (cell.Style.HasFlag(CellStyle.Underline)) DrawRule(bounds.Bottom - 2);
                 if (cell.Style.HasFlag(CellStyle.Strikethrough)) DrawRule(bounds.Top + _cellHeight / 2);
@@ -311,10 +314,15 @@ public sealed class TerminalControl : Control
             Math.Clamp((int)(point.Y / _cellHeight), 0, grid.Rows - 1) - offset);
     }
 
-    private FormattedText Format(string text, CellStyle style, IBrush brush) =>
-        new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(_font,
-            style.HasFlag(CellStyle.Italic) ? FontStyle.Italic : FontStyle.Normal,
-            style.HasFlag(CellStyle.Bold) ? FontWeight.Bold : FontWeight.Normal), _model?.FontSize ?? 14, brush);
+    private FormattedText Format(string text, CellStyle style, IBrush brush)
+    {
+        // Жирный текст программ плотнее выбранной насыщенности, но не тоньше Bold.
+        var weight = _model?.FontWeight ?? (int)FontWeight.Normal;
+        if (style.HasFlag(CellStyle.Bold)) weight = Math.Min(900, Math.Max((int)FontWeight.Bold, weight + 300));
+        return new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(_font,
+            style.HasFlag(CellStyle.Italic) ? FontStyle.Italic : FontStyle.Normal, (FontWeight)weight),
+            _model?.FontSize ?? 14, brush);
+    }
 
     private IBrush Resource(string name) =>
         this.TryFindResource(name, ActualThemeVariant, out var value) && value is IBrush brush ? brush : Brushes.Transparent;
@@ -369,7 +377,7 @@ public sealed class TerminalControl : Control
                     context.FillRectangle(brush, cellRect);
                     if (!string.IsNullOrWhiteSpace(cell.Text))
                         context.DrawText(_owner.Format(cell.Text, cell.Style & (CellStyle.Bold | CellStyle.Italic),
-                            _owner.Resource("Tandem.TerminalBackground")), cellRect.TopLeft);
+                            _owner.Resource("Tandem.TerminalBackground")), cellRect.TopLeft + new Point(0, _owner._glyphOffset));
                     break;
             }
         }

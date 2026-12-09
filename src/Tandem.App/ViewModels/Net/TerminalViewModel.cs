@@ -60,6 +60,12 @@ public sealed partial class TerminalViewModel : ObservableObject, ICloseGuard, I
 
     /// <summary>Шрифт консоли из настроек; null — моноширинный шрифт темы.</summary>
     public string? FontFamily { get; init; }
+
+    /// <summary>Насыщенность обычного текста (400 — обычный).</summary>
+    public int FontWeight { get; init; } = AppSettings.DefaultConsoleFontWeight;
+
+    /// <summary>Множитель высоты строки.</summary>
+    public double LineSpacing { get; init; } = AppSettings.DefaultLineSpacing;
     public TerminalState State => _state;
     public string Title
     {

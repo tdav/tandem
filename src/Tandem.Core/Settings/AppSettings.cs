@@ -44,6 +44,15 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
     /// <summary>Шрифт SSH-консоли — имя установленного семейства; null — моноширинный шрифт темы.</summary>
     public string? SshConsoleFont { get; init; }
 
+    /// <summary>Размер шрифта SSH-консоли; 0 (старый файл без поля) — размер шрифта панелей.</summary>
+    public double SshConsoleFontSize { get; init; }
+
+    /// <summary>Насыщенность обычного текста консоли (100–900, 400 — обычный); жирный текст программ — на ступень плотнее.</summary>
+    public int SshConsoleFontWeight { get; init; }
+
+    /// <summary>Межстрочный интервал консоли — множитель высоты строки шрифта (1 — без добавки).</summary>
+    public double SshConsoleLineSpacing { get; init; }
+
     /// <summary>The theme file (its name without ".json" in the app's <c>Themes</c> folder) whose colours, fonts and
     /// sizes the app shows; null means the built-in theme. Independent of <see cref="Theme"/>, the light/dark choice.</summary>
     public string? ThemeName { get; init; }
@@ -55,6 +64,9 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
     public const double DefaultFontSize = 14, MinFontSize = 10, MaxFontSize = 24;
     public const double DefaultRowHeight = 22, MinRowHeight = 16, MaxRowHeight = 48;
     public const double MinColumnWidth = 30, MaxColumnWidth = 400;
+    public const double MinConsoleFontSize = 8, MaxConsoleFontSize = 36;
+    public const int DefaultConsoleFontWeight = 400;
+    public const double DefaultLineSpacing = 1, MinLineSpacing = 1, MaxLineSpacing = 2;
 
     /// <summary>How much taller than the font a row must be.</summary>
     public const double RowPadding = 6;
@@ -75,7 +87,12 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
     /// <summary>A first-run setup: the system theme, the usual sizes and columns, nothing else set.</summary>
     public static AppSettings Default { get; } = new(CurrentVersion, ThemeChoice.System, DefaultFontSize,
         DefaultRowHeight, DefaultColumns, DefaultColumns, FileColors: [], KeyBindings: [], Buttons: [],
-        ExternalEditor: null);
+        ExternalEditor: null)
+    {
+        SshConsoleFontSize = DefaultFontSize,
+        SshConsoleFontWeight = DefaultConsoleFontWeight,
+        SshConsoleLineSpacing = DefaultLineSpacing,
+    };
 
     /// <summary>
     /// These settings made usable, as read from a file someone may have edited: numbers clamped to their limits
@@ -95,6 +112,9 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
             SshConsolePanel = Enum.IsDefined(SshConsolePanel) ? SshConsolePanel : SshConsoleSide.Right,
             Terminal = Enum.IsDefined(Terminal) ? Terminal : TerminalChoice.Default,
             SshConsoleFont = string.IsNullOrWhiteSpace(SshConsoleFont) ? null : SshConsoleFont.Trim(),
+            SshConsoleFontSize = Clamp(SshConsoleFontSize, MinConsoleFontSize, MaxConsoleFontSize, fontSize),
+            SshConsoleFontWeight = SshConsoleFontWeight <= 0 ? DefaultConsoleFontWeight : Math.Clamp(SshConsoleFontWeight, 100, 900),
+            SshConsoleLineSpacing = Clamp(SshConsoleLineSpacing, MinLineSpacing, MaxLineSpacing, DefaultLineSpacing),
             FontSize = fontSize,
             RowHeight = rowHeight,
             LeftColumns = NormalizedColumns(LeftColumns),

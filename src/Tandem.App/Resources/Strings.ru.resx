@@ -1178,10 +1178,46 @@
     <value>Панель для новых вкладок</value>
   </data>
   <data name="Settings_SshFont" xml:space="preserve">
-    <value>Шрифт консоли</value>
+    <value>Шрифт</value>
   </data>
   <data name="Settings_SshFontDefault" xml:space="preserve">
     <value>Из темы (моноширинный)</value>
+  </data>
+  <data name="Settings_SshFontSection" xml:space="preserve">
+    <value>Шрифт консоли</value>
+  </data>
+  <data name="Settings_SshFontMonospace" xml:space="preserve">
+    <value>моноширинный</value>
+  </data>
+  <data name="Settings_SshFontWeight" xml:space="preserve">
+    <value>Насыщенность</value>
+  </data>
+  <data name="Settings_SshLineSpacing" xml:space="preserve">
+    <value>Межстрочный интервал</value>
+  </data>
+  <data name="Settings_SshFontHint" xml:space="preserve">
+    <value>Моноширинные шрифты стоят в начале списка, остальные показаны бледнее: буквы разной ширины ломают колонки. Настройки применяются к новым подключениям.</value>
+  </data>
+  <data name="Settings_FontWeight300" xml:space="preserve">
+    <value>Светлый</value>
+  </data>
+  <data name="Settings_FontWeight400" xml:space="preserve">
+    <value>Обычный</value>
+  </data>
+  <data name="Settings_FontWeight500" xml:space="preserve">
+    <value>Средний</value>
+  </data>
+  <data name="Settings_FontWeight600" xml:space="preserve">
+    <value>Полужирный</value>
+  </data>
+  <data name="Settings_FontWeight700" xml:space="preserve">
+    <value>Жирный</value>
+  </data>
+  <data name="Settings_Error_ConsoleFontSize" xml:space="preserve">
+    <value>Размер шрифта консоли должен быть от {0} до {1}.</value>
+  </data>
+  <data name="Settings_Error_LineSpacing" xml:space="preserve">
+    <value>Межстрочный интервал должен быть от {0} до {1}.</value>
   </data>
   <data name="Settings_SshPlacementHint" xml:space="preserve">
     <value>Настройка применяется к новым подключениям. Чтобы изменить ширину панелей, потяните разделитель.</value>

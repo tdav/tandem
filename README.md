@@ -4,7 +4,7 @@
 
 Tandem is a dual-pane file manager for macOS: two panels with tabs, keyboard control, copying and moving through
 an operation queue with a progress window, Trash, Quick Look, drag and drop from and to Finder, permissions and
-tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.9.0.
+tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.10.0.
 
 ![Tandem main window: two panels with tabs](docs/screenshots/main-window.jpg)
 
@@ -55,6 +55,7 @@ Double-click either panel's address bar, or click **+** at its right end, to ope
 - The SSH console can be opened right in a file panel tab, next to regular folder tabs. The mode is chosen in
   Settings → SSH console: in a panel tab or in a separate window, and also in which panel (left or right) new
   tabs appear. Drag the divider to change the panel widths.
+- The console font, its size, weight and line spacing are set in the same tab; monospaced fonts are listed first.
 - The "Show SSH console" button below the panels takes you back to the open console.
 
 ![SSH console in a right-panel tab: htop on a remote server](docs/screenshots/ssh-console-tab.jpg)

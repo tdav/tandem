@@ -212,17 +212,44 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private int _terminalIndex;
 
-    /// <summary>Шрифты для SSH-консоли: первым — «из темы», дальше установленные в системе по алфавиту.</summary>
-    public static IReadOnlyList<string> SshFontOptions =>
+    /// <summary>Шрифты для SSH-консоли: первым — «из темы», затем моноширинные, затем остальные, внутри групп
+    /// по алфавиту. Список системных шрифтов и проверка моноширинности дороги, поэтому считаются один раз.</summary>
+    public static IReadOnlyList<SshFontOption> SshFontOptions => sshFontOptions.Value;
+
+    private static readonly Lazy<SshFontOption[]> sshFontOptions = new(() =>
     [
-        Loc.Get("Settings_SshFontDefault"),
+        new SshFontOption(null, Loc.Get("Settings_SshFontDefault"), IsMonospace: true),
         ..Avalonia.Media.FontManager.Current.SystemFonts.Select(f => f.Name)
-            .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase),
-    ];
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(name => new SshFontOption(name, name,
+                Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(name), out var glyphs)
+                && glyphs.Metrics.IsFixedPitch))
+            .OrderBy(o => !o.IsMonospace).ThenBy(o => o.Label, StringComparer.OrdinalIgnoreCase),
+    ]);
 
     /// <summary>Выбранный шрифт консоли; пункт «из темы» сохраняется как null.</summary>
     [ObservableProperty]
-    private string _sshFont;
+    private SshFontOption _sshFont;
+
+    [ObservableProperty]
+    private double _sshFontSize;
+
+    /// <summary>Насыщенности, которые предлагает список, по возрастанию.</summary>
+    public static IReadOnlyList<int> SshFontWeights { get; } = [300, 400, 500, 600, 700];
+
+    public static IReadOnlyList<string> SshFontWeightOptions =>
+        SshFontWeights.Select(w => Loc.Get($"Settings_FontWeight{w}")).ToArray();
+
+    [ObservableProperty]
+    private int _sshFontWeightIndex;
+
+    [ObservableProperty]
+    private double _sshLineSpacing;
+
+    public static decimal MinConsoleFontSize => (decimal)AppSettings.MinConsoleFontSize;
+    public static decimal MaxConsoleFontSize => (decimal)AppSettings.MaxConsoleFontSize;
+    public static decimal MinLineSpacing => (decimal)AppSettings.MinLineSpacing;
+    public static decimal MaxLineSpacing => (decimal)AppSettings.MaxLineSpacing;
 
     public static IReadOnlyList<string> SshPanelOptions =>
         [Loc.Get("Settings_LeftPanel"), Loc.Get("Settings_RightPanel")];
@@ -259,7 +286,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         _externalEditor = current.ExternalEditor ?? "";
         _sshInPanelTab = current.SshConsolePlacement == SshConsolePlacement.PanelTab;
         _sshPanelIndex = current.SshConsolePanel == SshConsoleSide.Left ? 0 : 1;
-        _sshFont = current.SshConsoleFont ?? Loc.Get("Settings_SshFontDefault");
+        // Список шрифтов здесь не трогаем: он требует платформы Avalonia. Пункт совпадёт с пунктом списка по имени.
+        _sshFont = new SshFontOption(current.SshConsoleFont,
+            current.SshConsoleFont ?? Loc.Get("Settings_SshFontDefault"), IsMonospace: true);
+        _sshFontSize = current.SshConsoleFontSize > 0 ? current.SshConsoleFontSize : current.FontSize;
+        // Насыщенность не из списка (правка файла руками) — ближайшая из списка.
+        _sshFontWeightIndex = SshFontWeights.Select((w, i) => (Distance: Math.Abs(w - current.SshConsoleFontWeight), i))
+            .Min().i;
+        _sshLineSpacing = current.SshConsoleLineSpacing > 0 ? current.SshConsoleLineSpacing : AppSettings.DefaultLineSpacing;
         _terminalIndex = Math.Max(0, TerminalChoices.ToList().IndexOf(current.Terminal));
         FileColors = new(current.FileColors.Select(r => new FileColorRuleRow { Mask = r.Mask, Color = r.Color }));
         LeftColumns = new(current.LeftColumns.Select(c => new ColumnRow(c.Column, c.Visible, c.Width)));
@@ -448,6 +482,10 @@ public sealed partial class SettingsViewModel : ObservableObject
             return Loc.Format("Settings_Error_RowHeight", AppSettings.MinRowHeight, AppSettings.MaxRowHeight);
         if (RowHeight < FontSize + AppSettings.RowPadding)
             return Loc.Format("Settings_Error_RowTooLow", FontSize + AppSettings.RowPadding);
+        if (!InRange(SshFontSize, AppSettings.MinConsoleFontSize, AppSettings.MaxConsoleFontSize))
+            return Loc.Format("Settings_Error_ConsoleFontSize", AppSettings.MinConsoleFontSize, AppSettings.MaxConsoleFontSize);
+        if (!InRange(SshLineSpacing, AppSettings.MinLineSpacing, AppSettings.MaxLineSpacing))
+            return Loc.Format("Settings_Error_LineSpacing", AppSettings.MinLineSpacing, AppSettings.MaxLineSpacing);
         if (LeftColumns.Concat(RightColumns)
             .Any(c => !InRange(c.Width, AppSettings.MinColumnWidth, AppSettings.MaxColumnWidth)))
             return Loc.Format("Settings_Error_ColumnWidth", AppSettings.MinColumnWidth, AppSettings.MaxColumnWidth);
@@ -477,7 +515,10 @@ public sealed partial class SettingsViewModel : ObservableObject
                 : current.ThemeName,
             SshConsolePlacement = SshInPanelTab ? SshConsolePlacement.PanelTab : SshConsolePlacement.SeparateWindow,
             SshConsolePanel = SshPanelIndex == 0 ? SshConsoleSide.Left : SshConsoleSide.Right,
-            SshConsoleFont = SshFont == Loc.Get("Settings_SshFontDefault") ? null : SshFont,
+            SshConsoleFont = SshFont.Name,
+            SshConsoleFontSize = SshFontSize,
+            SshConsoleFontWeight = SshFontWeights[Math.Clamp(SshFontWeightIndex, 0, SshFontWeights.Count - 1)],
+            SshConsoleLineSpacing = Math.Round(SshLineSpacing, 2),
             Terminal = TerminalChoices[Math.Clamp(TerminalIndex, 0, TerminalChoices.Count - 1)],
             FontSize = FontSize,
             RowHeight = RowHeight,
@@ -524,4 +565,20 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (index < 0 || target < 0 || target >= rows.Count) return;
         rows.Move(index, target);
     }
+}
+
+/// <summary>Пункт списка шрифтов консоли: <paramref name="Name"/> null — моноширинный шрифт темы.</summary>
+public sealed record SshFontOption(string? Name, string Label, bool IsMonospace)
+{
+    /// <summary>Шрифт, которым пункт показан в списке, — сам этот шрифт, чтобы его было видно до выбора.</summary>
+    public Avalonia.Media.FontFamily Preview => Name is null ? Avalonia.Media.FontFamily.Default : new(Name);
+
+    /// <summary>Пункт, который для консоли не годится (разная ширина букв ломает колонки), показан бледнее.</summary>
+    public double Opacity => IsMonospace ? 1 : 0.55;
+
+    /// <summary>Пункты равны, если называют один шрифт: выбранный в настройках находится в списке без него.</summary>
+    public bool Equals(SshFontOption? other) =>
+        other is not null && string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase);
+
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Name ?? "");
 }
