@@ -52,7 +52,7 @@ public static class MainMenu
 
     private static readonly string[] NetCommands =
     [
-        CommandIds.NetConnect, CommandIds.NetConnectSsh, CommandIds.NetDisconnect, "-",
+        CommandIds.NetConnect, CommandIds.NetDisconnect, "-",
         CommandIds.NetConsole, CommandIds.NetShowConsole,
     ];
 
