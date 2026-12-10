@@ -107,6 +107,7 @@ public partial class MainWindow : Window
         main.NoticeRequested += OnNoticeRequested;
         main.Shell.OpenWithMenuRequested += OnOpenWithMenuRequested;
         main.Operations.PropertyChanged += OnOperationsPropertyChanged;
+        ModalGate.BecameBusy += OnModalBusy;
         main.CommandLine.PropertyChanged += OnCommandLinePropertyChanged;
         PositionChanged += (_, _) => RecordPlacement();
         SizeChanged += (_, _) => RecordPlacement();
@@ -408,7 +409,8 @@ public partial class MainWindow : Window
             var progress = new ProgressWindow { DataContext = main.Operations };
             progress.Closed += (_, _) =>
             {
-                if (_progress == progress) _progress = null;
+                if (_progress != progress) return; // закрыто кодом: на время вопроса или по IsWindowVisible
+                _progress = null;
                 main.Operations.IsWindowVisible = false;
             };
             _progress = progress;
@@ -419,6 +421,16 @@ public partial class MainWindow : Window
             _progress = null;
             shown.Close();
         }
+    }
+
+    /// <summary>Появился вопрос (конфликт имён, ошибка), а окно прогресса открыто: оно закрывается на время вопроса
+    /// и возвращается после ответа, если операции ещё идут. Два окна сразу на экране не стоят.</summary>
+    private void OnModalBusy(Window owner)
+    {
+        if (owner != this || _progress is not { } shown) return;
+        _progress = null;
+        shown.Close();
+        OnOperationsPropertyChanged(this, new PropertyChangedEventArgs(nameof(OperationsViewModel.IsWindowVisible)));
     }
 
     /// <summary>The favourites menu last opened; for tests.</summary>
@@ -440,6 +452,7 @@ public partial class MainWindow : Window
         main.NoticeRequested -= OnNoticeRequested;
         main.Shell.OpenWithMenuRequested -= OnOpenWithMenuRequested;
         main.Operations.PropertyChanged -= OnOperationsPropertyChanged;
+        ModalGate.BecameBusy -= OnModalBusy;
         main.CommandLine.PropertyChanged -= OnCommandLinePropertyChanged;
         CommandLineView.ReturnFocusRequested -= OnCommandLineReturnFocusRequested;
         CommandLineView.Failed -= OnCommandLineFailed;

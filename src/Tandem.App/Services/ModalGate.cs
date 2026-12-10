@@ -74,6 +74,9 @@ public static class ModalGate
         }
     }
 
+    /// <summary>У владельца открывается первый диалог (до показа): <see cref="IsBusy"/> стал true.</summary>
+    public static event Action<Window>? BecameBusy;
+
     /// <summary>Есть ли у владельца диалог, открытый или ожидающий в очереди.</summary>
     public static bool IsBusy(Window owner) => States.ContainsKey(owner);
 
@@ -95,6 +98,7 @@ public static class ModalGate
             state.OwnerClosedHandler = (_, _) => OwnerClosed(owner);
             owner.Closed += state.OwnerClosedHandler;
             States[owner] = state;
+            BecameBusy?.Invoke(owner);
             return true;
         }
         if (state.Closed) return false;

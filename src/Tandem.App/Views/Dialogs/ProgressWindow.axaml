@@ -10,9 +10,6 @@
         WindowStartupLocation="CenterOwner">
     <!-- Running and waiting operations. "Background" and closing the window hide it; nothing is cancelled. -->
     <DockPanel Margin="16">
-        <Button x:Name="SendToBackground" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0"
-                MinWidth="90" HorizontalContentAlignment="Center" IsDefault="True" IsCancel="True"
-                Content="{loc:Tr Key=Button_Background}" Command="{Binding SendToBackgroundCommand}" />
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <ItemsControl x:Name="Items" ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
@@ -29,6 +26,11 @@
                                     <Button Content="{loc:Tr Key=Button_Resume}" Command="{Binding ResumeCommand}"
                                             IsVisible="{Binding CanResume}" />
                                     <Button Content="{loc:Tr Key=Button_Cancel}" Command="{Binding CancelCommand}" />
+                                    <!-- «В фоне» — в ряду операции, после «Отмена»; скрывает всё окно, ничего не отменяет.
+                                         Enter и Esc нажимают её (у нескольких операций — каждую, команда одна и та же). -->
+                                    <Button x:Name="SendToBackground" IsDefault="True" IsCancel="True"
+                                            Content="{loc:Tr Key=Button_Background}"
+                                            Command="{Binding $parent[ItemsControl].((vm:OperationsViewModel)DataContext).SendToBackgroundCommand}" />
                                 </StackPanel>
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Classes="secondary" Text="{Binding StateText}" />

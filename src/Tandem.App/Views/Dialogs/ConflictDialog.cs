@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Tandem.App.Resources;
 using Tandem.App.Services;
 using Tandem.App.ViewModels.Dialogs;
@@ -37,9 +39,23 @@ public sealed class ConflictDialog : DialogWindow
             };
             buttons.Insert(0, compareButton);
         }
+        // Два ряда кнопок: сверху — сравнение и перезапись, снизу — «Применить ко всем», «Отмена», «Переименовать»
+        // и «Пропустить» (по умолчанию, крайняя справа). В один ряд шесть кнопок не помещаются в ширину окна.
+        string[] topNames = ["CompareFiles", nameof(ConflictAction.Overwrite), nameof(ConflictAction.OverwriteOlder)];
+        var topRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 8, 0, -12), // промежуток между рядами — как между кнопками
+        };
+        foreach (var button in buttons.Where(b => topNames.Contains(b.Name))) topRow.Children.Add(button);
+        var bottom = buttons.Where(b => !topNames.Contains(b.Name))
+            .OrderBy(b => b.IsCancel ? 0 : b.IsDefault ? 2 : 1).ToArray();
         SetContent(buttons.Single(b => b.IsDefault),
-            [Text(vm.Message), Text(vm.SourceDetails, secondary: true), Text(vm.ExistingDetails, secondary: true), all],
-            buttons.ToArray());
+            [Text(vm.Message), Text(vm.SourceDetails, secondary: true), Text(vm.ExistingDetails, secondary: true),
+                topRow],
+            all, bottom);
     }
 
     /// <summary>The comparison this dialog was given (<see cref="IDialogService.CompareFiles"/>), or null.</summary>
