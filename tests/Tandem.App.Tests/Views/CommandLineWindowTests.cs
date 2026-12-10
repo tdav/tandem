@@ -324,4 +324,36 @@ public class CommandLineWindowTests : LanguageTestBase
         Assert.True(f.Runner.Last.IsDisposed);
         Assert.True(f.Runner.Last.HasExited);
     }
+
+    [AvaloniaFact]
+    public async Task CtrlEnter_on_a_file_puts_its_name_in_the_line_and_does_not_open_it()
+    {
+        await using var f = await StartAsync();
+        FileEntry? activated = null;
+        f.App.Left.FileActivated += (_, e) => activated = e;
+        f.App.Left.CursorIndex = f.App.Left.Rows.ToList().FindIndex(r => r.Name == "notes.txt");
+
+        f.App.Press(Key.Enter, RawInputModifiers.Meta, PhysicalKey.Enter);
+        await Task.Delay(100); // an activation would be reported by now
+        f.App.Pump();
+
+        Assert.Equal("notes.txt ", f.Line.Text);
+        Assert.Null(activated);
+        Assert.Empty(f.App.Shell.Calls);
+        Assert.NotSame(f.Field, f.App.Focused);
+    }
+
+    [AvaloniaFact]
+    public async Task CtrlEnter_with_the_focus_in_the_line_puts_the_caret_at_the_end()
+    {
+        await using var f = await StartAsync();
+        f.App.Left.CursorIndex = f.App.Left.Rows.ToList().FindIndex(r => r.Name == "notes.txt");
+        FocusField(f);
+        f.App.Type("ls");
+
+        f.App.Press(Key.Enter, RawInputModifiers.Meta, PhysicalKey.Enter);
+
+        Assert.Equal("ls notes.txt ", f.Field.Text);
+        Assert.Equal("ls notes.txt ".Length, f.Field.CaretIndex);
+    }
 }

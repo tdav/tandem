@@ -381,6 +381,54 @@ public class MainWindowTests : LanguageTestBase
     }
 
     [AvaloniaFact]
+    public async Task ClipboardChords_RunOnlyWhenFileListHasFocus()
+    {
+        await using var app = await TestApp.StartAsync();
+        var copies = 0;
+        app.Main.Commands.Register(CommandIds.FileClipboardCopy, () =>
+        {
+            copies++;
+            return Task.CompletedTask;
+        });
+        void PressCopy() => app.Press(Key.C, RawInputModifiers.Meta, PhysicalKey.C, "c");
+
+        // Командная строка.
+        app.Press(Key.L, RawInputModifiers.Meta, PhysicalKey.L, "l");
+        Assert.Same(app.Find<TextBox>("CommandLineBox"), app.Focused);
+        PressCopy();
+        Assert.Equal(0, copies);
+
+        // Редактор пути.
+        app.Main.Left.BeginPathEdit();
+        app.Pump();
+        Assert.Same(app.Find<TextBox>("PathEditor"), app.Focused);
+        PressCopy();
+        Assert.Equal(0, copies);
+        app.Press(Key.Escape, physical: PhysicalKey.Escape);
+
+        // Окно вывода команд: его текст и кнопка на его панели (не текстовое поле).
+        app.Main.CommandLine.IsOutputVisible = true;
+        app.Pump();
+        app.Find<TextBox>("OutputText").Focus();
+        app.Pump();
+        PressCopy();
+        // Плоские кнопки фокус не берут; здесь кнопке разрешено, чтобы проверить фокус вне текстового поля и вне списка.
+        var clear = app.Find<Button>("ClearButton");
+        clear.Focusable = true;
+        Assert.True(clear.Focus());
+        app.Pump();
+        PressCopy();
+        Assert.Equal(0, copies);
+
+        // Список файлов: Escape в командной строке возвращает фокус в активную панель.
+        app.Press(Key.L, RawInputModifiers.Meta, PhysicalKey.L, "l");
+        app.Press(Key.Escape, physical: PhysicalKey.Escape);
+        Assert.True(app.FileList(PanelSide.Left).IsKeyboardFocusWithin);
+        PressCopy();
+        Assert.Equal(1, copies);
+    }
+
+    [AvaloniaFact]
     public async Task Path_edit_navigates_on_enter()
     {
         await using var app = await TestApp.StartAsync();
@@ -575,8 +623,21 @@ public class MainWindowTests : LanguageTestBase
         Assert.True(refresh.Command!.CanExecute(refresh.CommandParameter));
         Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Meta), refresh.Gesture);
 
-        // Every command has a menu item.
-        Assert.All(CommandIds.All, id => Assert.Contains(items, i => i.CommandParameter as string == id));
+        // Every command has a menu item, except SSH connect: its button is on the Network toolbar.
+        Assert.All(CommandIds.All.Where(id => id != CommandIds.NetConnectSsh), id => Assert.Contains(items, i => i.CommandParameter as string == id));
+    }
+
+    [AvaloniaFact]
+    public async Task NetMenu_HasNoConnectSshItem()
+    {
+        await using var app = await TestApp.StartAsync();
+        var net = MainMenu.Build(app.Main).Items.OfType<NativeMenuItem>().Single(m => m.Header == "Network");
+        var ids = net.Menu!.Items.OfType<NativeMenuItem>().Select(i => i.CommandParameter as string).ToList();
+
+        Assert.DoesNotContain(CommandIds.NetConnectSsh, ids);
+        Assert.Superset(
+            new HashSet<string?> { CommandIds.NetConnect, CommandIds.NetDisconnect, CommandIds.NetConsole, CommandIds.NetShowConsole },
+            ids.ToHashSet());
     }
 
     [AvaloniaFact]
@@ -598,7 +659,7 @@ public class MainWindowTests : LanguageTestBase
             CommandIds.ToolsChecksumCreate, CommandIds.ToolsChecksumVerify, "-",
             CommandIds.ToolsFolderSize, CommandIds.ToolsFolderSizeAll,
         ], Entries(menus[3]));
-        Assert.Equal([CommandIds.NetConnect, CommandIds.NetConnectSsh, CommandIds.NetDisconnect, "-", CommandIds.NetConsole,
+        Assert.Equal([CommandIds.NetConnect, CommandIds.NetDisconnect, "-", CommandIds.NetConsole,
             CommandIds.NetShowConsole], Entries(menus[4]));
         static List<NativeMenuItem> Commands(NativeMenuItem menu) =>
             menu.Menu!.Items.OfType<NativeMenuItem>().Where(i => i is not NativeMenuItemSeparator).ToList();

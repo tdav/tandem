@@ -366,6 +366,15 @@
   <data name="Menu_cmdline_focus" xml:space="preserve">
     <value>Command Line</value>
   </data>
+  <data name="Menu_cmdline_insertName" xml:space="preserve">
+    <value>Name to Command Line</value>
+  </data>
+  <data name="Menu_cmdline_insertPath" xml:space="preserve">
+    <value>Path to Command Line</value>
+  </data>
+  <data name="Menu_cmdline_insertFolder" xml:space="preserve">
+    <value>Current Folder to Command Line</value>
+  </data>
   <data name="Menu_select_toggleDown" xml:space="preserve">
     <value>Select and Move Down</value>
   </data>
@@ -800,8 +809,32 @@ Details were written to {1}.</value>
   <data name="CopyPath_ControlCharacters" xml:space="preserve">
     <value>The name contains control characters; the path was not copied</value>
   </data>
+  <data name="CmdlineInsert_Unsafe" xml:space="preserve">
+    <value>The name has a quote or a control character and was not inserted</value>
+  </data>
   <data name="CopyPath_Failed" xml:space="preserve">
     <value>The path could not be copied</value>
+  </data>
+  <data name="Menu_file_clipboardCopy" xml:space="preserve">
+    <value>Copy to Clipboard</value>
+  </data>
+  <data name="Menu_file_clipboardCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="Menu_file_clipboardPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Paste_CopyName" xml:space="preserve">
+    <value>{0} - Copy</value>
+  </data>
+  <data name="Paste_CopyNameNumbered" xml:space="preserve">
+    <value>{0} - Copy ({1})</value>
+  </data>
+  <data name="Paste_Missing" xml:space="preserve">
+    <value>The files on the clipboard no longer exist</value>
+  </data>
+  <data name="FileClipboard_Failed" xml:space="preserve">
+    <value>The files could not be put on the clipboard</value>
   </data>
   <data name="Context_QuickLook" xml:space="preserve">
     <value>Quick Look</value>

@@ -110,12 +110,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Files = new FileCommands(workspace, services.Providers, services.Operations, services.Dialogs, services.Trash,
             services.NativeCopy, Commands, Operations, Interaction, ReportFailure, quarantine);
         Drops = new DropHandler(workspace, Files);
-        Shell = new ShellCommands(workspace, services.Shell, services.QuickLook, services.Dialogs, services.Windows,
-            Commands, services.Providers, services.Metadata, services.Temp, ReportFailure, quickLookDelay,
-            services.NativeCopy, settings, services.Processes, quarantine, services.Clipboard);
-        ButtonBar = new ButtonBarViewModel(workspace, settings, services.Processes, services.Dialogs, ReportFailure);
+        Clipboard = new ClipboardCommands(workspace, services.FileClipboard, Files, services.Providers, Commands,
+            services.Log);
         CommandLine = new CommandLineViewModel(workspace, services.Processes, workspace.HomeDirectory,
             shell: services.Shell, terminal: () => settings.Current.Terminal);
+        Shell = new ShellCommands(workspace, services.Shell, services.QuickLook, services.Dialogs, services.Windows,
+            Commands, services.Providers, services.Metadata, services.Temp, ReportFailure, quickLookDelay,
+            services.NativeCopy, settings, services.Processes, quarantine, services.Clipboard, CommandLine);
+        ButtonBar = new ButtonBarViewModel(workspace, settings, services.Processes, services.Dialogs, ReportFailure);
         ArchiveMounts = archiveMounts;
         Archives = new ArchiveCommands(workspace, services, ArchiveMounts, Files, Interaction, Commands,
             ReportFailure);
@@ -217,6 +219,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Drag and drop of files onto the panels, through the copy/move dialog.</summary>
     public DropHandler Drops { get; }
+
+    /// <summary>Файлы через системный буфер: копировать, вырезать, вставить.</summary>
+    public ClipboardCommands Clipboard { get; }
 
     /// <summary>Opening files, Quick Look, Reveal in Finder, the terminal, "Open With" and the properties dialog.</summary>
     public ShellCommands Shell { get; }

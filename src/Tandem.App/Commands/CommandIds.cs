@@ -19,6 +19,10 @@ public static class CommandIds
     public const string FileQuickLook = "file.quickLook";
     public const string FileProperties = "file.properties";
     public const string FileCopyPath = "file.copyPath";
+    // Файлы через системный буфер: работают, только когда фокус в списке файлов.
+    public const string FileClipboardCopy = "file.clipboardCopy";
+    public const string FileClipboardCut = "file.clipboardCut";
+    public const string FileClipboardPaste = "file.clipboardPaste";
 
     public const string PanelSwitch = "panel.switch";
     public const string PanelRefresh = "panel.refresh";
@@ -32,6 +36,9 @@ public static class CommandIds
 
     public const string PathEdit = "path.edit";
     public const string CmdlineFocus = "cmdline.focus";
+    public const string CmdlineInsertName = "cmdline.insertName";
+    public const string CmdlineInsertPath = "cmdline.insertPath";
+    public const string CmdlineInsertFolder = "cmdline.insertFolder";
 
     public const string SelectToggleDown = "select.toggleDown";
     public const string SelectAll = "select.all";

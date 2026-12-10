@@ -22,6 +22,7 @@ public static class MainMenu
     [
         CommandIds.FileView, CommandIds.FileEdit, CommandIds.FileCopy, CommandIds.FileMove, CommandIds.FileMkdir,
         CommandIds.FileRename, CommandIds.FileDelete, CommandIds.FileDeletePermanent, "-",
+        CommandIds.FileClipboardCopy, CommandIds.FileClipboardCut, CommandIds.FileClipboardPaste, "-",
         CommandIds.FileQuickLook, CommandIds.FileProperties, "-",
         CommandIds.ShellReveal, CommandIds.ShellOpenTerminal, CommandIds.ShellOpenWith, CommandIds.FileCopyPath, "-",
         CommandIds.SearchFiles, "-",
@@ -39,7 +40,7 @@ public static class MainMenu
         CommandIds.NavUp, CommandIds.NavEnter, CommandIds.NavBack, CommandIds.NavForward, CommandIds.PathEdit,
         CommandIds.FavoritesShow, "-",
         CommandIds.PanelSwitch, CommandIds.PanelSwap, CommandIds.PanelMirror, CommandIds.PanelRefresh, "-",
-        CommandIds.CmdlineFocus,
+        CommandIds.CmdlineFocus, CommandIds.CmdlineInsertName, CommandIds.CmdlineInsertPath, CommandIds.CmdlineInsertFolder,
     ];
 
     private static readonly string[] ToolsCommands =
@@ -52,7 +53,7 @@ public static class MainMenu
 
     private static readonly string[] NetCommands =
     [
-        CommandIds.NetConnect, CommandIds.NetConnectSsh, CommandIds.NetDisconnect, "-",
+        CommandIds.NetConnect, CommandIds.NetDisconnect, "-",
         CommandIds.NetConsole, CommandIds.NetShowConsole,
     ];
 

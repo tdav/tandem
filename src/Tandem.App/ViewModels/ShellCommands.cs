@@ -45,6 +45,7 @@ public sealed class ShellCommands : IDisposable
     [
         CommandIds.FileView, CommandIds.FileEdit, CommandIds.FileQuickLook, CommandIds.FileProperties,
         CommandIds.ShellReveal, CommandIds.ShellOpenTerminal, CommandIds.ShellOpenWith, CommandIds.FileCopyPath,
+        CommandIds.CmdlineInsertName, CommandIds.CmdlineInsertPath, CommandIds.CmdlineInsertFolder,
     ];
 
     private readonly WorkspaceViewModel _workspace;
@@ -61,6 +62,7 @@ public sealed class ShellCommands : IDisposable
     private readonly TempFileStore _temp;
     private readonly QuarantineCarrier? _quarantine;
     private readonly ITextClipboard? _clipboard;
+    private readonly CommandLineViewModel? _commandLine;
     private readonly Action<Exception> _reportFailure;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
     private readonly List<PanelViewModel> _watched = [];
@@ -79,13 +81,16 @@ public sealed class ShellCommands : IDisposable
     /// <param name="settings">Names the external editor F4 starts (with <paramref name="processes"/>) for a local
     /// file; the built-in editor always when either is null.</param>
     /// <param name="clipboard">Receives the paths of Copy Path; the command is off when null.</param>
+    /// <param name="commandLine">Receives the name, path and folder of the commands that insert them; those are off
+    /// when null.</param>
     public ShellCommands(WorkspaceViewModel workspace, IShellIntegration shell, IQuickLook quickLook,
         IDialogService dialogs, IWindowService windows, CommandRegistry commands, ProviderRegistry providers, IFileMetadataService? metadata,
         TempFileStore temp, Action<Exception> reportFailure,
         Func<TimeSpan, CancellationToken, Task>? quickLookDelay = null, INativeCopy? nativeCopy = null,
         SettingsService? settings = null, IProcessRunner? processes = null, QuarantineCarrier? quarantine = null,
-        ITextClipboard? clipboard = null)
+        ITextClipboard? clipboard = null, CommandLineViewModel? commandLine = null)
     {
+        _commandLine = commandLine;
         _quarantine = quarantine;
         _clipboard = clipboard;
         _nativeCopy = nativeCopy;
@@ -111,6 +116,30 @@ public sealed class ShellCommands : IDisposable
         commands.Register(CommandIds.ShellOpenTerminal, OpenTerminalAsync, IsActiveLocal);
         commands.Register(CommandIds.ShellOpenWith, RequestOpenWithMenu, () => LocalCursorEntry() is not null);
         commands.Register(CommandIds.FileCopyPath, CopyPathAsync, CanCopyPath);
+        // A name with a quote or a control character would break or split the line a user then runs: not inserted.
+        commands.Register(CommandIds.CmdlineInsertName, () =>
+        {
+            var text = CursorEntry()!.Name;
+            if (text.Any(c => c == '"' || char.IsControl(c))) Active!.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
+            else _commandLine!.Append(text);
+            return Task.CompletedTask;
+        }, () => _commandLine is { IsAvailable: true } && CursorEntry() is not null);
+        // The path and the folder are for a panel on the local disk only (not an archive, a server or search results).
+        commands.Register(CommandIds.CmdlineInsertPath, () =>
+        {
+            var text = Active!.DisplayPathOf(CursorEntry()!.Path);
+            if (text.Any(c => c == '"' || char.IsControl(c))) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
+            else _commandLine!.Append(text);
+            return Task.CompletedTask;
+        }, () => _commandLine is { IsAvailable: true } && IsActiveLocal() && CursorEntry() is not null);
+        commands.Register(CommandIds.CmdlineInsertFolder, () =>
+        {
+            var text = Active!.DisplayPath;
+            if (text.Any(c => c == '"' || char.IsControl(c))) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
+            else _commandLine!.Append(text);
+            return Task.CompletedTask;
+        }, () => _commandLine is { IsAvailable: true } && IsActiveLocal());
+        if (commandLine is not null) commandLine.PropertyChanged += OnCommandLinePropertyChanged;
 
         workspace.PropertyChanged += OnWorkspacePropertyChanged;
         WatchPanels();
@@ -188,6 +217,7 @@ public sealed class ShellCommands : IDisposable
         _lifetime.Dispose();
         CancelFollow();
         _workspace.PropertyChanged -= OnWorkspacePropertyChanged;
+        if (_commandLine is not null) _commandLine.PropertyChanged -= OnCommandLinePropertyChanged;
         foreach (var panel in _watched)
         {
             panel.PropertyChanged -= OnPanelPropertyChanged;
@@ -303,6 +333,11 @@ public sealed class ShellCommands : IDisposable
             _activePanel = _workspace.ActivePanel;
         }
         UpdateAvailability();
+    }
+
+    private void OnCommandLinePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(CommandLineViewModel.IsAvailable)) UpdateAvailability();
     }
 
     private void OnPanelPropertyChanged(object? sender, PropertyChangedEventArgs e)

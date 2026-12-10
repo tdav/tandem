@@ -32,6 +32,7 @@ public sealed partial class PanelViewModel : ObservableObject, IDisposable
     private readonly RowCollection _rows = new();
 
     private int _cursorIndex = -1;
+    private IReadOnlySet<VfsPath> _cutPaths = new HashSet<VfsPath>();
     private SortSpec _sort = new(SortColumn.Name);
     private bool _showHidden;
 
@@ -125,6 +126,15 @@ public sealed partial class PanelViewModel : ObservableObject, IDisposable
 
     /// <summary>Shows <paramref name="text"/> as the <see cref="Notice"/>; null takes it away.</summary>
     public void ShowNotice(string? text) => Notice = text;
+
+    /// <summary>Пути, вырезанные в буфер: строки с ними получают <see cref="EntryRowViewModel.IsCut"/> = true, и
+    /// перечитанная папка их сохраняет; пустой набор снимает приглушение.</summary>
+    public void SetCutPaths(IReadOnlySet<VfsPath> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        _cutPaths = paths;
+        foreach (var row in _rows.Items) row.IsCut = row.Entry is { } entry && paths.Contains(entry.Path);
+    }
 
     /// <summary>The folder <see cref="Error"/> is about: the one shown, or the one a failed navigation was heading
     /// for (the panel stays where it was); null after a successful load.</summary>
@@ -568,6 +578,7 @@ public sealed partial class PanelViewModel : ObservableObject, IDisposable
     {
         AttachFolderSizes(rows);
         AttachRows(rows);
+        foreach (var row in rows) row.IsCut = row.Entry is { } entry && _cutPaths.Contains(entry.Path);
         _rows.Replace(rows);
         _cursorIndex = rows.Count == 0 ? -1 : Math.Clamp(cursor, 0, rows.Count - 1);
         OnPropertyChanged(nameof(CursorIndex));

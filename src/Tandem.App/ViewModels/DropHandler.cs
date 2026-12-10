@@ -100,8 +100,8 @@ public sealed class DropHandler(WorkspaceViewModel workspace, FileCommands files
         !sources.Any(s => target.IsSameOrDescendantOf(s));
 
     /// <summary>The paths as local <see cref="VfsPath"/>s; null when there are none or any is not an absolute local
-    /// path.</summary>
-    private static IReadOnlyList<VfsPath>? Sources(IReadOnlyList<string> localPaths)
+    /// path. Вставка из буфера читает пути так же.</summary>
+    internal static IReadOnlyList<VfsPath>? Sources(IReadOnlyList<string> localPaths)
     {
         ArgumentNullException.ThrowIfNull(localPaths);
         if (localPaths.Count == 0) return null;

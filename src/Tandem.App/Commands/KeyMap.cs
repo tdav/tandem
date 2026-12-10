@@ -40,6 +40,10 @@ public sealed class KeyMap
             (CommandIds.FileProperties, "Cmd+I"),
             // Finder's "Copy as Pathname".
             (CommandIds.FileCopyPath, "Cmd+Alt+C"),
+            // Файлы через буфер, как в Finder и Проводнике.
+            (CommandIds.FileClipboardCopy, "Cmd+C"),
+            (CommandIds.FileClipboardCut, "Cmd+X"),
+            (CommandIds.FileClipboardPaste, "Cmd+V"),
             (CommandIds.PanelSwitch, "Tab"),
             (CommandIds.PanelRefresh, "Cmd+R"),
             (CommandIds.PanelSwap, "Cmd+U"),
@@ -50,6 +54,9 @@ public sealed class KeyMap
             (CommandIds.NavForward, "Cmd+OemCloseBrackets"),
             (CommandIds.PathEdit, "Cmd+Shift+G"),
             (CommandIds.CmdlineFocus, "Cmd+L"),
+            (CommandIds.CmdlineInsertName, "Cmd+Enter"),
+            (CommandIds.CmdlineInsertPath, "Cmd+Shift+Enter"),
+            (CommandIds.CmdlineInsertFolder, "Cmd+P"),
             (CommandIds.SelectToggleDown, "Space"), (CommandIds.SelectToggleDown, "Insert"),
             (CommandIds.SelectAll, "Cmd+A"),
             (CommandIds.SelectByMask, "Cmd+OemPlus"),

@@ -29,7 +29,10 @@ public class KeyChordRulesTests
     [InlineData("5", false)]
     [InlineData("OemComma", false)]
     [InlineData("Enter", false)]
-    [InlineData("Cmd+Enter", false)]
+    [InlineData("Cmd+Enter", true)]
+    [InlineData("Ctrl+Enter", true)]
+    [InlineData("Shift+Enter", false)]
+    [InlineData("Cmd+Escape", false)]
     [InlineData("Escape", false)]
     [InlineData("Down", false)]
     [InlineData("Shift+Home", false)]
@@ -56,6 +59,15 @@ public class KeyChordRulesTests
     [InlineData("Ctrl+LWin", false)]
     public void IsAssignable(string chord, bool expected) =>
         Assert.Equal(expected, MacAssignable(KeyChord.Parse(chord)));
+
+    [Fact]
+    public void Enter_is_refused_as_a_panel_key_only_without_cmd_or_ctrl()
+    {
+        Assert.Null(KeyChordRules.RefusalOf(KeyChord.Parse("Ctrl+Enter"), windows: true));
+        Assert.Null(KeyChordRules.RefusalOf(KeyChord.Parse("Cmd+Enter"), windows: false));
+        Assert.Equal(ChordRefusal.PanelKey, KeyChordRules.RefusalOf(KeyChord.Parse("Enter"), windows: true));
+        Assert.Equal(ChordRefusal.PanelKey, KeyChordRules.RefusalOf(KeyChord.Parse("Enter"), windows: false));
+    }
 
     [Fact]
     public void A_chord_without_a_key_is_not_assignable() =>

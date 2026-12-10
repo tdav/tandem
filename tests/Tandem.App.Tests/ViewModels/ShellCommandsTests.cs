@@ -933,4 +933,146 @@ public class ShellCommandsTests : LanguageTestBase
 
         Assert.Single(app.Dialogs.PropertiesRequests);
     }
+
+    // ---- Name, path and folder into the command line ----------------------------------------------------------
+
+    [AvaloniaFact]
+    public async Task InsertName_CursorOnFile_AppendsName()
+    {
+        await using var app = await StartAsync();
+        Cursor(app.Left, "notes.txt");
+
+        Assert.True(await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertName));
+
+        Assert.Equal("notes.txt ", app.Main.CommandLine.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task InsertPath_CursorOnFile_AppendsOsPath()
+    {
+        await using var app = await StartAsync();
+        Cursor(app.Left, "notes.txt");
+
+        Assert.True(await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertPath));
+
+        Assert.Equal("/home/notes.txt ", app.Main.CommandLine.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task InsertFolder_AppendsCurrentFolderOsPath()
+    {
+        await using var app = await StartAsync();
+        Cursor(app.Left, "..");
+
+        Assert.True(await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertFolder));
+
+        Assert.Equal("/home ", app.Main.CommandLine.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task InsertName_CursorOnParentLink_IsDisabled()
+    {
+        await using var app = await StartAsync();
+        Cursor(app.Left, "notes.txt");
+        Assert.True(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
+        Cursor(app.Left, "..");
+
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertPath));
+        Assert.False(await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertName));
+        Assert.Equal("", app.Main.CommandLine.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task InsertPath_InArchivePanel_IsDisabled()
+    {
+        await using var app = await ArchiveApp.StartAsync();
+        await ArchiveApp.EnterAsync(app, "sample.zip");
+        var file = app.Left.Rows.First(r => !r.IsParentLink && !r.Entry!.IsDirectoryLike).Name;
+        ArchiveApp.Cursor(app, app.Left, file);
+
+        // No command line there (it is for the local disk): nothing is inserted into a hidden field.
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertPath));
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertFolder));
+    }
+
+    [AvaloniaFact]
+    public async Task InsertFolder_InSearchResults_IsDisabled()
+    {
+        await using var app = await StartAsync();
+        await app.Left.NavigateToAsync(app.Main.SearchResults.Add(VfsPath.Local("/home"), "found",
+            [VfsPath.Local("/home/notes.txt")]));
+        Cursor(app.Left, "notes.txt");
+
+        // No command line there (it is for the local disk): nothing is inserted into a hidden field.
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertPath));
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertFolder));
+    }
+
+    [AvaloniaFact]
+    public async Task Insert_KeepsFocusOnPanel()
+    {
+        await using var app = await StartAsync();
+        Cursor(app.Left, "notes.txt");
+        var focusRequests = 0;
+        app.Main.CommandLineFocusRequested += (_, _) => focusRequests++;
+
+        await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertName);
+        await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertPath);
+        await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertFolder);
+
+        Assert.Equal(0, focusRequests);
+        Assert.NotEmpty(app.Main.CommandLine.Text);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("a\"b.txt")]
+    [InlineData("a\"b c.txt")]
+    [InlineData("a\tb.txt")]
+    [InlineData("a\nb.txt")]
+    public async Task InsertName_UnsafeName_IsRefused_WithNotice(string name)
+    {
+        var fs = TestApp.DefaultFileSystem();
+        fs.AddFile("/home/" + name, "x");
+        await using var app = await TestApp.StartAsync(fs, show: false);
+        Cursor(app.Left, name);
+
+        await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertName);
+
+        Assert.Equal("", app.Main.CommandLine.Text);
+        Assert.Equal(Loc.Get("CmdlineInsert_Unsafe"), app.Left.Notice);
+    }
+
+    [AvaloniaFact]
+    public async Task InsertPath_NameWithLineBreak_IsRefused_WithNotice()
+    {
+        var fs = TestApp.DefaultFileSystem();
+        fs.AddFile("/home/a\nb.txt", "x");
+        await using var app = await TestApp.StartAsync(fs, show: false);
+        Cursor(app.Left, "a\nb.txt");
+
+        await app.Main.Commands.ExecuteAsync(CommandIds.CmdlineInsertPath);
+
+        Assert.Equal("", app.Main.CommandLine.Text);
+        Assert.Equal(Loc.Get("CmdlineInsert_Unsafe"), app.Left.Notice);
+    }
+
+    [AvaloniaFact]
+    public async Task Insert_WhenCommandLineUnavailable_IsDisabled()
+    {
+        await using var app = await StartAsync();
+        Cursor(app.Left, "notes.txt");
+        Assert.True(app.Main.CommandLine.IsAvailable);
+        Assert.True(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
+
+        await app.Left.NavigateToAsync(new VfsPath(Remote, "/shared"));
+        Cursor(app.Left, "a.txt");
+
+        Assert.False(app.Main.CommandLine.IsAvailable);
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertPath));
+        Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertFolder));
+    }
 }

@@ -357,6 +357,15 @@
   <data name="Menu_cmdline_focus" xml:space="preserve">
     <value>Командная строка</value>
   </data>
+  <data name="Menu_cmdline_insertName" xml:space="preserve">
+    <value>Имя в командную строку</value>
+  </data>
+  <data name="Menu_cmdline_insertPath" xml:space="preserve">
+    <value>Путь в командную строку</value>
+  </data>
+  <data name="Menu_cmdline_insertFolder" xml:space="preserve">
+    <value>Текущую папку в командную строку</value>
+  </data>
   <data name="Menu_select_toggleDown" xml:space="preserve">
     <value>Выделить и вниз</value>
   </data>
@@ -791,8 +800,32 @@
   <data name="CopyPath_ControlCharacters" xml:space="preserve">
     <value>Имя содержит управляющие символы, путь не скопирован</value>
   </data>
+  <data name="CmdlineInsert_Unsafe" xml:space="preserve">
+    <value>В имени есть кавычка или управляющий символ — не вставлено</value>
+  </data>
   <data name="CopyPath_Failed" xml:space="preserve">
     <value>Не удалось скопировать путь</value>
+  </data>
+  <data name="Menu_file_clipboardCopy" xml:space="preserve">
+    <value>Копировать в буфер</value>
+  </data>
+  <data name="Menu_file_clipboardCut" xml:space="preserve">
+    <value>Вырезать</value>
+  </data>
+  <data name="Menu_file_clipboardPaste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="Paste_CopyName" xml:space="preserve">
+    <value>{0} — копия</value>
+  </data>
+  <data name="Paste_CopyNameNumbered" xml:space="preserve">
+    <value>{0} — копия ({1})</value>
+  </data>
+  <data name="Paste_Missing" xml:space="preserve">
+    <value>Файлов из буфера больше нет</value>
+  </data>
+  <data name="FileClipboard_Failed" xml:space="preserve">
+    <value>Не удалось положить файлы в буфер</value>
   </data>
   <data name="Context_QuickLook" xml:space="preserve">
     <value>Быстрый просмотр</value>

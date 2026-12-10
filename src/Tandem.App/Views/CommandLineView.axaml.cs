@@ -17,7 +17,18 @@ public partial class CommandLineView : UserControl
     {
         InitializeComponent();
         CommandLineBox.AddHandler(KeyDownEvent, OnFieldKeyDown, RoutingStrategies.Tunnel);
+        DataContextChanged += (_, _) =>
+        {
+            if (_appendedModel is not null) _appendedModel.Appended -= OnAppended;
+            _appendedModel = Model;
+            if (_appendedModel is not null) _appendedModel.Appended += OnAppended;
+        };
     }
+
+    private CommandLineViewModel? _appendedModel;
+
+    // A text set from code leaves the caret where it was; after an append it belongs at the end.
+    private void OnAppended(object? sender, EventArgs e) => CommandLineBox.CaretIndex = CommandLineBox.Text?.Length ?? 0;
 
     /// <summary>Esc in an empty field: the focus should go back to the active panel.</summary>
     public event EventHandler? ReturnFocusRequested;

@@ -109,6 +109,18 @@ public sealed partial class CommandLineViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string Text { get; set; } = "";
 
+    /// <summary>Appends <paramref name="text"/> to <see cref="Text"/>: a space before it unless <see cref="Text"/> is
+    /// empty or ends with one, and a space after it. A text with a space inside is put in double quotes.</summary>
+    public void Append(string text)
+    {
+        var word = text.Contains(' ') ? $"\"{text}\"" : text;
+        Text = (Text.Length == 0 || Text.EndsWith(' ') ? Text : Text + " ") + word + " ";
+        Appended?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Raised after <see cref="Append"/> changed <see cref="Text"/>: the field puts its caret at the end.</summary>
+    public event EventHandler? Appended;
+
     /// <summary>The active panel's folder; empty when it shows none.</summary>
     [ObservableProperty]
     public partial string Prompt { get; private set; } = "";
