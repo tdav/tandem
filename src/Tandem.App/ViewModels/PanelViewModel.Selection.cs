@@ -56,6 +56,9 @@ public sealed partial class PanelViewModel
         if (CursorRow is not { } row) return;
         if (ChangeSelection(row, !row.IsSelected)) RaiseSelectionChanged();
         EndQuickSearch();
+        // Выделенная папка без известного размера: считаем размер в фоне, не дожидаясь.
+        if (row.IsSelected && row.Entry is { Kind: EntryKind.Directory } folder && !_folderSizes.ContainsKey(folder.Path))
+            _ = RequestFolderSizeAsync(_cursorIndex);
         SetCursor(_cursorIndex + 1);
     }
 
