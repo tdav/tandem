@@ -42,62 +42,99 @@ public sealed class WindowFileClipboard : IFileClipboard
 
     public TopLevel? Window { get; set; }
 
+    /// <summary>Вырезано ли по метке «Preferred DropEffect»: установлен бит переноса (2) и снят бит копии (1).
+    /// Значения 3 и 7 (копия|перенос) — копия: так метку ставят программы, разрешающие оба действия.</summary>
+    public static bool IsCutEffect(ReadOnlySpan<byte> value) =>
+        value.Length >= 4 && (BitConverter.ToInt32(value) & (DropEffectMove | 1)) == DropEffectMove;
+
     public async Task<bool> SetFilesAsync(IReadOnlyList<string> localPaths, bool cut)
     {
         ArgumentNullException.ThrowIfNull(localPaths);
         if (localPaths.Count == 0 || Window is not { Clipboard: { } clipboard, StorageProvider: { } storage })
             return false;
         var data = new DataTransfer();
-        foreach (var path in localPaths)
+        var taken = new List<IStorageItem>();
+        try
         {
-            IStorageItem? item = Directory.Exists(path)
-                ? await storage.TryGetFolderFromPathAsync(path)
-                : await storage.TryGetFileFromPathAsync(path);
-            if (item is null) return false;
-            data.Add(DataTransferItem.CreateFile(item));
+            foreach (var path in localPaths)
+            {
+                IStorageItem? item = Directory.Exists(path)
+                    ? await storage.TryGetFolderFromPathAsync(path)
+                    : await storage.TryGetFileFromPathAsync(path);
+                if (item is null)
+                {
+                    foreach (var each in taken) each.Dispose(); // уже полученные элементы
+                    return false;
+                }
+                taken.Add(item);
+                data.Add(DataTransferItem.CreateFile(item));
+            }
+            if (OperatingSystem.IsWindows())
+                data.Items[0].Set(PreferredDropEffect, BitConverter.GetBytes(cut ? DropEffectMove : DropEffectCopy));
+            await clipboard.SetDataAsync(data);
+            _cutChangeCount = cut && OperatingSystem.IsMacOS() ? MacPasteboard.ChangeCount() : null;
+            return true;
         }
-        if (OperatingSystem.IsWindows())
-            data.Items[0].Set(PreferredDropEffect, BitConverter.GetBytes(cut ? DropEffectMove : DropEffectCopy));
-        await clipboard.SetDataAsync(data);
-        _cutChangeCount = cut && OperatingSystem.IsMacOS() ? MacPasteboard.ChangeCount() : null;
-        return true;
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Буфер занят другой программой (RDP, менеджер буфера): это отказ, а не непредвиденная ошибка.
+            foreach (var each in taken) each.Dispose();
+            return false;
+        }
     }
 
     public async Task<ClipboardFiles?> GetFilesAsync()
     {
         if (Window?.Clipboard is not { } clipboard) return null;
-        var items = await clipboard.TryGetFilesAsync();
-        if (items is not { Length: > 0 }) return null;
-        var paths = new List<string>(items.Length);
-        foreach (var item in items)
+        try
         {
-            using (item)
+            // Файлы и метка — из одного снимка буфера: между двумя обращениями он мог смениться.
+            using var data = await clipboard.TryGetDataAsync();
+            if (data is null) return null;
+            var items = await data.TryGetFilesAsync();
+            if (items is not { Length: > 0 }) return null;
+            var paths = new List<string>(items.Length);
+            foreach (var item in items)
             {
-                if (item.TryGetLocalPath() is not { Length: > 0 } path) return null;
-                paths.Add(path);
+                using (item)
+                {
+                    if (item.TryGetLocalPath() is not { Length: > 0 } path) return null;
+                    paths.Add(path);
+                }
             }
+            bool cut;
+            if (OperatingSystem.IsWindows())
+            {
+                cut = await data.TryGetValueAsync(PreferredDropEffect) is { } effect && IsCutEffect(effect);
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                if (_cutChangeCount != MacPasteboard.ChangeCount()) _cutChangeCount = null;
+                cut = _cutChangeCount is not null;
+            }
+            else
+            {
+                cut = false;
+            }
+            return new ClipboardFiles(paths, cut);
         }
-        bool cut;
-        if (OperatingSystem.IsWindows())
+        catch (Exception e) when (e is not OperationCanceledException)
         {
-            var effect = await clipboard.TryGetValueAsync(PreferredDropEffect);
-            cut = effect is { Length: >= 4 } && (BitConverter.ToInt32(effect, 0) & DropEffectMove) != 0;
+            return null; // буфер занят: как «в буфере нет файлов»
         }
-        else if (OperatingSystem.IsMacOS())
-        {
-            if (_cutChangeCount != MacPasteboard.ChangeCount()) _cutChangeCount = null;
-            cut = _cutChangeCount is not null;
-        }
-        else
-        {
-            cut = false;
-        }
-        return new ClipboardFiles(paths, cut);
     }
 
     public async Task ClearAsync()
     {
         _cutChangeCount = null;
-        if (Window?.Clipboard is { } clipboard) await clipboard.ClearAsync();
+        if (Window?.Clipboard is not { } clipboard) return;
+        try
+        {
+            await clipboard.ClearAsync();
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Буфер занят: очистить не вышло, вставке это не мешает.
+        }
     }
 }

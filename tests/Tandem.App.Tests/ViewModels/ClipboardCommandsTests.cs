@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using Tandem.App.Commands;
+using Tandem.App.Resources;
 using Tandem.App.Services;
 using Tandem.App.Tests.Integration;
 using Tandem.App.Tests.Views;
@@ -260,6 +261,37 @@ public class ClipboardCommandsTests : LanguageTestBase
     }
 
     [AvaloniaFact]
+    public async Task Copy_WhenClipboardRefuses_ShowsNotice_NoException()
+    {
+        var (app, clipboard) = await StartAsync();
+        await using var _ = app;
+        clipboard.Unavailable = true;
+        Cursor(app.Left, "notes.txt");
+
+        await Run(app, CommandIds.FileClipboardCut);
+
+        Assert.Equal(Loc.Get("FileClipboard_Failed"), app.Left.Notice);
+        Assert.False(Row(app.Left, "notes.txt").IsCut);
+        Assert.Empty(app.Failures);
+    }
+
+    [AvaloniaFact]
+    public async Task Paste_WhenClipboardUnavailable_DoesNothing()
+    {
+        var (app, clipboard) = await StartAsync();
+        await using var _ = app;
+        await ToRightDst(app);
+        clipboard.Content = new ClipboardFiles(["/home/notes.txt"], Cut: false);
+        clipboard.Unavailable = true;
+
+        await Run(app, CommandIds.FileClipboardPaste);
+
+        Assert.Equal([".."], app.Right.Rows.Select(r => r.Name).ToArray());
+        Assert.Null(app.Right.Notice);
+        Assert.Empty(app.Failures);
+    }
+
+    [AvaloniaFact]
     public async Task Paste_PathsThatNoLongerExist_ShowsNotice_NoException()
     {
         var (app, clipboard) = await StartAsync();
@@ -313,18 +345,38 @@ public class ClipboardCommandsTests : LanguageTestBase
     }
 }
 
+/// <summary>Разбор метки «Preferred DropEffect»: вырезано — только перенос без копирования.</summary>
+public class DropEffectTests
+{
+    [Theory]
+    [InlineData(new byte[] { 2, 0, 0, 0 }, true)]
+    [InlineData(new byte[] { 5, 0, 0, 0 }, false)]
+    [InlineData(new byte[] { 1, 0, 0, 0 }, false)]
+    [InlineData(new byte[] { 3, 0, 0, 0 }, false)]
+    [InlineData(new byte[] { 7, 0, 0, 0 }, false)]
+    [InlineData(new byte[] { 6, 0, 0, 0 }, true)] // перенос|ссылка, без копии
+    [InlineData(new byte[] { 2, 0 }, false)] // короче 4 байт
+    [InlineData(new byte[0], false)]
+    public void IsCutEffect_ReadsMoveWithoutCopy(byte[] value, bool expected) =>
+        Assert.Equal(expected, WindowFileClipboard.IsCutEffect(value));
+}
+
 /// <summary>Буфер для файлов в памяти: держит последнее, что в него положили.</summary>
 internal sealed class MemoryFileClipboard : IFileClipboard
 {
     public ClipboardFiles? Content { get; set; }
 
+    /// <summary>Буфер занят другой программой: кладёт — отказ, отдаёт — ничего.</summary>
+    public bool Unavailable { get; set; }
+
     public Task<bool> SetFilesAsync(IReadOnlyList<string> localPaths, bool cut)
     {
+        if (Unavailable) return Task.FromResult(false);
         Content = new ClipboardFiles(localPaths.ToArray(), cut);
         return Task.FromResult(true);
     }
 
-    public Task<ClipboardFiles?> GetFilesAsync() => Task.FromResult(Content);
+    public Task<ClipboardFiles?> GetFilesAsync() => Task.FromResult(Unavailable ? null : Content);
 
     public Task ClearAsync()
     {
