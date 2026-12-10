@@ -27,7 +27,7 @@ public partial class CommandLineView : UserControl
 
     private CommandLineViewModel? _appendedModel;
 
-    // A text set from code leaves the caret where it was; after an append it belongs at the end.
+    // Текст, заданный из кода, оставляет курсор на месте; после дописывания его место — в конце.
     private void OnAppended(object? sender, EventArgs e) => CommandLineBox.CaretIndex = CommandLineBox.Text?.Length ?? 0;
 
     /// <summary>Esc in an empty field: the focus should go back to the active panel.</summary>

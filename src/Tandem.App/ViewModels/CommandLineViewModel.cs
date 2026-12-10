@@ -109,8 +109,9 @@ public sealed partial class CommandLineViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string Text { get; set; } = "";
 
-    /// <summary>Appends <paramref name="text"/> to <see cref="Text"/>: a space before it unless <see cref="Text"/> is
-    /// empty or ends with one, and a space after it. A text with a space inside is put in double quotes.</summary>
+    /// <summary>Дописывает <paramref name="text"/> к <see cref="Text"/>: пробел перед ним, если <see cref="Text"/> не
+    /// пуст и не кончается пробелом, и пробел после него. Текст экранируется как в <see cref="QuoteForShell"/>; false —
+    /// его нельзя вставить безопасно, ничего не дописано.</summary>
     public bool Append(string text)
     {
         if (QuoteForShell(text, OperatingSystem.IsWindows()) is not { } word) return false;
@@ -136,7 +137,7 @@ public sealed partial class CommandLineViewModel : ObservableObject, IDisposable
         return "'" + text.Replace("'", "'\\''") + "'";
     }
 
-    /// <summary>Raised after <see cref="Append"/> changed <see cref="Text"/>: the field puts its caret at the end.</summary>
+    /// <summary>Вызывается после того, как <see cref="Append"/> изменил <see cref="Text"/>: поле ставит курсор в конец.</summary>
     public event EventHandler? Appended;
 
     /// <summary>The active panel's folder; empty when it shows none.</summary>

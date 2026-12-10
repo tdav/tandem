@@ -934,7 +934,7 @@ public class ShellCommandsTests : LanguageTestBase
         Assert.Single(app.Dialogs.PropertiesRequests);
     }
 
-    // ---- Name, path and folder into the command line ----------------------------------------------------------
+    // ---- Имя, путь и папка в командную строку ----------------------------------------------------------
 
     [AvaloniaFact]
     public async Task InsertName_CursorOnFile_AppendsName()
@@ -991,7 +991,7 @@ public class ShellCommandsTests : LanguageTestBase
         var file = app.Left.Rows.First(r => !r.IsParentLink && !r.Entry!.IsDirectoryLike).Name;
         ArchiveApp.Cursor(app, app.Left, file);
 
-        // No command line there (it is for the local disk): nothing is inserted into a hidden field.
+        // Командной строки там нет (она для локального диска): в скрытое поле ничего не вставляется.
         Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
         Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertPath));
         Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertFolder));
@@ -1005,7 +1005,7 @@ public class ShellCommandsTests : LanguageTestBase
             [VfsPath.Local("/home/notes.txt")]));
         Cursor(app.Left, "notes.txt");
 
-        // No command line there (it is for the local disk): nothing is inserted into a hidden field.
+        // Командной строки там нет (она для локального диска): в скрытое поле ничего не вставляется.
         Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertName));
         Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertPath));
         Assert.False(app.Main.Commands.CanExecute(CommandIds.CmdlineInsertFolder));

@@ -110,7 +110,7 @@ public class CommandLineTests : LanguageTestBase
         return running;
     }
 
-    // ---- Append: name, path and folder into the line ----------------------------------------------------------
+    // ---- Append: имя, путь и папка в строку ----------------------------------------------------------
 
     [AvaloniaTheory]
     [InlineData("", "a.txt", "a.txt ")]

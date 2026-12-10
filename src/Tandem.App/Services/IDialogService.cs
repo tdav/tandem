@@ -134,7 +134,7 @@ public interface IDialogService
     /// <summary>The password of the archive <paramref name="archiveName"/>, typed in a field that hides it; null when
     /// the user declines. <paramref name="previousWasWrong"/>: the dialog says the last one did not fit.
     /// <paramref name="ct"/> closes the dialog (declined).</summary>
-    /// <paramref name="owner"/>: the dialog the question is asked from (a path check in it), else the main window.
+    /// <paramref name="owner"/>: диалог, из которого задан вопрос (проверка пути в нём); иначе главное окно.
     Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong, CancellationToken ct,
         Window? owner = null);
 }

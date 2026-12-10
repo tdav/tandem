@@ -623,7 +623,7 @@ public class MainWindowTests : LanguageTestBase
         Assert.True(refresh.Command!.CanExecute(refresh.CommandParameter));
         Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Meta), refresh.Gesture);
 
-        // Every command has a menu item, except SSH connect: its button is on the Network toolbar.
+        // У каждой команды есть пункт меню, кроме SSH-подключения: его кнопка на панели «Сеть».
         Assert.All(CommandIds.All.Where(id => id != CommandIds.NetConnectSsh), id => Assert.Contains(items, i => i.CommandParameter as string == id));
     }
 

@@ -81,8 +81,8 @@ public sealed class ShellCommands : IDisposable
     /// <param name="settings">Names the external editor F4 starts (with <paramref name="processes"/>) for a local
     /// file; the built-in editor always when either is null.</param>
     /// <param name="clipboard">Receives the paths of Copy Path; the command is off when null.</param>
-    /// <param name="commandLine">Receives the name, path and folder of the commands that insert them; those are off
-    /// when null.</param>
+    /// <param name="commandLine">Принимает имя, путь и папку от команд, которые их вставляют; без неё эти команды
+    /// выключены.</param>
     public ShellCommands(WorkspaceViewModel workspace, IShellIntegration shell, IQuickLook quickLook,
         IDialogService dialogs, IWindowService windows, CommandRegistry commands, ProviderRegistry providers, IFileMetadataService? metadata,
         TempFileStore temp, Action<Exception> reportFailure,
@@ -116,14 +116,14 @@ public sealed class ShellCommands : IDisposable
         commands.Register(CommandIds.ShellOpenTerminal, OpenTerminalAsync, IsActiveLocal);
         commands.Register(CommandIds.ShellOpenWith, RequestOpenWithMenu, () => LocalCursorEntry() is not null);
         commands.Register(CommandIds.FileCopyPath, CopyPathAsync, CanCopyPath);
-        // A name with a quote or a control character would break or split the line a user then runs: not inserted.
+        // Имя, которое нельзя безопасно вставить (управляющий символ, на Windows ещё кавычка и %), не вставляется.
         commands.Register(CommandIds.CmdlineInsertName, () =>
         {
             var text = CursorEntry()!.Name;
             if (!_commandLine!.Append(text)) Active!.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
             return Task.CompletedTask;
         }, () => _commandLine is { IsAvailable: true } && CursorEntry() is not null);
-        // The path and the folder are for a panel on the local disk only (not an archive, a server or search results).
+        // Путь и папка — только для панели на локальном диске (не архив, не сервер, не результаты поиска).
         commands.Register(CommandIds.CmdlineInsertPath, () =>
         {
             var text = Active!.DisplayPathOf(CursorEntry()!.Path);
