@@ -29,12 +29,22 @@ public sealed partial class TerminalWindow : Window
             }
         }, RoutingStrategies.Tunnel);
         Opened += (_, _) => ConsoleView.FocusTerminal();
-        // Windows: своя кнопка на панели задач, не в группе главного окна, и свой значок.
+        // Windows: свой значок и своя кнопка на панели задач, не в группе главного окна. Значок — до показа, чтобы
+        // не мигал значок Tandem. AppID снимается в Closed: Avalonia поднимает его синхронно из WM_DESTROY, HWND ещё
+        // жив; сюда приходят все пути закрытия (и закрытие без Closing), а отменённое закрытие сюда не доходит.
+        // В Closed PlatformImpl уже null, поэтому HWND запоминается в Opened.
+        if (OperatingSystem.IsWindows())
+            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Tandem.App/Assets/Console.ico")));
+        var hwnd = IntPtr.Zero;
         Opened += (_, _) =>
         {
-            if (!OperatingSystem.IsWindows()) return;
-            if (TryGetPlatformHandle() is { } handle) WinTaskbar.SetAppId(handle.Handle, WinTaskbar.ConsoleAppId);
-            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Tandem.App/Assets/Console.ico")));
+            if (!OperatingSystem.IsWindows() || TryGetPlatformHandle() is not { } handle) return;
+            hwnd = handle.Handle;
+            WinTaskbar.SetAppId(hwnd, WinTaskbar.ConsoleAppId);
+        };
+        Closed += (_, _) =>
+        {
+            if (OperatingSystem.IsWindows()) WinTaskbar.ClearAppId(hwnd);
         };
         Activated += (_, _) => ConsoleView.FocusTerminal();
     }

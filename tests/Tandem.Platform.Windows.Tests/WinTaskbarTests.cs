@@ -25,7 +25,37 @@ public sealed partial class WinTaskbarTests
         try
         {
             Assert.True(WinTaskbar.SetAppId(hwnd, WinTaskbar.ConsoleAppId));
-            Assert.Equal(WinTaskbar.ConsoleAppId, ReadAppId(hwnd));
+            Assert.Equal((Shell32.VT_LPWSTR, WinTaskbar.ConsoleAppId), ReadAppId(hwnd));
+        }
+        finally
+        {
+            WinTaskbar.ClearAppId(hwnd);
+            DestroyWindow(hwnd);
+        }
+    }
+
+    [Fact]
+    public void ClearAppId_InvalidWindow_ReturnsFalse_AndDoesNotThrow()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+
+        Assert.False(WinTaskbar.ClearAppId(IntPtr.Zero));
+        Assert.False(WinTaskbar.ClearAppId(0x7FFF_FFF0));
+    }
+
+    [Fact]
+    public void ClearAppId_RealWindow_RemovesTheValue()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+        var hwnd = CreateWindowEx(0, "STATIC", "", 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        Assert.NotEqual(IntPtr.Zero, hwnd);
+        try
+        {
+            Assert.True(WinTaskbar.SetAppId(hwnd, WinTaskbar.ConsoleAppId));
+
+            Assert.True(WinTaskbar.ClearAppId(hwnd));
+
+            Assert.Equal(((ushort)0, (string?)null), ReadAppId(hwnd));
         }
         finally
         {
@@ -34,7 +64,8 @@ public sealed partial class WinTaskbarTests
     }
 
     // Читает System.AppUserModel.ID окна обратно: IPropertyStore.GetValue — слот 5 таблицы виртуальных методов.
-    private static unsafe string? ReadAppId(IntPtr hwnd)
+    // Возвращает тип PROPVARIANT (0 — VT_EMPTY) и строку, если тип VT_LPWSTR.
+    private static unsafe (ushort Type, string? Value) ReadAppId(IntPtr hwnd)
     {
         var iid = Shell32.IID_IPropertyStore;
         Assert.Equal(0, Shell32.SHGetPropertyStoreForWindow(hwnd, in iid, out var store));
@@ -47,8 +78,7 @@ public sealed partial class WinTaskbarTests
             Assert.Equal(0, hr);
             try
             {
-                Assert.Equal(Shell32.VT_LPWSTR, value.Type);
-                return Marshal.PtrToStringUni(value.Pointer);
+                return (value.Type, value.Type == Shell32.VT_LPWSTR ? Marshal.PtrToStringUni(value.Pointer) : null);
             }
             finally
             {
