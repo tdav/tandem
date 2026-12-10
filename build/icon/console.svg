@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">Tandem SSH</title>
+  <!-- Значок окна SSH-консоли, источник src/Tandem.App/Assets/Console.ico (build/icon/make-icons.py): та же плитка, что у tandem.svg, но тёмная, с приглашением ">_" — бирюзовый курсор в цвет основного значка. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34404E"/>
+      <stop offset="1" stop-color="#1A2029"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="52" fill="url(#bg)"/>
+  <polyline points="62,78 118,128 62,178" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="134" y="158" width="72" height="28" rx="12" fill="#2BA89A"/>
+</svg>
