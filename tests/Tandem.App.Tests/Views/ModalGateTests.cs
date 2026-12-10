@@ -32,10 +32,40 @@ public class ModalGateTests : LanguageTestBase
         Assert.False(second.IsVisible);
 
         first.Close();
-        await TestApp.WaitUntil(() => { Pump(); return second.IsVisible; });
+        await TestApp.WaitUntil(() =>
+        {
+            Pump();
+            Assert.True(ModalGate.IsBusy(owner)); // между диалогами очередь не освобождается
+            return second.IsVisible;
+        });
         second.Close();
         await firstTask;
         await secondTask;
+        owner.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task WaitingDialog_CancelledFromAnotherThread_DoesNotThrow_AndNextIsShown()
+    {
+        var owner = ShownOwner();
+        var first = new Window();
+        var second = new Window();
+        var third = new Window();
+        using var cts = new CancellationTokenSource();
+        var firstTask = ModalGate.ShowDialogAsync(first, owner);
+        var secondTask = ModalGate.ShowDialogAsync<object>(second, owner, cts.Token);
+        var thirdTask = ModalGate.ShowDialogAsync(third, owner);
+        Pump();
+
+        await Task.Run(() => cts.Cancel()); // не с UI-потока: очередь шлюза колбэк отмены не трогает
+        first.Close();
+
+        await TestApp.WaitUntil(() => { Pump(); return third.IsVisible; });
+        Assert.Null(await secondTask);
+        Assert.False(second.IsVisible);
+        third.Close();
+        await firstTask;
+        await thirdTask;
         owner.Close();
     }
 

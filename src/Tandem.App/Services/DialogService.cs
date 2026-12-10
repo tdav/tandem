@@ -81,10 +81,9 @@ public sealed class DialogService : IDialogService
     public Task<UnpackAnswer?> AskUnpackAsync(UnpackRequest request) =>
         ShowAsync<UnpackAnswer>(new UnpackDialog(new UnpackDialogViewModel(request)));
 
-    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong, CancellationToken ct) =>
-        // Пароль может спросить проверка пути в открытом диалоге (назначение копирования внутри архива): поверх него.
-        ShowAsync<string>(new PasswordDialog(new PasswordDialogViewModel(archiveName, previousWasWrong)), ct,
-            Owner is { } main ? ModalGate.OverTop(main) : null);
+    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong, CancellationToken ct,
+        Window? owner = null) =>
+        ShowAsync<string>(new PasswordDialog(new PasswordDialogViewModel(archiveName, previousWasWrong)), ct, owner);
 
     public Task ShowMessageAsync(string text, string? detail = null) =>
         MessageDialog.ShowAsync(Owner, "Tandem", string.IsNullOrWhiteSpace(detail) ? text : text + "\n\n" + detail);

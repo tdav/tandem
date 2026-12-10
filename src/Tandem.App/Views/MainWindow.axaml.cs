@@ -389,9 +389,8 @@ public partial class MainWindow : Window
             // Открыт вопрос (конфликт имён, ошибка): окно прогресса появится после ответа, а не рядом с ним.
             if (ModalGate.IsBusy(this))
             {
-                _ = ModalGate.WhenFreeAsync(this).ContinueWith(
-                    _ => Avalonia.Threading.Dispatcher.UIThread.Post(() => OnOperationsPropertyChanged(sender, e)),
-                    TaskScheduler.Default);
+                _ = ModalGate.WhenFreeAsync(this).ContinueWith(_ => OnOperationsPropertyChanged(sender, e),
+                    TaskScheduler.FromCurrentSynchronizationContext());
                 return;
             }
             var progress = new ProgressWindow { DataContext = main.Operations };

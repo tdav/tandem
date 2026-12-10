@@ -369,10 +369,12 @@ public sealed class ConsoleCommandTests : LanguageTestBase
         public Task<bool> OpenVaultAsync(ConnectionVaultViewModel vault, Window? owner = null) => throw new NotSupportedException();
         public Task<bool> ConfirmDeleteConnectionAsync(string name, Window? owner = null) => throw new NotSupportedException();
         public Task<SecretAnswer?> AskSecretAsync(string name, string address, SecretKind kind, bool previousWasWrong,
-            CancellationToken ct) => throw new NotSupportedException();
-        public Task<bool> ConfirmHostKeyAsync(string address, HostKeyInfo key, HostKeyInfo? previous, CancellationToken ct) =>
+            CancellationToken ct, Window? owner = null) => throw new NotSupportedException();
+        public Task<bool> ConfirmHostKeyAsync(string address, HostKeyInfo key, HostKeyInfo? previous, CancellationToken ct,
+            Window? owner = null) =>
             throw new NotSupportedException();
-        public Task<bool> ConfirmCertificateAsync(string address, CertificateInfo certificate, CancellationToken ct) =>
+        public Task<bool> ConfirmCertificateAsync(string address, CertificateInfo certificate, CancellationToken ct,
+            Window? owner = null) =>
             throw new NotSupportedException();
     }
 

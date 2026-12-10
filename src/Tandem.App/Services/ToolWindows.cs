@@ -108,8 +108,10 @@ public sealed partial class ToolWindows : IToolWindows
             return default;
         }
 
-        var entry = Attach(viewModel, factory);
+        var entry = Attach(viewModel, factory, listWhenOpened: true);
         var window = entry.Window;
+        var opened = false;
+        window.Opened += (_, _) => opened = true;
         void OnCloseRequested(object? sender, TResult? answer)
         {
             entry.Result = answer;
@@ -132,6 +134,11 @@ public sealed partial class ToolWindows : IToolWindows
         finally
         {
             viewModel.CloseRequested -= OnCloseRequested;
+        }
+        if (!opened)
+        {
+            await DisposeAsync(viewModel); // шлюз отказал: владелец закрылся, пока окно ждало
+            return default;
         }
         return entry.Result is TResult result ? result : default;
     }
@@ -185,11 +192,23 @@ public sealed partial class ToolWindows : IToolWindows
 
     /// <summary>Makes the model's window and keeps it among the open ones: its close asks the model's guard, and
     /// once closed it leaves the list and the model is disposed.</summary>
-    private Entry Attach(object viewModel, Func<object, Window>? factory = null)
+    private Entry Attach(object viewModel, Func<object, Window>? factory = null, bool listWhenOpened = false)
     {
         var window = (factory ?? FactoryFor(viewModel))(viewModel);
         var entry = new Entry(viewModel, window);
-        _open.Add(entry);
+        if (listWhenOpened)
+        {
+            // Ждущее в очереди модальных окон ещё не показано: закрывать его нечем, в список оно попадает при показе.
+            window.Opened += (_, _) =>
+            {
+                _open.Add(entry);
+                OpenWindowsChanged?.Invoke(this, EventArgs.Empty);
+            };
+        }
+        else
+        {
+            _open.Add(entry);
+        }
         window.Closing += (_, e) => OnClosing(entry, e);
         window.Closed += (_, _) =>
         {
@@ -198,7 +217,7 @@ public sealed partial class ToolWindows : IToolWindows
             _ = DisposeAsync(viewModel);
             OpenWindowsChanged?.Invoke(this, EventArgs.Empty);
         };
-        OpenWindowsChanged?.Invoke(this, EventArgs.Empty);
+        if (!listWhenOpened) OpenWindowsChanged?.Invoke(this, EventArgs.Empty);
         return entry;
     }
 

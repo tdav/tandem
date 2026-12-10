@@ -256,6 +256,8 @@ public class FileCommandsWindowTests : LanguageTestBase
         var service = new DialogService { Owner = app.Window };
         var entry = new FileEntry(VfsPath.Local("/a"), EntryKind.File, 1, DateTimeOffset.UnixEpoch,
             DateTimeOffset.UnixEpoch, null, false);
+        var tool = new Window(); // немодальное окно с владельцем: окно «Операции» его не ждёт
+        tool.Show(app.Window);
         var first = service.AskConflictAsync(entry, entry, CancellationToken.None);
         var second = service.AskConflictAsync(entry, entry, CancellationToken.None);
         app.Pump();
@@ -286,5 +288,6 @@ public class FileCommandsWindowTests : LanguageTestBase
         Assert.Equal(ConflictAction.Cancel, (await second).Action);
         op.Release();
         await op.Completion;
+        tool.Close();
     }
 }

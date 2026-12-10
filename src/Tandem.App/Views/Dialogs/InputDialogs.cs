@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Tandem.App.Resources;
+using Tandem.App.Services;
 using Tandem.App.ViewModels.Dialogs;
 
 namespace Tandem.App.Views.Dialogs;
@@ -49,6 +50,7 @@ public sealed class CopyMoveDialog : DialogWindow
                 foreach (var b in actions) b.IsEnabled = false;
                 try
                 {
+                    using var asking = ModalGate.AskingFrom(this); // проверка пути может спросить пароль поверх этого окна
                     if (await vm.AcceptAsync(move) is { } answer) Close(answer);
                 }
                 finally
