@@ -115,7 +115,11 @@ public sealed partial class CommandLineViewModel : ObservableObject, IDisposable
     {
         var word = text.Contains(' ') ? $"\"{text}\"" : text;
         Text = (Text.Length == 0 || Text.EndsWith(' ') ? Text : Text + " ") + word + " ";
+        Appended?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Raised after <see cref="Append"/> changed <see cref="Text"/>: the field puts its caret at the end.</summary>
+    public event EventHandler? Appended;
 
     /// <summary>The active panel's folder; empty when it shows none.</summary>
     [ObservableProperty]

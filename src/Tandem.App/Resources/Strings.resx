@@ -809,6 +809,9 @@ Details were written to {1}.</value>
   <data name="CopyPath_ControlCharacters" xml:space="preserve">
     <value>The name contains control characters; the path was not copied</value>
   </data>
+  <data name="CmdlineInsert_Unsafe" xml:space="preserve">
+    <value>The name has a quote or a control character and was not inserted</value>
+  </data>
   <data name="CopyPath_Failed" xml:space="preserve">
     <value>The path could not be copied</value>
   </data>

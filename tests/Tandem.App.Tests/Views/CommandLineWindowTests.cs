@@ -342,4 +342,18 @@ public class CommandLineWindowTests : LanguageTestBase
         Assert.Empty(f.App.Shell.Calls);
         Assert.NotSame(f.Field, f.App.Focused);
     }
+
+    [AvaloniaFact]
+    public async Task CtrlEnter_with_the_focus_in_the_line_puts_the_caret_at_the_end()
+    {
+        await using var f = await StartAsync();
+        f.App.Left.CursorIndex = f.App.Left.Rows.ToList().FindIndex(r => r.Name == "notes.txt");
+        FocusField(f);
+        f.App.Type("ls");
+
+        f.App.Press(Key.Enter, RawInputModifiers.Meta, PhysicalKey.Enter);
+
+        Assert.Equal("ls notes.txt ", f.Field.Text);
+        Assert.Equal("ls notes.txt ".Length, f.Field.CaretIndex);
+    }
 }

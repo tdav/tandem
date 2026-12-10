@@ -116,26 +116,30 @@ public sealed class ShellCommands : IDisposable
         commands.Register(CommandIds.ShellOpenTerminal, OpenTerminalAsync, IsActiveLocal);
         commands.Register(CommandIds.ShellOpenWith, RequestOpenWithMenu, () => LocalCursorEntry() is not null);
         commands.Register(CommandIds.FileCopyPath, CopyPathAsync, CanCopyPath);
+        // A name with a quote or a control character would break or split the line a user then runs: not inserted.
         commands.Register(CommandIds.CmdlineInsertName, () =>
         {
-            _commandLine!.Append(CursorEntry()!.Name);
+            var text = CursorEntry()!.Name;
+            if (text.Any(c => c == '"' || char.IsControl(c))) Active!.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
+            else _commandLine!.Append(text);
             return Task.CompletedTask;
-        },
-            () => _commandLine is not null && CursorEntry() is not null);
+        }, () => _commandLine is { IsAvailable: true } && CursorEntry() is not null);
         // The path and the folder are for a panel on the local disk only (not an archive, a server or search results).
-        commands.Register(CommandIds.CmdlineInsertPath,
-            () =>
-            {
-                _commandLine!.Append(Active!.DisplayPathOf(CursorEntry()!.Path));
-                return Task.CompletedTask;
-            },
-            () => _commandLine is not null && IsActiveLocal() && CursorEntry() is not null);
+        commands.Register(CommandIds.CmdlineInsertPath, () =>
+        {
+            var text = Active!.DisplayPathOf(CursorEntry()!.Path);
+            if (text.Any(c => c == '"' || char.IsControl(c))) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
+            else _commandLine!.Append(text);
+            return Task.CompletedTask;
+        }, () => _commandLine is { IsAvailable: true } && IsActiveLocal() && CursorEntry() is not null);
         commands.Register(CommandIds.CmdlineInsertFolder, () =>
         {
-            _commandLine!.Append(Active!.DisplayPath);
+            var text = Active!.DisplayPath;
+            if (text.Any(c => c == '"' || char.IsControl(c))) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
+            else _commandLine!.Append(text);
             return Task.CompletedTask;
-        },
-            () => _commandLine is not null && IsActiveLocal());
+        }, () => _commandLine is { IsAvailable: true } && IsActiveLocal());
+        if (commandLine is not null) commandLine.PropertyChanged += OnCommandLinePropertyChanged;
 
         workspace.PropertyChanged += OnWorkspacePropertyChanged;
         WatchPanels();
@@ -213,6 +217,7 @@ public sealed class ShellCommands : IDisposable
         _lifetime.Dispose();
         CancelFollow();
         _workspace.PropertyChanged -= OnWorkspacePropertyChanged;
+        if (_commandLine is not null) _commandLine.PropertyChanged -= OnCommandLinePropertyChanged;
         foreach (var panel in _watched)
         {
             panel.PropertyChanged -= OnPanelPropertyChanged;
@@ -328,6 +333,11 @@ public sealed class ShellCommands : IDisposable
             _activePanel = _workspace.ActivePanel;
         }
         UpdateAvailability();
+    }
+
+    private void OnCommandLinePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(CommandLineViewModel.IsAvailable)) UpdateAvailability();
     }
 
     private void OnPanelPropertyChanged(object? sender, PropertyChangedEventArgs e)
