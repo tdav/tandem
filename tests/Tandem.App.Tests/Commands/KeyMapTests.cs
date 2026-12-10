@@ -57,6 +57,9 @@ public class KeyMapTests
     [InlineData("Ctrl+Shift+F", "net.disconnect")]
     [InlineData("Cmd+Alt+K", "net.console")]
     [InlineData("Cmd+Alt+C", "file.copyPath")]
+    [InlineData("Cmd+Enter", "cmdline.insertName")]
+    [InlineData("Cmd+Shift+Enter", "cmdline.insertPath")]
+    [InlineData("Cmd+P", "cmdline.insertFolder")]
     public void Default_binding(string chord, string id) => Assert.Equal(id, KeyMap.Default.Find(KeyChord.Parse(chord)));
 
     [Fact]
@@ -72,7 +75,8 @@ public class KeyMapTests
             "panel.switch=Tab", "panel.refresh=Cmd+R", "panel.swap=Cmd+U", "panel.mirror=Cmd+Shift+U",
             "nav.up=Back", "nav.up=Cmd+Up", "nav.enter=Cmd+Down", "nav.back=Cmd+OemOpenBrackets",
             "nav.forward=Cmd+OemCloseBrackets",
-            "path.edit=Cmd+Shift+G", "cmdline.focus=Cmd+L", "select.toggleDown=Space", "select.toggleDown=Insert",
+            "path.edit=Cmd+Shift+G", "cmdline.focus=Cmd+L", "cmdline.insertName=Cmd+Enter",
+            "cmdline.insertPath=Cmd+Shift+Enter", "cmdline.insertFolder=Cmd+P", "select.toggleDown=Space", "select.toggleDown=Insert",
             "select.all=Cmd+A",
             "select.byMask=Cmd+OemPlus", "unselect.byMask=Cmd+OemMinus", "select.invert=Cmd+Shift+A",
             "select.byMask=Add", "unselect.byMask=Subtract", "select.invert=Multiply",

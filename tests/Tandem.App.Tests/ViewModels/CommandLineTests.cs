@@ -110,6 +110,35 @@ public class CommandLineTests : LanguageTestBase
         return running;
     }
 
+    // ---- Append: name, path and folder into the line ----------------------------------------------------------
+
+    [AvaloniaTheory]
+    [InlineData("", "a.txt", "a.txt ")]
+    [InlineData("ls", "a.txt", "ls a.txt ")]
+    [InlineData("ls ", "a.txt", "ls a.txt ")]
+    [InlineData("", "my file.txt", "\"my file.txt\" ")]
+    [InlineData("a.txt ", "b.txt", "a.txt b.txt ")]
+    public async Task Append_adds_a_word_with_spaces_around(string before, string text, string expected)
+    {
+        await using var f = await StartAsync();
+        f.Line.Text = before;
+
+        f.Line.Append(text);
+
+        Assert.Equal(expected, f.Line.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task Append_Twice()
+    {
+        await using var f = await StartAsync();
+
+        f.Line.Append("a.txt");
+        f.Line.Append("b.txt");
+
+        Assert.Equal("a.txt b.txt ", f.Line.Text);
+    }
+
     // ---- A bare shell name opens a terminal -----------------------------------------------------------------
 
     [AvaloniaTheory]

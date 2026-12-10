@@ -32,6 +32,9 @@ public static class CommandIds
 
     public const string PathEdit = "path.edit";
     public const string CmdlineFocus = "cmdline.focus";
+    public const string CmdlineInsertName = "cmdline.insertName";
+    public const string CmdlineInsertPath = "cmdline.insertPath";
+    public const string CmdlineInsertFolder = "cmdline.insertFolder";
 
     public const string SelectToggleDown = "select.toggleDown";
     public const string SelectAll = "select.all";

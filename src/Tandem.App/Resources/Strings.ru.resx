@@ -357,6 +357,15 @@
   <data name="Menu_cmdline_focus" xml:space="preserve">
     <value>Командная строка</value>
   </data>
+  <data name="Menu_cmdline_insertName" xml:space="preserve">
+    <value>Имя в командную строку</value>
+  </data>
+  <data name="Menu_cmdline_insertPath" xml:space="preserve">
+    <value>Путь в командную строку</value>
+  </data>
+  <data name="Menu_cmdline_insertFolder" xml:space="preserve">
+    <value>Текущую папку в командную строку</value>
+  </data>
   <data name="Menu_select_toggleDown" xml:space="preserve">
     <value>Выделить и вниз</value>
   </data>

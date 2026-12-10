@@ -366,6 +366,15 @@
   <data name="Menu_cmdline_focus" xml:space="preserve">
     <value>Command Line</value>
   </data>
+  <data name="Menu_cmdline_insertName" xml:space="preserve">
+    <value>Name to Command Line</value>
+  </data>
+  <data name="Menu_cmdline_insertPath" xml:space="preserve">
+    <value>Path to Command Line</value>
+  </data>
+  <data name="Menu_cmdline_insertFolder" xml:space="preserve">
+    <value>Current Folder to Command Line</value>
+  </data>
   <data name="Menu_select_toggleDown" xml:space="preserve">
     <value>Select and Move Down</value>
   </data>

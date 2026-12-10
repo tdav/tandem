@@ -39,7 +39,7 @@ public static class MainMenu
         CommandIds.NavUp, CommandIds.NavEnter, CommandIds.NavBack, CommandIds.NavForward, CommandIds.PathEdit,
         CommandIds.FavoritesShow, "-",
         CommandIds.PanelSwitch, CommandIds.PanelSwap, CommandIds.PanelMirror, CommandIds.PanelRefresh, "-",
-        CommandIds.CmdlineFocus,
+        CommandIds.CmdlineFocus, CommandIds.CmdlineInsertName, CommandIds.CmdlineInsertPath, CommandIds.CmdlineInsertFolder,
     ];
 
     private static readonly string[] ToolsCommands =
