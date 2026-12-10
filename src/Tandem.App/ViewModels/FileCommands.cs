@@ -54,6 +54,8 @@ public sealed class FileCommands : IDisposable
     [
         CommandIds.FileCopy, CommandIds.FileMove, CommandIds.FileMkdir, CommandIds.FileDelete,
         CommandIds.FileDeletePermanent, CommandIds.FileRename, CommandIds.SelectByMask, CommandIds.UnselectByMask,
+        // Их регистрирует ClipboardCommands; доступность зависит от тех же свойств панелей, что и у команд выше.
+        CommandIds.FileClipboardCopy, CommandIds.FileClipboardCut, CommandIds.FileClipboardPaste,
     ];
 
     public FileCommands(WorkspaceViewModel workspace, ProviderRegistry providers, OperationQueue queue,
@@ -251,6 +253,53 @@ public sealed class FileCommands : IDisposable
     }
 
     private bool CanMoveFrom(IReadOnlyList<VfsPath> sources) => sources.All(CanWriteTo);
+
+    /// <summary>
+    /// Копирует или переносит <paramref name="sources"/> в <paramref name="destinationDirectory"/> через очередь
+    /// операций, без диалога (вставка из буфера). Элемент, который уже лежит в этой папке, при копировании становится
+    /// отдельной операцией с именем копии («имя — копия.ext», «имя — копия (2).ext»), при переносе пропускается.
+    /// Конфликты имён — обычный вопрос операции. Ждёт запуска, а не окончания операций.
+    /// </summary>
+    /// <returns>false — отказ: пустой список, источники разных провайдеров, в папку нельзя писать, при переносе
+    /// нельзя менять источники, папка вставляется в саму себя или в свою подпапку.</returns>
+    public async Task<bool> PasteAsync(IReadOnlyList<VfsPath> sources, VfsPath destinationDirectory, bool move)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        if (sources.Count == 0 || sources.Any(s => s.ProviderId != sources[0].ProviderId) ||
+            !CanWriteTo(destinationDirectory) || (move && !CanMoveFrom(sources)) ||
+            sources.Any(s => destinationDirectory.IsSameOrDescendantOf(s)))
+            return false;
+
+        var itemWritten = Quarantine?.ForSources(sources);
+        var elsewhere = sources.Where(s => s.Parent != destinationDirectory).ToArray();
+        if (elsewhere.Length > 0)
+        {
+            FileOperation operation = move
+                ? new MoveOperation(_providers, elsewhere, destinationDirectory, new CopyOptions(), _interaction,
+                    _nativeCopy) { ItemWritten = itemWritten }
+                : new CopyOperation(_providers, elsewhere, destinationDirectory, new CopyOptions(), _interaction,
+                    _nativeCopy) { ItemWritten = itemWritten };
+            _ = Start(operation, runImmediately: true);
+        }
+        if (move) return true;
+
+        var source = _providers.For(sources[0]);
+        var destination = _providers.For(destinationDirectory);
+        foreach (var path in sources.Where(s => s.Parent == destinationDirectory))
+        {
+            var entry = await Task.Run(() => source.GetEntryAsync(path, CancellationToken.None));
+            var (stem, extension) = PasteNames.SplitForCopy(path.Name, entry?.IsDirectoryLike == true);
+            var name = Loc.Format("Paste_CopyName", stem) + extension;
+            for (var number = 2;
+                 await Task.Run(() => destination.GetEntryAsync(destinationDirectory.Combine(name), CancellationToken.None))
+                     is not null;
+                 number++)
+                name = Loc.Format("Paste_CopyNameNumbered", stem, number) + extension;
+            _ = Start(new CopyOperation(_providers, [path], destinationDirectory, new CopyOptions(NewName: name),
+                _interaction, _nativeCopy) { ItemWritten = itemWritten }, runImmediately: true);
+        }
+        return true;
+    }
 
     /// <param name="baseDirectory">Where a relative destination text starts (the items' folder).</param>
     private async Task<bool> CopyOrMoveCoreAsync(IReadOnlyList<VfsPath> sources, VfsPath baseDirectory,

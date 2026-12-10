@@ -60,6 +60,9 @@ public class KeyMapTests
     [InlineData("Cmd+Enter", "cmdline.insertName")]
     [InlineData("Cmd+Shift+Enter", "cmdline.insertPath")]
     [InlineData("Cmd+P", "cmdline.insertFolder")]
+    [InlineData("Cmd+C", "file.clipboardCopy")]
+    [InlineData("Cmd+X", "file.clipboardCut")]
+    [InlineData("Cmd+V", "file.clipboardPaste")]
     public void Default_binding(string chord, string id) => Assert.Equal(id, KeyMap.Default.Find(KeyChord.Parse(chord)));
 
     [Fact]
@@ -72,6 +75,7 @@ public class KeyMapTests
             "file.delete=Cmd+Back", "file.deletePermanent=Shift+F8", "file.deletePermanent=Cmd+Alt+Back",
             "file.rename=Shift+F6", "file.rename=F2", "file.rename=Cmd+Shift+R", "file.quickLook=Cmd+Y", "file.properties=Cmd+I",
             "file.copyPath=Cmd+Alt+C",
+            "file.clipboardCopy=Cmd+C", "file.clipboardCut=Cmd+X", "file.clipboardPaste=Cmd+V",
             "panel.switch=Tab", "panel.refresh=Cmd+R", "panel.swap=Cmd+U", "panel.mirror=Cmd+Shift+U",
             "nav.up=Back", "nav.up=Cmd+Up", "nav.enter=Cmd+Down", "nav.back=Cmd+OemOpenBrackets",
             "nav.forward=Cmd+OemCloseBrackets",

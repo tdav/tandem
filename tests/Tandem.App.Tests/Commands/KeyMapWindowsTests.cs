@@ -56,6 +56,9 @@ public class KeyMapWindowsTests
     [InlineData(CommandIds.CmdlineInsertName, "Ctrl+Enter")]
     [InlineData(CommandIds.CmdlineInsertPath, "Ctrl+Shift+Enter")]
     [InlineData(CommandIds.CmdlineInsertFolder, "Ctrl+P")]
+    [InlineData(CommandIds.FileClipboardCopy, "Ctrl+C")]
+    [InlineData(CommandIds.FileClipboardCut, "Ctrl+X")]
+    [InlineData(CommandIds.FileClipboardPaste, "Ctrl+V")]
     public void Windows_chords(string commandId, params string[] expected) =>
         Assert.Equal(expected, Chords(commandId));
 

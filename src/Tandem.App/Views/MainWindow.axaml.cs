@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Tandem.App.Commands;
 using Tandem.App.Input;
 using Tandem.App.Resources;
@@ -117,6 +118,8 @@ public partial class MainWindow : Window
             if (main.TakeStartNotice() is { } notice) OnNoticeRequested(main, notice);
         };
         Closing += OnClosing;
+        // Буфер мог смениться в другом приложении: приглушение вырезанных строк читается заново.
+        Activated += (_, _) => _ = main.Clipboard.RefreshCutMarksAsync();
         Closed += (_, _) => Detach();
     }
 
@@ -213,6 +216,12 @@ public partial class MainWindow : Window
         if (focused is TerminalControl && _main.KeyMap.Find(chord) is not
             (CommandIds.TabClose or CommandIds.TabNext or CommandIds.TabPrev or CommandIds.TabNew or
              CommandIds.NetConsole or CommandIds.NetShowConsole or CommandIds.AppSettings))
+            return;
+        // Файлы через буфер — только из списка файлов; в любом другом месте клавиша остаётся элементу (копирование
+        // и вставка текста в командной строке, редакторе пути, окне вывода).
+        if (_main.KeyMap.Find(chord) is CommandIds.FileClipboardCopy or CommandIds.FileClipboardCut
+                or CommandIds.FileClipboardPaste &&
+            (focused as Visual)?.FindAncestorOfType<FileListView>(includeSelf: true) is null)
             return;
         if (KeyRouting.IsTextEditor(focused) && !KeyRouting.ShouldRouteWhileEditing(chord))
             return;

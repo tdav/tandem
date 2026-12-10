@@ -22,6 +22,7 @@ public static class MainMenu
     [
         CommandIds.FileView, CommandIds.FileEdit, CommandIds.FileCopy, CommandIds.FileMove, CommandIds.FileMkdir,
         CommandIds.FileRename, CommandIds.FileDelete, CommandIds.FileDeletePermanent, "-",
+        CommandIds.FileClipboardCopy, CommandIds.FileClipboardCut, CommandIds.FileClipboardPaste, "-",
         CommandIds.FileQuickLook, CommandIds.FileProperties, "-",
         CommandIds.ShellReveal, CommandIds.ShellOpenTerminal, CommandIds.ShellOpenWith, CommandIds.FileCopyPath, "-",
         CommandIds.SearchFiles, "-",

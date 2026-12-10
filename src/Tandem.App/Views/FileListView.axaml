@@ -22,7 +22,8 @@
         <!-- The brief view's row: the name cell as the full view's (icon, name, rename editor), the name without its
              extension, and the extension at the right edge. A result of another folder does not show where it lies. -->
         <DataTemplate x:Key="BriefRowTemplate" x:DataType="vm:EntryRowViewModel">
-            <Grid Classes.marked="{Binding IsSelected}" Classes.folder="{Binding IsDirectoryLike}" ColumnDefinitions="*,Auto">
+            <Grid Classes.marked="{Binding IsSelected}" Classes.folder="{Binding IsDirectoryLike}"
+                  Classes.cut="{Binding IsCut}" ColumnDefinitions="*,Auto">
                 <DockPanel x:Name="RowNameCell">
                     <Image DockPanel.Dock="Left" Classes="entryIcon" Classes.folder="{Binding IsDirectoryLike}"
                            Classes.parent="{Binding IsParentLink}" Width="16" Height="16" Margin="0,0,6,0"
@@ -96,6 +97,10 @@
         </Style>
         <Style Selector="Panel.hiddenIcon.folder Path#HiddenIconLines">
             <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- Вырезанная в буфер строка (Ctrl+X) приглушена, пока её не вставили. -->
+        <Style Selector="Grid.cut">
+            <Setter Property="Opacity" Value="0.5" />
         </Style>
         <!-- Fixed row height (from the settings, the same for every row): the virtualizing panel never measures rows
              one by one. -->
@@ -196,7 +201,7 @@
             <DataTemplate x:DataType="vm:EntryRowViewModel">
                 <!-- Cells laid out by the side's list layout, as the column headers are. -->
                 <Grid Classes.marked="{Binding IsSelected}" Classes.folder="{Binding IsDirectoryLike}"
-                      ColumnDefinitions="*,0,0,0,0"
+                      Classes.cut="{Binding IsCut}" ColumnDefinitions="*,0,0,0,0"
                       v:ListLayoutColumns.Layout="{Binding $parent[v:FileListView].((vm:SideViewModel)DataContext).Layout}">
                     <DockPanel x:Name="RowNameCell">
                         <Image DockPanel.Dock="Left" Classes="entryIcon" Classes.folder="{Binding IsDirectoryLike}"

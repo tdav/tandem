@@ -24,6 +24,7 @@ public sealed partial class EntryRowViewModel : ObservableObject
     private string? _locationText;
     private readonly Func<VfsPath, string>? _displayPathOf;
     private bool _isSelected;
+    private bool _isCut;
     private InlineRenameViewModel? _rename;
 
     public EntryRowViewModel(FileEntry entry)
@@ -127,6 +128,14 @@ public sealed partial class EntryRowViewModel : ObservableObject
         {
             if (SetSelectedSilently(value)) SelectionChanged?.Invoke(this);
         }
+    }
+
+    /// <summary>Элемент вырезан в буфер (Ctrl+X) и ещё не вставлен: строка показывается приглушённо. Задаёт панель
+    /// (<see cref="PanelViewModel.SetCutPaths"/>).</summary>
+    public bool IsCut
+    {
+        get => _isCut;
+        internal set => SetProperty(ref _isCut, value);
     }
 
     /// <summary>The inline name editor open on this row (Shift+F6); null when the row shows its name.</summary>

@@ -806,6 +806,27 @@
   <data name="CopyPath_Failed" xml:space="preserve">
     <value>Не удалось скопировать путь</value>
   </data>
+  <data name="Menu_file_clipboardCopy" xml:space="preserve">
+    <value>Копировать в буфер</value>
+  </data>
+  <data name="Menu_file_clipboardCut" xml:space="preserve">
+    <value>Вырезать</value>
+  </data>
+  <data name="Menu_file_clipboardPaste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="Paste_CopyName" xml:space="preserve">
+    <value>{0} — копия</value>
+  </data>
+  <data name="Paste_CopyNameNumbered" xml:space="preserve">
+    <value>{0} — копия ({1})</value>
+  </data>
+  <data name="Paste_Missing" xml:space="preserve">
+    <value>Файлов из буфера больше нет</value>
+  </data>
+  <data name="FileClipboard_Failed" xml:space="preserve">
+    <value>Не удалось положить файлы в буфер</value>
+  </data>
   <data name="Context_QuickLook" xml:space="preserve">
     <value>Быстрый просмотр</value>
   </data>
