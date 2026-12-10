@@ -88,11 +88,26 @@ public sealed partial class PanelTabsViewModel : ObservableObject, IDisposable
         return tab;
     }
 
-    /// <summary>A side always keeps at least one folder tab. Pinned folders and terminals already closing stay open.</summary>
+    /// <summary>Идентификатор провайдера сервера, на котором лежит путь (с учётом архива внутри сервера), иначе null.
+    /// Null — сети нет, поведение прежнее.</summary>
+    public Func<VfsPath, string?>? ServerOf { get; set; }
+
+    /// <summary>Рвёт соединение, если им никто не пользуется. Не бросает.</summary>
+    public Func<string, Task>? ReleaseServerAsync { get; set; }
+
+    /// <summary>Куда уходит единственная вкладка с сервером: первый том на Windows, "/" иначе.</summary>
+    public Func<VfsPath>? FirstVolume { get; set; }
+
+    private string? ServerOfTab(TabViewModel tab) =>
+        tab.IsTerminal || tab.Panel.CurrentPath == default ? null : ServerOf?.Invoke(tab.Panel.CurrentPath);
+
+    /// <summary>A side always keeps at least one folder tab, except that the only tab on a server may be closed: it
+    /// moves to the first volume instead. Pinned folders and terminals already closing stay open.</summary>
     public bool CanClose(TabViewModel tab) =>
         _tabs.Contains(tab) && (tab.IsTerminal
             ? !_closingTerminals.Contains(tab)
-            : !tab.IsPinned && _tabs.Count(item => !item.IsTerminal) > 1);
+            : !tab.IsPinned && (_tabs.Count(item => !item.IsTerminal) > 1 ||
+                FirstVolume is not null && ServerOfTab(tab) is not null));
 
     /// <summary>Closes the active tab and activates its right neighbour (or the left one if it was the last).
     /// False, and nothing closed, when <see cref="CanClose"/> refuses (the only tab, a pinned one).</summary>
@@ -104,15 +119,25 @@ public sealed partial class PanelTabsViewModel : ObservableObject, IDisposable
     public bool Close(TabViewModel tab)
     {
         ArgumentNullException.ThrowIfNull(tab);
-        if (tab.IsTerminal || !CanClose(tab)) return false;
+        if (tab.IsTerminal || !CanClose(tab) || _tabs.Count(item => !item.IsTerminal) <= 1) return false;
         Remove(tab);
         tab.Dispose();
         return true;
     }
 
-    internal async Task<bool> CloseAsync(TabViewModel tab)
+    /// <summary>Closes <paramref name="tab"/>; a folder tab on a server also lets go of the connection nobody else
+    /// uses. The only folder tab on a server is not closed but moved to the first volume.</summary>
+    public async Task<bool> CloseAsync(TabViewModel tab)
     {
-        if (tab.Terminal is not { } terminal) return Close(tab);
+        if (tab.Terminal is not { } terminal)
+        {
+            if (!CanClose(tab)) return false;
+            var server = ServerOfTab(tab);
+            if (_tabs.Count(item => !item.IsTerminal) > 1) Close(tab);
+            else await tab.Panel.NavigateToAsync(FirstVolume!());
+            if (server is not null && ReleaseServerAsync is { } release) await release(server);
+            return true;
+        }
         if (!CanClose(tab) || !_closingTerminals.Add(tab)) return false;
         try
         {
@@ -170,7 +195,7 @@ public sealed partial class PanelTabsViewModel : ObservableObject, IDisposable
         return closed;
     }
 
-    internal async Task CloseOthersAsync(TabViewModel keep)
+    public async Task CloseOthersAsync(TabViewModel keep)
     {
         Activate(keep);
         foreach (var tab in _tabs.Where(tab => !ReferenceEquals(tab, keep)).ToArray())
