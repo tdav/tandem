@@ -127,7 +127,7 @@ public sealed partial class ToolWindows : IToolWindows
         window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         try
         {
-            await window.ShowDialog(shownOwner);
+            await ModalGate.ShowDialogAsync(window, shownOwner);
         }
         finally
         {

@@ -264,4 +264,40 @@ public class DialogWindowTests : LanguageTestBase
         Assert.Equal(ErrorAction.Abort, await service.AskErrorAsync(VfsPath.Local("/a"), "m", null,
             connectionLost: false, CancellationToken.None));
     }
+
+    [AvaloniaFact]
+    public async Task NestedQuestion_FromOpenDialog_IsShownOverIt()
+    {
+        // Проверка пути в открытом диалоге может спросить пароль архива: вопрос не должен ждать этот же диалог.
+        var (owner, service) = Start();
+        var copy = service.AskCopyMoveAsync(new CopyMoveRequest(false, 1, "a", "/dst", _ => Task.FromResult<string?>(null)));
+        var copyDialog = Dialog<CopyMoveDialog>(owner);
+
+        var asking = service.AskPasswordAsync("a.zip", false, CancellationToken.None);
+        var password = Dialog<PasswordDialog>(copyDialog);
+
+        Assert.True(password.IsVisible);
+        password.Close();
+        Assert.Null(await Finish(asking));
+        copyDialog.Close();
+        await Finish(copy);
+        owner.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task MainWindowClosing_AnswersWaitingQuestionsWithDefault()
+    {
+        var (owner, service) = Start();
+        var entry = new FileEntry(VfsPath.Local("/a"), EntryKind.File, 1, DateTimeOffset.UnixEpoch,
+            DateTimeOffset.UnixEpoch, null, false);
+        _ = service.ShowMessageAsync("open");
+        var conflict = service.AskConflictAsync(entry, entry, CancellationToken.None);
+        var error = service.AskErrorAsync(entry.Path, "m", null, false, CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+
+        owner.Close();
+
+        Assert.Equal(ConflictAction.Cancel, (await Finish(conflict)).Action);
+        Assert.Equal(ErrorAction.Abort, await Finish(error));
+    }
 }

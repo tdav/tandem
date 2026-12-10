@@ -26,6 +26,7 @@ public sealed class WindowService(IDialogService dialogs, ProviderRegistry provi
     private readonly IDialogService _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
     private readonly ProviderRegistry _providers = providers ?? throw new ArgumentNullException(nameof(providers));
     private readonly List<Window> _open = [];
+    private bool _settingsPending;
 
     /// <summary>The main window; set by the app once it exists.</summary>
     public Window? Owner { get; set; }
@@ -67,9 +68,11 @@ public sealed class WindowService(IDialogService dialogs, ProviderRegistry provi
             Activate(open);
             return false;
         }
+        if (_settingsPending) return false; // уже стоит в очереди модальных окон главного окна
         var window = new SettingsWindow(settings, _dialogs);
         var closed = new TaskCompletionSource();
-        _open.Add(window);
+        // В список попадает показанное окно: ждущее в очереди закрывать нечем.
+        window.Opened += (_, _) => _open.Add(window);
         window.Closed += (_, _) =>
         {
             _open.Remove(window);
@@ -78,13 +81,19 @@ public sealed class WindowService(IDialogService dialogs, ProviderRegistry provi
         if (Owner is { IsVisible: true } owner)
         {
             window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            _ = window.ShowDialog(owner);
+            _settingsPending = true;
+            try
+            {
+                await ModalGate.ShowDialogAsync(window, owner);
+            }
+            finally
+            {
+                _settingsPending = false;
+            }
+            return window.Applied;
         }
-        else
-        {
-            window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            window.Show();
-        }
+        window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        window.Show();
         await closed.Task;
         return window.Applied;
     }

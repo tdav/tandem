@@ -21,7 +21,7 @@ public sealed class NetDialogs(Func<Window?> mainWindow) : INetDialogs
 
     public async Task<SecretAnswer?> AskSecretAsync(string connectionName, string address, SecretKind kind,
         bool previousWasWrong, CancellationToken ct) =>
-        await ShowAsync(new ConnectionSecretDialog(connectionName, address, kind, previousWasWrong), ct) as SecretAnswer;
+        await ShowAsync(new ConnectionSecretDialog(connectionName, address, kind, previousWasWrong), ct, OverTop()) as SecretAnswer;
 
     public async Task<bool> ConfirmHostKeyAsync(string address, HostKeyInfo key, HostKeyInfo? previous,
         CancellationToken ct)
@@ -31,7 +31,7 @@ public sealed class NetDialogs(Func<Window?> mainWindow) : INetDialogs
             : Loc.Format("Connection_HostKeyChangedDetail", address, key.Algorithm, previous.Sha256, key.Sha256);
         return await ShowAsync(new ConnectionQuestionDialog(
             Loc.Get(previous is null ? "Connection_TrustHostKey" : "Connection_HostKeyChanged"), detail,
-            Loc.Get("Connection_Trust")), ct) is true;
+            Loc.Get("Connection_Trust")), ct, OverTop()) is true;
     }
 
     public async Task<bool> ConfirmCertificateAsync(string address, CertificateInfo certificate, CancellationToken ct)
@@ -39,12 +39,16 @@ public sealed class NetDialogs(Func<Window?> mainWindow) : INetDialogs
         var detail = Loc.Format("Connection_CertificateDetail", address, certificate.Subject, certificate.Issuer,
             certificate.Sha256, certificate.NotBefore, certificate.NotAfter, certificate.Problems);
         return await ShowAsync(new ConnectionQuestionDialog(Loc.Get("Connection_TrustCertificate"), detail,
-            Loc.Get("Connection_Trust")), ct) is true;
+            Loc.Get("Connection_Trust")), ct, OverTop()) is true;
     }
 
     public async Task<bool> ConfirmDeleteConnectionAsync(string connectionName, Window? owner = null) =>
         await ShowAsync(new ConnectionQuestionDialog(Loc.Get("Connection_DeleteTitle"),
             Loc.Format("Connection_DeleteQuestion", connectionName), Loc.Get("Button_Delete")), owner: owner) is true;
+
+    /// <summary>Вопрос о подключении может возникнуть внутри открытого диалога главного окна: он показывается поверх
+    /// него, а не в очереди за ним (см. <see cref="ModalGate.OverTop"/>).</summary>
+    private Window? OverTop() => mainWindow() is { } main ? ModalGate.OverTop(main) : null;
 
     private async Task<object?> ShowAsync(Window dialog, CancellationToken ct = default, Window? owner = null)
     {
@@ -53,6 +57,6 @@ public sealed class NetDialogs(Func<Window?> mainWindow) : INetDialogs
         {
             if (dialog.IsVisible) dialog.Close();
         }));
-        return await dialog.ShowDialog<object?>(visible);
+        return await ModalGate.ShowDialogAsync<object>(dialog, visible, ct);
     }
 }
