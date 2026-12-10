@@ -1028,12 +1028,15 @@ public class ShellCommandsTests : LanguageTestBase
     }
 
     [AvaloniaTheory]
-    [InlineData("a\"b.txt")]
-    [InlineData("a\"b c.txt")]
-    [InlineData("a\tb.txt")]
-    [InlineData("a\nb.txt")]
-    public async Task InsertName_UnsafeName_IsRefused_WithNotice(string name)
+    [InlineData("a\"b.txt", true)]
+    [InlineData("a\"b c.txt", true)]
+    [InlineData("100%.txt", true)]
+    [InlineData("a\tb.txt", false)]
+    [InlineData("a\nb.txt", false)]
+    public async Task InsertName_UnsafeName_IsRefused_WithNotice(string name, bool windowsOnly)
     {
+        // На POSIX кавычка и % безопасны в одинарных кавычках; отказ там только на управляющие символы.
+        Assert.SkipUnless(!windowsOnly || OperatingSystem.IsWindows(), "Правило только для cmd.exe.");
         var fs = TestApp.DefaultFileSystem();
         fs.AddFile("/home/" + name, "x");
         await using var app = await TestApp.StartAsync(fs, show: false);

@@ -111,11 +111,29 @@ public sealed partial class CommandLineViewModel : ObservableObject, IDisposable
 
     /// <summary>Appends <paramref name="text"/> to <see cref="Text"/>: a space before it unless <see cref="Text"/> is
     /// empty or ends with one, and a space after it. A text with a space inside is put in double quotes.</summary>
-    public void Append(string text)
+    public bool Append(string text)
     {
-        var word = text.Contains(' ') ? $"\"{text}\"" : text;
+        if (QuoteForShell(text, OperatingSystem.IsWindows()) is not { } word) return false;
         Text = (Text.Length == 0 || Text.EndsWith(' ') ? Text : Text + " ") + word + " ";
         Appended?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>Готовит имя или путь к вставке в командную строку так, чтобы оболочка прочла его одним словом и
+    /// ничего не выполнила и не раскрыла. null — вставлять нельзя. Любая платформа: управляющий символ — отказ.
+    /// POSIX: безопасные символы (<c>A-Za-z0-9_-./+:@%</c>) как есть, иначе одинарные кавычки (<c>'</c> внутри
+    /// становится <c>'\''</c>). Windows (cmd.exe): <c>"</c> и <c>%</c> — отказ (кавычку не заэкранировать, а %VAR%
+    /// раскрывается и в кавычках); пробел или <c>&amp; | &lt; &gt; ^ ( ) ! ; , =</c> — двойные кавычки.</summary>
+    public static string? QuoteForShell(string text, bool windows)
+    {
+        if (text.Any(char.IsControl)) return null;
+        if (windows)
+        {
+            if (text.AsSpan().IndexOfAny('"', '%') >= 0) return null;
+            return text.AsSpan().IndexOfAny(" &|<>^()!;,=") >= 0 ? $"\"{text}\"" : text;
+        }
+        if (text.Length > 0 && text.All(c => char.IsAsciiLetterOrDigit(c) || "_-./+:@%".Contains(c))) return text;
+        return "'" + text.Replace("'", "'\\''") + "'";
     }
 
     /// <summary>Raised after <see cref="Append"/> changed <see cref="Text"/>: the field puts its caret at the end.</summary>

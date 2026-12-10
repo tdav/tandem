@@ -120,23 +120,20 @@ public sealed class ShellCommands : IDisposable
         commands.Register(CommandIds.CmdlineInsertName, () =>
         {
             var text = CursorEntry()!.Name;
-            if (text.Any(c => c == '"' || char.IsControl(c))) Active!.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
-            else _commandLine!.Append(text);
+            if (!_commandLine!.Append(text)) Active!.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
             return Task.CompletedTask;
         }, () => _commandLine is { IsAvailable: true } && CursorEntry() is not null);
         // The path and the folder are for a panel on the local disk only (not an archive, a server or search results).
         commands.Register(CommandIds.CmdlineInsertPath, () =>
         {
             var text = Active!.DisplayPathOf(CursorEntry()!.Path);
-            if (text.Any(c => c == '"' || char.IsControl(c))) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
-            else _commandLine!.Append(text);
+            if (!_commandLine!.Append(text)) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
             return Task.CompletedTask;
         }, () => _commandLine is { IsAvailable: true } && IsActiveLocal() && CursorEntry() is not null);
         commands.Register(CommandIds.CmdlineInsertFolder, () =>
         {
             var text = Active!.DisplayPath;
-            if (text.Any(c => c == '"' || char.IsControl(c))) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
-            else _commandLine!.Append(text);
+            if (!_commandLine!.Append(text)) Active.ShowNotice(Loc.Get("CmdlineInsert_Unsafe"));
             return Task.CompletedTask;
         }, () => _commandLine is { IsAvailable: true } && IsActiveLocal());
         if (commandLine is not null) commandLine.PropertyChanged += OnCommandLinePropertyChanged;

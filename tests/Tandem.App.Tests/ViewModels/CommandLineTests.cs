@@ -116,7 +116,6 @@ public class CommandLineTests : LanguageTestBase
     [InlineData("", "a.txt", "a.txt ")]
     [InlineData("ls", "a.txt", "ls a.txt ")]
     [InlineData("ls ", "a.txt", "ls a.txt ")]
-    [InlineData("", "my file.txt", "\"my file.txt\" ")]
     [InlineData("a.txt ", "b.txt", "a.txt b.txt ")]
     public async Task Append_adds_a_word_with_spaces_around(string before, string text, string expected)
     {
@@ -127,6 +126,45 @@ public class CommandLineTests : LanguageTestBase
 
         Assert.Equal(expected, f.Line.Text);
     }
+
+    [AvaloniaFact]
+    public async Task Append_QuotesTextForThePlatformShell()
+    {
+        await using var f = await StartAsync();
+
+        Assert.True(f.Line.Append("my file.txt"));
+
+        Assert.Equal(CommandLineViewModel.QuoteForShell("my file.txt", OperatingSystem.IsWindows()) + " ", f.Line.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task Append_UnsafeText_InsertsNothing()
+    {
+        await using var f = await StartAsync();
+
+        Assert.False(f.Line.Append("a\nb"));
+
+        Assert.Equal("", f.Line.Text);
+    }
+
+    [Theory]
+    [InlineData("a.txt", false, "a.txt")]
+    [InlineData("my file.txt", false, "'my file.txt'")]
+    [InlineData("a$(id)", false, "'a$(id)'")]
+    [InlineData("x;rm -rf ~", false, "'x;rm -rf ~'")]
+    [InlineData("a`id`", false, "'a`id`'")]
+    [InlineData("it's", false, "'it'\\''s'")]
+    [InlineData("a\"b", false, "'a\"b'")]
+    [InlineData("a\nb", false, null)]
+    [InlineData("a.txt", true, "a.txt")]
+    [InlineData("my file.txt", true, "\"my file.txt\"")]
+    [InlineData("a&b.txt", true, "\"a&b.txt\"")]
+    [InlineData("a^b(c).txt", true, "\"a^b(c).txt\"")]
+    [InlineData("100%.txt", true, null)]
+    [InlineData("a\"b", true, null)]
+    [InlineData("a\tb", true, null)]
+    public void QuoteForShell_QuotesOrRefuses(string text, bool windows, string? expected) =>
+        Assert.Equal(expected, CommandLineViewModel.QuoteForShell(text, windows));
 
     [AvaloniaFact]
     public async Task Append_Twice()

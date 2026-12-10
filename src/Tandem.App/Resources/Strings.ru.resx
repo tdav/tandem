@@ -801,7 +801,7 @@
     <value>Имя содержит управляющие символы, путь не скопирован</value>
   </data>
   <data name="CmdlineInsert_Unsafe" xml:space="preserve">
-    <value>В имени есть кавычка или управляющий символ — не вставлено</value>
+    <value>Имя нельзя безопасно вставить в командную строку</value>
   </data>
   <data name="CopyPath_Failed" xml:space="preserve">
     <value>Не удалось скопировать путь</value>

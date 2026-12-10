@@ -810,7 +810,7 @@ Details were written to {1}.</value>
     <value>The name contains control characters; the path was not copied</value>
   </data>
   <data name="CmdlineInsert_Unsafe" xml:space="preserve">
-    <value>The name has a quote or a control character and was not inserted</value>
+    <value>The name cannot be safely inserted into the command line</value>
   </data>
   <data name="CopyPath_Failed" xml:space="preserve">
     <value>The path could not be copied</value>
