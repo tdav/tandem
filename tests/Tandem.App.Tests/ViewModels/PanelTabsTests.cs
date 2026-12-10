@@ -126,6 +126,95 @@ public class PanelTabsTests : IDisposable
         await WaitUntil(() => _observed.ActiveWatches == 1); // only the kept tab still watches its folder
     }
 
+    private List<string> UseServer()
+    {
+        var released = new List<string>();
+        _tabs.ServerOf = path => path.Path.StartsWith("/a", StringComparison.Ordinal) ? "srv" : null;
+        _tabs.ReleaseServerAsync = id =>
+        {
+            released.Add(id);
+            return Task.CompletedTask;
+        };
+        _tabs.FirstVolume = () => Mem("/x");
+        return released;
+    }
+
+    [AvaloniaFact]
+    public async Task CanClose_OnlyTab_OnServer_IsTrue()
+    {
+        await RestoreAsync(Tab("/a"));
+        UseServer();
+
+        Assert.True(_tabs.CanClose(_tabs.Active));
+    }
+
+    [AvaloniaFact]
+    public async Task CanClose_OnlyTab_Local_IsFalse()
+    {
+        await RestoreAsync(Tab("/home"));
+        UseServer();
+
+        Assert.False(_tabs.CanClose(_tabs.Active));
+    }
+
+    [AvaloniaFact]
+    public async Task CanClose_PinnedTab_OnServer_IsFalse()
+    {
+        await RestoreAsync(Tab("/a", pinned: true));
+        UseServer();
+
+        Assert.False(_tabs.CanClose(_tabs.Active));
+    }
+
+    [AvaloniaFact]
+    public async Task CloseAsync_ServerTab_WithOtherTabs_RemovesTab_AndReleasesServer()
+    {
+        await RestoreAsync(Tab("/a"), Tab("/home"));
+        var released = UseServer();
+
+        Assert.True(await _tabs.CloseAsync(_tabs.Tabs[0]));
+
+        Assert.Equal(Mem("/home"), Assert.Single(_tabs.Tabs).Panel.CurrentPath);
+        Assert.Equal(["srv"], released);
+    }
+
+    [AvaloniaFact]
+    public async Task CloseAsync_OnlyServerTab_NavigatesToFirstVolume_KeepsTab_AndReleasesServer()
+    {
+        await RestoreAsync(Tab("/a"));
+        var released = UseServer();
+        var tab = _tabs.Active;
+
+        Assert.True(await _tabs.CloseAsync(tab));
+
+        Assert.Same(tab, Assert.Single(_tabs.Tabs));
+        Assert.Equal(Mem("/x"), tab.Panel.CurrentPath);
+        Assert.Equal(["srv"], released);
+    }
+
+    [AvaloniaFact]
+    public async Task CloseAsync_LocalTab_DoesNotCallRelease()
+    {
+        await RestoreAsync(Tab("/home"), Tab("/x"));
+        var released = UseServer();
+
+        Assert.True(await _tabs.CloseAsync(_tabs.Tabs[0]));
+
+        Assert.Empty(released);
+    }
+
+    [AvaloniaFact]
+    public async Task CloseOthersAsync_ReleasesServersOfClosedTabs()
+    {
+        await RestoreAsync(Tab("/a"), Tab("/a/b"), Tab("/home"));
+        var released = UseServer();
+
+        await _tabs.CloseOthersAsync(_tabs.Tabs[2]);
+
+        Assert.Single(_tabs.Tabs);
+        Assert.Equal(["srv", "srv"], released);
+    }
+
     [AvaloniaFact]
     public async Task Closing_another_tab_keeps_the_active_one_and_refuses_a_pinned_one()
     {

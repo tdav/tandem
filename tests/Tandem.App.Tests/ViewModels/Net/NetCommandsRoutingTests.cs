@@ -5,14 +5,17 @@ using Tandem.App.Commands;
 using Tandem.App.Resources;
 using Tandem.App.Services;
 using Tandem.App.Tests.Views;
+using Tandem.App.ViewModels;
 using Tandem.App.ViewModels.Net;
 using Tandem.Core.Operations;
+using Tandem.Core.Platform;
 using Tandem.Core.Settings;
 using Tandem.Core.Tests.Platform;
 using Tandem.Core.Vfs;
 using Tandem.Net;
 using Tandem.Net.Connections;
 using Tandem.Net.Remote;
+using Tandem.Net.Ssh;
 using Tandem.Net.Tests.Remote;
 
 namespace Tandem.App.Tests.ViewModels.Net;
@@ -187,6 +190,217 @@ public sealed class NetCommandsRoutingTests : LanguageTestBase
         Assert.Equal(changed.Address + "/share", app.Right.DisplayPath);
     }
 
+    private static async Task<(TestApp App, string Id)> ConnectedAsync(FakeRemoteServer server,
+        ITerminalTransportFactory? transports = null)
+    {
+        var app = await StartAsync(server, transports: transports);
+        await app.Main.Net.ConnectAsync(Profile.Id);
+        var id = app.Left.CurrentPath.ProviderId!;
+        await app.Left.NavigateToAsync(VfsPath.Local(TestApp.Home));
+        return (app, id);
+    }
+
+    [AvaloniaFact]
+    public async Task ReleaseServer_NoOtherUsers_Disconnects()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        Assert.True(server.OpenNow > 0);
+
+        await app.Main.Net.ReleaseServerAsync(id);
+
+        Assert.Equal(0, server.OpenNow);
+    }
+
+    [AvaloniaFact]
+    public async Task ReleaseServer_OpenInAnotherTab_KeepsConnection()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        await app.Right.NavigateToAsync(new VfsPath(id, "/share"));
+        var disconnected = new List<string>();
+        app.Main.Net.DisconnectOverride = providerId =>
+        {
+            disconnected.Add(providerId);
+            return Task.CompletedTask;
+        };
+
+        await app.Main.Net.ReleaseServerAsync(id);
+
+        Assert.Empty(disconnected);
+    }
+
+    [AvaloniaFact]
+    public async Task ReleaseServer_OperationRunningFromServer_KeepsConnection()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        server.HoldCalls = hold.Task;
+        var services = app.Main.Services;
+        var copy = new CopyOperation(services.Providers, [new VfsPath(id, "/share/hello.txt")],
+            VfsPath.Local("/other"), new(), app.Main.Interaction);
+        var completed = services.Operations.Enqueue(copy, runImmediately: true);
+        var disconnected = new List<string>();
+        app.Main.Net.DisconnectOverride = providerId =>
+        {
+            disconnected.Add(providerId);
+            return Task.CompletedTask;
+        };
+        try
+        {
+            await app.Main.Net.ReleaseServerAsync(id);
+
+            Assert.Empty(disconnected);
+        }
+        finally
+        {
+            hold.TrySetResult();
+            await completed.WaitAsync(Ct);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ReleaseServer_DisconnectThrowsIOException_DoesNotThrow_AndLogs()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        app.Main.Net.DisconnectOverride = _ => throw new IOException("link already dropped");
+
+        await app.Main.Net.ReleaseServerAsync(id);
+
+        Assert.Contains("link already dropped", await File.ReadAllTextAsync(app.LogFile, Ct));
+    }
+
+    [AvaloniaFact]
+    public async Task ReleaseServer_SshConsoleOfSameProfileOpen_StillDisconnectsSftp()
+    {
+        var server = Server();
+        var transports = new CountingTransports();
+        var (app, id) = await ConnectedAsync(server, transports);
+        await using var cleanup = app;
+        app.ScriptedToolWindows.OnDialog = _ => true; // the console asks before closing when the test app is disposed
+        Assert.True(await app.Main.Commands.ExecuteAsync(CommandIds.NetConsole));
+        var terminal = Assert.IsType<TerminalViewModel>(Assert.Single(app.ScriptedToolWindows.Open));
+        await terminal.StartAsync(80, 24);
+        Assert.Equal(1, transports.Created);
+
+        await app.Main.Net.ReleaseServerAsync(id);
+
+        Assert.Equal(0, server.OpenNow);
+        Assert.Equal(0, transports.Disposed); // the console has its own transport and stays open
+    }
+
+    [AvaloniaFact]
+    public async Task ReleaseServer_BackgroundTabOfSameSide_KeepsConnection()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        var tabs = app.Main.Workspace.Left;
+        await app.Left.NavigateToAsync(new VfsPath(id, "/share"));
+        await tabs.NewTabAsync();
+        await app.Left.NavigateToAsync(VfsPath.Local(TestApp.Home)); // the new active tab leaves, the first stays
+        var disconnected = new List<string>();
+        app.Main.Net.DisconnectOverride = providerId =>
+        {
+            disconnected.Add(providerId);
+            return Task.CompletedTask;
+        };
+
+        await app.Main.Net.ReleaseServerAsync(id);
+
+        Assert.Empty(disconnected);
+    }
+
+    [AvaloniaFact]
+    public async Task CloseAsync_ServerTab_WithOtherTab_DisconnectsAfterClosing()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        var tabs = app.Main.Workspace.Left;
+        await app.Left.NavigateToAsync(new VfsPath(id, "/share"));
+        await tabs.NewTabAsync();
+        await app.Left.NavigateToAsync(VfsPath.Local(TestApp.Home));
+        Assert.True(server.OpenNow > 0);
+
+        Assert.True(await tabs.CloseAsync(tabs.Tabs[0]));
+
+        Assert.Single(tabs.Tabs);
+        Assert.Equal(0, server.OpenNow);
+    }
+
+    [AvaloniaFact]
+    public async Task CloseAsync_OnlyServerTab_MovesToFirstVolume_AndDisconnects()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        var tabs = app.Main.Workspace.Left;
+        await app.Left.NavigateToAsync(new VfsPath(id, "/share"));
+        Assert.True(server.OpenNow > 0);
+
+        Assert.True(await tabs.CloseAsync(tabs.Active));
+
+        Assert.Equal(tabs.FirstVolume!(), app.Left.CurrentPath);
+        Assert.Equal(0, server.OpenNow);
+    }
+
+    [AvaloniaFact]
+    public async Task FirstVolume_TakenFromShownVolumes_WithoutReadingTheService()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "On other systems the first volume is always the root.");
+        var server = Server();
+        await using var app = await StartAsync(server);
+        var volumes = Assert.IsType<FakeVolumeService>(app.Main.Services.Volumes);
+        await volumes.ChangeAsync([new VolumeInfo("Data", "/data", 1, 1, false)]);
+        await TestApp.WaitUntil(() => app.Main.Volumes.Count == 1 && app.Main.Volumes[0].MountPoint == "/data");
+        var reads = volumes.Reads;
+
+        var first = app.Main.Workspace.Left.FirstVolume!();
+
+        Assert.Equal(VfsPath.Local(app.Main.Volumes[0].MountPoint), first);
+        Assert.Equal(reads, volumes.Reads);
+    }
+
+    private sealed class CountingTransports : ITerminalTransportFactory
+    {
+        public int Created { get; private set; }
+        public int Disposed { get; private set; }
+
+        public ITerminalTransport Create(ConnectionProfile profile, ICredentialSource credentials, ITrustDecisions trust)
+        {
+            Created++;
+            return new Transport(this);
+        }
+
+        private sealed class Transport(CountingTransports owner) : ITerminalTransport
+        {
+            public Task ConnectAsync(int columns, int rows, CancellationToken ct) => Task.CompletedTask;
+
+            public async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct)
+            {
+                await Task.Delay(Timeout.Infinite, ct);
+                return 0;
+            }
+
+            public Task WriteAsync(ReadOnlyMemory<byte> data, CancellationToken ct) => Task.CompletedTask;
+
+            public Task ResizeAsync(int columns, int rows, CancellationToken ct) => Task.CompletedTask;
+
+            public ValueTask DisposeAsync()
+            {
+                owner.Disposed++;
+                return ValueTask.CompletedTask;
+            }
+        }
+    }
+
     private static FakeRemoteServer Server()
     {
         var server = new FakeRemoteServer();
@@ -194,10 +408,11 @@ public sealed class NetCommandsRoutingTests : LanguageTestBase
         return server;
     }
 
-    private static Task<TestApp> StartAsync(FakeRemoteServer server, RoutingDialogs? dialogs = null, bool show = false)
+    private static Task<TestApp> StartAsync(FakeRemoteServer server, RoutingDialogs? dialogs = null, bool show = false,
+        ITerminalTransportFactory? transports = null)
     {
         dialogs ??= new RoutingDialogs(null);
-        return TestApp.StartAsync(show: show, configureServices: (services, directory) =>
+        return TestApp.StartAsync(show: show, scriptedToolWindows: transports is not null, configureServices: (services, directory) =>
         {
             var store = new ConnectionStore(directory);
             store.Save([Profile]);
@@ -207,7 +422,11 @@ public sealed class NetCommandsRoutingTests : LanguageTestBase
                 {
                     [NetProtocol.Sftp] = server.AsFactory(),
                 }, (_, _) => throw new InvalidOperationException("No private key should be read."));
-            return services with { Net = connections, NetDialogs = dialogs, Secrets = secrets };
+            return services with
+            {
+                Net = connections, NetDialogs = dialogs, Secrets = secrets,
+                Consoles = transports is null ? services.Consoles : new SshConsoles(connections, transports),
+            };
         });
     }
 

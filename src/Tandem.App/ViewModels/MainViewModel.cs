@@ -121,7 +121,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ReportFailure);
         Tools = new ToolsCommands(workspace, services, Files, Interaction, Commands, ReportFailure);
         Net = new NetCommands(workspace, services, Files, Commands, ReportFailure, OnEscape)
-        { ConsoleSettings = () => Settings.Current };
+        { ConsoleSettings = () => Settings.Current, CachedVolumes = () => Volumes };
         Commands.RaiseCanExecuteChanged();
         workspace.PropertyChanged += OnWorkspacePropertyChanged;
         QuickView.PropertyChanged += OnQuickViewPropertyChanged;

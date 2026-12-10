@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Tandem.App.Commands;
 using Tandem.App.Resources;
 using Tandem.App.Services;
+using Tandem.Core.Platform;
 using Tandem.Core.Vfs;
 using Tandem.Net;
 using Tandem.Net.Connections;
@@ -66,6 +67,14 @@ public sealed partial class NetCommands : ObservableObject, IDisposable
                 net.SecretSaveFailed -= OnSecretSaveFailed;
             });
             OnClose(() => Task.Run(async () => await net.DisposeAsync()));
+            foreach (var side in new[] { workspace.Left, workspace.Right })
+            {
+                side.ServerOf = path => ProviderChain(path).FirstOrDefault(id => net.ProfileOf(id) is not null);
+                side.ReleaseServerAsync = ReleaseServerAsync;
+                side.FirstVolume = () => !OperatingSystem.IsWindows() ? VfsPath.Local("/")
+                    : CachedVolumes().FirstOrDefault() is { } volume ? VfsPath.Local(volume.MountPoint)
+                    : VfsPath.Local(workspace.HomeDirectory);
+            }
         }
         RegisterConsole();
         workspace.PropertyChanged += OnWorkspacePropertyChanged;
@@ -265,13 +274,38 @@ public sealed partial class NetCommands : ObservableObject, IDisposable
     private Task<bool> BeforeDeleteAsync(Guid id) => LeaveServersAsync(providerId =>
         _services.Net?.ProfileOf(providerId)?.Id == id);
 
+    /// <summary>Список томов, из которого строятся кнопки дисков (кэш главной модели); блокирующих чтений нет.</summary>
+    public Func<IReadOnlyList<VolumeInfo>> CachedVolumes { get; set; } = () => [];
+
+    /// <summary>Заменяет разрыв соединения в <see cref="ReleaseServerAsync"/>; нужен тестам, чтобы вызвать сбой разрыва.</summary>
+    public Func<string, Task>? DisconnectOverride { get; set; }
+
+    /// <summary>Рвёт соединение сервера <paramref name="serverId"/> после закрытия его вкладки, если им никто не
+    /// пользуется: ни одна панель не стоит на нём, ни одна операция с него не идёт. Не бросает: сбой разрыва уходит в
+    /// журнал. Соединение, оставленное из-за операции, потом само не рвётся.</summary>
+    public async Task ReleaseServerAsync(string serverId)
+    {
+        ArgumentNullException.ThrowIfNull(serverId);
+        if (_disposed || _services.Net is not { } net) return;
+        bool Matches(string id) => id == serverId;
+        if (InUse(Matches) || Panels().Any(panel => ProviderChain(panel.CurrentPath).Any(Matches))) return;
+        try
+        {
+            await Task.Run(() => DisconnectOverride?.Invoke(serverId) ?? net.DisconnectAsync(serverId));
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _services.Log.Write(e, "disconnect"); // сбой разрыва не мешает закрыть вкладку
+        }
+    }
+
+    private bool InUse(Func<string, bool> matches) => _services.Operations.Operations.Any(operation =>
+        operation.Sources.Any(path => ProviderChain(path).Any(matches)) ||
+        operation.Destination is { } target && ProviderChain(target).Any(matches));
+
     private async Task<bool> LeaveServersAsync(Func<string, bool> matches)
     {
-        bool InUse() => _services.Operations.Operations.Any(operation =>
-            operation.Sources.Any(path => ProviderChain(path).Any(matches)) ||
-            operation.Destination is { } target && ProviderChain(target).Any(matches));
-
-        if (InUse()) return await RefuseDisconnectAsync("Net_ConnectionInUse");
+        if (InUse(matches)) return await RefuseDisconnectAsync("Net_ConnectionInUse");
         var panels = Panels().Select(panel => (Panel: panel, ServerId: ProviderChain(panel.CurrentPath).FirstOrDefault(matches)))
             .Where(item => item.ServerId is not null).ToArray();
         foreach (var (panel, id) in panels)
@@ -284,7 +318,7 @@ public sealed partial class NetCommands : ObservableObject, IDisposable
                 await panel.NavigateToAsync(home);
         }
 
-        if (InUse()) return await RefuseDisconnectAsync("Net_ConnectionInUse");
+        if (InUse(matches)) return await RefuseDisconnectAsync("Net_ConnectionInUse");
         return !Panels().Any(panel => ProviderChain(panel.CurrentPath).Any(matches)) ||
             await RefuseDisconnectAsync("Net_CouldNotLeaveConnection");
     }
