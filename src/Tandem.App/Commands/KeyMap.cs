@@ -55,6 +55,10 @@ public sealed class KeyMap
             (CommandIds.SelectByMask, "Cmd+OemPlus"),
             (CommandIds.UnselectByMask, "Cmd+OemMinus"),
             (CommandIds.SelectInvert, "Cmd+Shift+A"),
+            // Numeric keypad: Num+ selects by mask, Num- unselects by mask, Num* inverts the selection.
+            (CommandIds.SelectByMask, "Add"),
+            (CommandIds.UnselectByMask, "Subtract"),
+            (CommandIds.SelectInvert, "Multiply"),
             (CommandIds.TabNew, "Cmd+T"),
             (CommandIds.TabClose, "Cmd+W"),
             (CommandIds.TabNext, "Ctrl+Tab"),

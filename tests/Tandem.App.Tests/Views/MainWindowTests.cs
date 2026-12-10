@@ -109,6 +109,19 @@ public class MainWindowTests : LanguageTestBase
     }
 
     [AvaloniaFact]
+    public async Task NumpadMultiply_InvertsSelection_AndDoesNotStartQuickSearch()
+    {
+        await using var app = await TestApp.StartAsync();
+        var before = app.Left.Rows.Where(r => r.Name != "..").Select(r => r.IsSelected).ToList();
+
+        app.Press(Key.Multiply, physical: PhysicalKey.NumPadMultiply, symbol: "*");
+        app.Type("*");
+
+        Assert.Equal(before.Select(b => !b), app.Left.Rows.Where(r => r.Name != "..").Select(r => r.IsSelected));
+        Assert.Equal("", app.Left.QuickSearchText);
+    }
+
+    [AvaloniaFact]
     public async Task Space_selects_and_moves_down()
     {
         await using var app = await TestApp.StartAsync();
