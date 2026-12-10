@@ -35,6 +35,9 @@ public class KeyMapTests
     [InlineData("Cmd+OemCloseBrackets", "nav.forward")]
     [InlineData("Cmd+OemPlus", "select.byMask")]
     [InlineData("Cmd+OemMinus", "unselect.byMask")]
+    [InlineData("Add", "select.byMask")]
+    [InlineData("Subtract", "unselect.byMask")]
+    [InlineData("Multiply", "select.invert")]
     [InlineData("Ctrl+Shift+Tab", "tab.prev")]
     [InlineData("Cmd+Shift+OemPeriod", "view.toggleHidden")]
     [InlineData("Ctrl+Cmd+P", "tab.togglePin")]
@@ -72,6 +75,7 @@ public class KeyMapTests
             "path.edit=Cmd+Shift+G", "cmdline.focus=Cmd+L", "select.toggleDown=Space", "select.toggleDown=Insert",
             "select.all=Cmd+A",
             "select.byMask=Cmd+OemPlus", "unselect.byMask=Cmd+OemMinus", "select.invert=Cmd+Shift+A",
+            "select.byMask=Add", "unselect.byMask=Subtract", "select.invert=Multiply",
             "tab.new=Cmd+T", "tab.close=Cmd+W", "tab.next=Ctrl+Tab", "tab.prev=Ctrl+Shift+Tab",
             "favorites.show=Cmd+D", "view.toggleHidden=Cmd+Shift+OemPeriod", "view.quickView=Ctrl+Q",
             "view.brief=Ctrl+Cmd+B", "view.full=Ctrl+Cmd+D",

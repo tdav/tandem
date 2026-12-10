@@ -55,6 +55,10 @@ public sealed class KeyMap
             (CommandIds.SelectByMask, "Cmd+OemPlus"),
             (CommandIds.UnselectByMask, "Cmd+OemMinus"),
             (CommandIds.SelectInvert, "Cmd+Shift+A"),
+            // Цифровой блок: Num+ выделяет по маске, Num- снимает по маске, Num* инвертирует выделение.
+            (CommandIds.SelectByMask, "Add"),
+            (CommandIds.UnselectByMask, "Subtract"),
+            (CommandIds.SelectInvert, "Multiply"),
             (CommandIds.TabNew, "Cmd+T"),
             (CommandIds.TabClose, "Cmd+W"),
             (CommandIds.TabNext, "Ctrl+Tab"),

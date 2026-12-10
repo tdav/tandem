@@ -50,6 +50,9 @@ public class KeyMapWindowsTests
     [InlineData(CommandIds.SearchFiles, "Alt+F7")]
     [InlineData(CommandIds.NetConnect, "Ctrl+K", "Ctrl+F")]
     [InlineData(CommandIds.ToolsMultiRename, "Ctrl+M")]
+    [InlineData(CommandIds.SelectByMask, "Ctrl+OemPlus", "Add")]
+    [InlineData(CommandIds.UnselectByMask, "Ctrl+OemMinus", "Subtract")]
+    [InlineData(CommandIds.SelectInvert, "Ctrl+Shift+A", "Multiply")]
     public void Windows_chords(string commandId, params string[] expected) =>
         Assert.Equal(expected, Chords(commandId));
 

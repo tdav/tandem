@@ -44,9 +44,10 @@ public static class KeyChordRules
 
     /// <summary>
     /// True for F1–F24 with any modifiers, for any key with Cmd or Ctrl, and for Tab, Space, Backspace, Delete and
-    /// Insert alone or with Shift or Alt. False for Enter and Escape (the panel's own keys), for the arrows, Home, End,
-    /// PageUp and PageDown without Cmd or Ctrl (they move the cursor), for letters, digits and punctuation without Cmd
-    /// or Ctrl (they type quick search), for a modifier key on its own, and for the system's chords (Cmd+Q, Cmd+H,
+    /// Insert alone or with Shift or Alt, and for the numeric keypad's Add, Subtract and Multiply. False for Enter and
+    /// Escape (the panel's own keys), for the arrows, Home, End, PageUp and PageDown without Cmd or Ctrl (they move
+    /// the cursor), for letters, digits and punctuation without Cmd or Ctrl (they type quick search), for a modifier
+    /// key on its own, and for the system's chords (Cmd+Q, Cmd+H,
     /// Cmd+Alt+H, Cmd+Tab, Cmd+Space, Cmd+Alt+Escape, Shift+Cmd+Q, Ctrl+Cmd+Q, Shift+Cmd+3/4/5, Cmd+`).
     /// </summary>
     public static bool IsAssignable(KeyChord chord) => RefusalOf(chord) is null;
@@ -81,6 +82,7 @@ public static class KeyChordRules
         if (key is >= Key.F1 and <= Key.F24) return null;
         if ((modifiers & CmdOrCtrl) != 0) return null;
         return key is Key.Tab or Key.Space or Key.Back or Key.Delete or Key.Insert
+            or Key.Add or Key.Subtract or Key.Multiply
             ? null
             : ChordRefusal.NeedsCmdOrCtrl;
     }
