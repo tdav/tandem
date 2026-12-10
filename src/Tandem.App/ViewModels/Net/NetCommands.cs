@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Tandem.App.Commands;
 using Tandem.App.Resources;
 using Tandem.App.Services;
+using Tandem.Core.Platform;
 using Tandem.Core.Vfs;
 using Tandem.Net;
 using Tandem.Net.Connections;
@@ -70,10 +71,9 @@ public sealed partial class NetCommands : ObservableObject, IDisposable
             {
                 side.ServerOf = path => ProviderChain(path).FirstOrDefault(id => net.ProfileOf(id) is not null);
                 side.ReleaseServerAsync = ReleaseServerAsync;
-                side.FirstVolume = () => OperatingSystem.IsWindows() &&
-                    services.Volumes.GetVolumes().FirstOrDefault() is { } volume
-                        ? VfsPath.Local(volume.MountPoint)
-                        : VfsPath.Local("/");
+                side.FirstVolume = () => !OperatingSystem.IsWindows() ? VfsPath.Local("/")
+                    : CachedVolumes().FirstOrDefault() is { } volume ? VfsPath.Local(volume.MountPoint)
+                    : VfsPath.Local(workspace.HomeDirectory);
             }
         }
         RegisterConsole();
@@ -274,6 +274,9 @@ public sealed partial class NetCommands : ObservableObject, IDisposable
     private Task<bool> BeforeDeleteAsync(Guid id) => LeaveServersAsync(providerId =>
         _services.Net?.ProfileOf(providerId)?.Id == id);
 
+    /// <summary>Список томов, из которого строятся кнопки дисков (кэш главной модели); блокирующих чтений нет.</summary>
+    public Func<IReadOnlyList<VolumeInfo>> CachedVolumes { get; set; } = () => [];
+
     /// <summary>Заменяет разрыв соединения в <see cref="ReleaseServerAsync"/>; нужен тестам, чтобы вызвать сбой разрыва.</summary>
     public Func<string, Task>? DisconnectOverride { get; set; }
 
@@ -290,9 +293,9 @@ public sealed partial class NetCommands : ObservableObject, IDisposable
         {
             await Task.Run(() => DisconnectOverride?.Invoke(serverId) ?? net.DisconnectAsync(serverId));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is not OperationCanceledException)
         {
-            _services.Log.Write(e, "disconnect");
+            _services.Log.Write(e, "disconnect"); // сбой разрыва не мешает закрыть вкладку
         }
     }
 

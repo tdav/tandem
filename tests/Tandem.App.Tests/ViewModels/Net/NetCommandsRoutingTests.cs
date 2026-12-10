@@ -5,8 +5,10 @@ using Tandem.App.Commands;
 using Tandem.App.Resources;
 using Tandem.App.Services;
 using Tandem.App.Tests.Views;
+using Tandem.App.ViewModels;
 using Tandem.App.ViewModels.Net;
 using Tandem.Core.Operations;
+using Tandem.Core.Platform;
 using Tandem.Core.Settings;
 using Tandem.Core.Tests.Platform;
 using Tandem.Core.Vfs;
@@ -14,7 +16,6 @@ using Tandem.Net;
 using Tandem.Net.Connections;
 using Tandem.Net.Remote;
 using Tandem.Net.Ssh;
-using Tandem.App.ViewModels;
 using Tandem.Net.Tests.Remote;
 
 namespace Tandem.App.Tests.ViewModels.Net;
@@ -292,6 +293,79 @@ public sealed class NetCommandsRoutingTests : LanguageTestBase
 
         Assert.Equal(0, server.OpenNow);
         Assert.Equal(0, transports.Disposed); // the console has its own transport and stays open
+    }
+
+    [AvaloniaFact]
+    public async Task ReleaseServer_BackgroundTabOfSameSide_KeepsConnection()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        var tabs = app.Main.Workspace.Left;
+        await app.Left.NavigateToAsync(new VfsPath(id, "/share"));
+        await tabs.NewTabAsync();
+        await app.Left.NavigateToAsync(VfsPath.Local(TestApp.Home)); // the new active tab leaves, the first stays
+        var disconnected = new List<string>();
+        app.Main.Net.DisconnectOverride = providerId =>
+        {
+            disconnected.Add(providerId);
+            return Task.CompletedTask;
+        };
+
+        await app.Main.Net.ReleaseServerAsync(id);
+
+        Assert.Empty(disconnected);
+    }
+
+    [AvaloniaFact]
+    public async Task CloseAsync_ServerTab_WithOtherTab_DisconnectsAfterClosing()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        var tabs = app.Main.Workspace.Left;
+        await app.Left.NavigateToAsync(new VfsPath(id, "/share"));
+        await tabs.NewTabAsync();
+        await app.Left.NavigateToAsync(VfsPath.Local(TestApp.Home));
+        Assert.True(server.OpenNow > 0);
+
+        Assert.True(await tabs.CloseAsync(tabs.Tabs[0]));
+
+        Assert.Single(tabs.Tabs);
+        Assert.Equal(0, server.OpenNow);
+    }
+
+    [AvaloniaFact]
+    public async Task CloseAsync_OnlyServerTab_MovesToFirstVolume_AndDisconnects()
+    {
+        var server = Server();
+        var (app, id) = await ConnectedAsync(server);
+        await using var cleanup = app;
+        var tabs = app.Main.Workspace.Left;
+        await app.Left.NavigateToAsync(new VfsPath(id, "/share"));
+        Assert.True(server.OpenNow > 0);
+
+        Assert.True(await tabs.CloseAsync(tabs.Active));
+
+        Assert.Equal(tabs.FirstVolume!(), app.Left.CurrentPath);
+        Assert.Equal(0, server.OpenNow);
+    }
+
+    [AvaloniaFact]
+    public async Task FirstVolume_TakenFromShownVolumes_WithoutReadingTheService()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "On other systems the first volume is always the root.");
+        var server = Server();
+        await using var app = await StartAsync(server);
+        var volumes = Assert.IsType<FakeVolumeService>(app.Main.Services.Volumes);
+        await volumes.ChangeAsync([new VolumeInfo("Data", "/data", 1, 1, false)]);
+        await TestApp.WaitUntil(() => app.Main.Volumes.Count == 1 && app.Main.Volumes[0].MountPoint == "/data");
+        var reads = volumes.Reads;
+
+        var first = app.Main.Workspace.Left.FirstVolume!();
+
+        Assert.Equal(VfsPath.Local(app.Main.Volumes[0].MountPoint), first);
+        Assert.Equal(reads, volumes.Reads);
     }
 
     private sealed class CountingTransports : ITerminalTransportFactory
