@@ -26,6 +26,8 @@ public partial class MainWindow : Window
     private readonly MainViewModel? _main;
     private readonly IReadOnlyList<PixelRect>? _screens;
     private KeyModifiers _modifiers;
+    // Нажатие использовано командой: его символ не должен уйти в быстрый поиск; сбрасывается следующим KeyDown.
+    private bool _keyUsedByCommand;
     private (PixelPoint Position, double Width, double Height)? _normalBounds;
     private bool _placementApplied;
     private bool _closeConfirmed;
@@ -204,6 +206,7 @@ public partial class MainWindow : Window
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         _modifiers = e.KeyModifiers;
+        _keyUsedByCommand = false;
         if (_main is null || e.Handled) return;
         var chord = KeyRouting.ChordFor(e.Key, e.PhysicalKey, e.KeyModifiers);
         var focused = FocusManager?.GetFocusedElement();
@@ -215,12 +218,12 @@ public partial class MainWindow : Window
             return;
         var handling = _main.HandleKeyAsync(chord);
         // A command still running was found and started: the key is used.
-        if (!handling.IsCompleted || handling.Result) e.Handled = true;
+        if (!handling.IsCompleted || handling.Result) e.Handled = _keyUsedByCommand = true;
     }
 
     private void OnTextInput(object? sender, TextInputEventArgs e)
     {
-        if (_main is null || e.Text is not { Length: > 0 } text) return;
+        if (_main is null || _keyUsedByCommand || e.Text is not { Length: > 0 } text) return;
         var focused = FocusManager?.GetFocusedElement();
         if (!KeyRouting.AcceptsQuickSearch(_modifiers) || focused is TerminalControl || KeyRouting.IsTextEditor(focused))
             return;
