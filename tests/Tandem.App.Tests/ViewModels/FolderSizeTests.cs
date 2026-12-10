@@ -58,6 +58,24 @@ public sealed class FolderSizeTests : LanguageTestBase
     }
 
     [AvaloniaFact]
+    public async Task ToggleSelect_OnSecondFolder_WhileFirstIsSizing_ComputesBoth()
+    {
+        var fs = TestApp.DefaultFileSystem();
+        fs.AddFile("/home/docs/a", "abcdefg");
+        fs.AddFile("/home/src/a", "abc");
+        await using var app = await TestApp.StartAsync(fs, show: false);
+        await app.Left.NavigateToAsync(VfsPath.Local(TestApp.Home), "docs");
+        app.Left.ToggleSelectAndMoveDown();
+        // Расчёт первой папки уходит в Task.Run, поэтому IsSizing сохраняется до возврата в поток UI.
+        Assert.True(app.Left.IsSizing);
+        Assert.Equal("src", app.Left.CursorRow!.Name);
+        app.Left.ToggleSelectAndMoveDown();
+        await WaitSizingAsync(app);
+        Assert.Equal(7, app.Left.Rows.Single(row => row.Name == "docs").FolderSize!.Bytes);
+        Assert.Equal(3, app.Left.Rows.Single(row => row.Name == "src").FolderSize!.Bytes);
+    }
+
+    [AvaloniaFact]
     public async Task ToggleSelect_OnFile_ComputesNothing()
     {
         await using var app = await StartOnHomeAsync("notes.txt");

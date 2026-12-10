@@ -8,6 +8,7 @@ public sealed partial class PanelViewModel
     private readonly Dictionary<VfsPath, FolderSize> _folderSizes = [];
     private Dictionary<VfsPath, EntryRowViewModel>? _sizedRows;
     private CancellationTokenSource? _folderSizeCts;
+    private readonly Queue<VfsPath> _pendingSizes = new();
     private VfsPath? _sizingPath;
     private bool _hasFolders;
 
@@ -18,6 +19,15 @@ public sealed partial class PanelViewModel
         (uint)rowIndex < (uint)_rows.Count && _rows[rowIndex].Entry is { Kind: EntryKind.Directory } entry
             ? ComputeFolderSizesAsync([entry.Path])
             : Task.CompletedTask;
+
+    /// <summary>Выделение папки: считает её размер, а если расчёт уже идёт, ставит папку в очередь того же прохода.</summary>
+    internal Task RequestFolderSizeAsync(int rowIndex)
+    {
+        if (!IsSizing || (uint)rowIndex >= (uint)_rows.Count || _rows[rowIndex].Entry is not { Kind: EntryKind.Directory } entry)
+            return ComputeFolderSizeAsync(rowIndex);
+        if (_sizingPath != entry.Path && !_pendingSizes.Contains(entry.Path)) _pendingSizes.Enqueue(entry.Path);
+        return Task.CompletedTask;
+    }
 
     public Task ComputeAllFolderSizesAsync() =>
         ComputeFolderSizesAsync(_rows.Items.Where(row => row.Entry?.Kind == EntryKind.Directory)
@@ -32,7 +42,8 @@ public sealed partial class PanelViewModel
         OnPropertyChanged(nameof(IsSizing));
         try
         {
-            foreach (var path in paths)
+            foreach (var queued in paths) _pendingSizes.Enqueue(queued);
+            while (_pendingSizes.TryDequeue(out var path))
             {
                 run.Token.ThrowIfCancellationRequested();
                 _sizingPath = path;
@@ -55,6 +66,7 @@ public sealed partial class PanelViewModel
                 if (current is { } path) UpdateSizeRow(path);
                 _folderSizeCts = null;
                 _sizedRows = null;
+                _pendingSizes.Clear();
                 OnPropertyChanged(nameof(IsSizing));
             }
         }
@@ -104,6 +116,7 @@ public sealed partial class PanelViewModel
         _folderSizeCts = null;
         running?.Cancel();
         _folderSizes.Clear();
+        _pendingSizes.Clear();
         _sizedRows = null;
         _sizingPath = null;
         if (running is not null) OnPropertyChanged(nameof(IsSizing));

@@ -58,7 +58,7 @@ public sealed partial class PanelViewModel
         EndQuickSearch();
         // Выделенная папка без известного размера: считаем размер в фоне, не дожидаясь.
         if (row.IsSelected && row.Entry is { Kind: EntryKind.Directory } folder && !_folderSizes.ContainsKey(folder.Path))
-            _ = ComputeFolderSizeAsync(_cursorIndex);
+            _ = RequestFolderSizeAsync(_cursorIndex);
         SetCursor(_cursorIndex + 1);
     }
 
