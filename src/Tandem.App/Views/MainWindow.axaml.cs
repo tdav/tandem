@@ -334,7 +334,7 @@ public partial class MainWindow : Window
         var dialog = new AboutDialog();
         About = dialog;
         dialog.Closed += (_, _) => About = null;
-        await dialog.ShowDialog(this);
+        await ModalGate.ShowDialogAsync(dialog, this);
     }
 
     private void OnFavoritesMenuRequested(object? sender, EventArgs e)
@@ -390,9 +390,10 @@ public partial class MainWindow : Window
         if (main.Operations.IsWindowVisible && _progress is null && IsVisible)
         {
             // Открыт вопрос (конфликт имён, ошибка): окно прогресса появится после ответа, а не рядом с ним.
-            if (OwnedWindows.FirstOrDefault(w => w.IsVisible && w is not ProgressWindow) is { } dialog)
+            if (ModalGate.IsBusy(this))
             {
-                dialog.Closed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => OnOperationsPropertyChanged(sender, e));
+                _ = ModalGate.WhenFreeAsync(this).ContinueWith(_ => OnOperationsPropertyChanged(sender, e),
+                    TaskScheduler.FromCurrentSynchronizationContext());
                 return;
             }
             var progress = new ProgressWindow { DataContext = main.Operations };

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Tandem.App.Resources;
+using Tandem.App.Services;
 using Tandem.App.ViewModels.Dialogs;
 
 namespace Tandem.App.Views.Dialogs;
@@ -48,6 +49,7 @@ public sealed class PackDialog : DialogWindow
             ok.IsEnabled = false;
             try
             {
+                using var asking = ModalGate.AskingFrom(this); // проверка пути может спросить пароль поверх этого окна
                 if (await vm.AcceptAsync() is { } answer) Close(answer);
             }
             finally
@@ -91,6 +93,7 @@ public sealed class UnpackDialog : DialogWindow
             ok.IsEnabled = false;
             try
             {
+                using var asking = ModalGate.AskingFrom(this); // проверка пути может спросить пароль поверх этого окна
                 if (await vm.AcceptAsync() is { } answer) Close(answer);
             }
             finally

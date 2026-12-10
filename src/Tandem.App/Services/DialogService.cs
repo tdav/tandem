@@ -81,8 +81,9 @@ public sealed class DialogService : IDialogService
     public Task<UnpackAnswer?> AskUnpackAsync(UnpackRequest request) =>
         ShowAsync<UnpackAnswer>(new UnpackDialog(new UnpackDialogViewModel(request)));
 
-    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong, CancellationToken ct) =>
-        ShowAsync<string>(new PasswordDialog(new PasswordDialogViewModel(archiveName, previousWasWrong)), ct);
+    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong, CancellationToken ct,
+        Window? owner = null) =>
+        ShowAsync<string>(new PasswordDialog(new PasswordDialogViewModel(archiveName, previousWasWrong)), ct, owner);
 
     public Task ShowMessageAsync(string text, string? detail = null) =>
         MessageDialog.ShowAsync(Owner, "Tandem", string.IsNullOrWhiteSpace(detail) ? text : text + "\n\n" + detail);
@@ -93,7 +94,10 @@ public sealed class DialogService : IDialogService
         where T : class
     {
         if ((owner ?? Owner) is not { IsVisible: true } shownOwner || ct.IsCancellationRequested) return null;
-        await using var registration = ct.Register(() => Dispatcher.UIThread.Post(() => dialog.Close()));
-        return await dialog.ShowDialog<T?>(shownOwner);
+        await using var registration = ct.Register(() => Dispatcher.UIThread.Post(() =>
+        {
+            if (dialog.IsVisible) dialog.Close(); // ожидающий в очереди не показан: его снимает шлюз
+        }));
+        return await ModalGate.ShowDialogAsync<T>(dialog, shownOwner, ct);
     }
 }

@@ -17,8 +17,10 @@ public interface INetDialogs
     Task<bool> OpenVaultAsync(ConnectionVaultViewModel vault, Window? owner = null);
     Task<ConnectionEdit?> EditConnectionAsync(ConnectionEditViewModel edit, Window? owner = null);
     Task<SecretAnswer?> AskSecretAsync(string connectionName, string address, SecretKind kind, bool previousWasWrong,
-        CancellationToken ct);
-    Task<bool> ConfirmHostKeyAsync(string address, HostKeyInfo key, HostKeyInfo? previous, CancellationToken ct);
-    Task<bool> ConfirmCertificateAsync(string address, CertificateInfo certificate, CancellationToken ct);
+        CancellationToken ct, Window? owner = null);
+    Task<bool> ConfirmHostKeyAsync(string address, HostKeyInfo key, HostKeyInfo? previous, CancellationToken ct,
+        Window? owner = null);
+    Task<bool> ConfirmCertificateAsync(string address, CertificateInfo certificate, CancellationToken ct,
+        Window? owner = null);
     Task<bool> ConfirmDeleteConnectionAsync(string connectionName, Window? owner = null);
 }

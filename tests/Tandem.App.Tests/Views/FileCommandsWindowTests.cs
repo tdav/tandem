@@ -3,9 +3,12 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using Tandem.App.Services;
 using Tandem.App.Tests.ViewModels;
 using Tandem.App.ViewModels;
 using Tandem.App.Views;
+using Tandem.App.Views.Dialogs;
+using Tandem.Core.Operations;
 using Tandem.Core.Vfs;
 
 namespace Tandem.App.Tests.Views;
@@ -244,5 +247,47 @@ public class FileCommandsWindowTests : LanguageTestBase
             return app.Window.Progress is null;
         });
         Assert.False(app.Find<Border>("OperationsBar").IsVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task ProgressWindow_AppearsAfterQueuedQuestionsAnswered()
+    {
+        await using var app = await StartAsync(progressDelay: (_, _) => Task.CompletedTask);
+        var service = new DialogService { Owner = app.Window };
+        var entry = new FileEntry(VfsPath.Local("/a"), EntryKind.File, 1, DateTimeOffset.UnixEpoch,
+            DateTimeOffset.UnixEpoch, null, false);
+        var tool = new Window(); // немодальное окно с владельцем: окно «Операции» его не ждёт
+        tool.Show(app.Window);
+        var first = service.AskConflictAsync(entry, entry, CancellationToken.None);
+        var second = service.AskConflictAsync(entry, entry, CancellationToken.None);
+        app.Pump();
+        var op = new GateOperation();
+        _ = app.Main.Services.Operations.Enqueue(op, runImmediately: true);
+        app.Main.Operations.Track(op);
+        await op.Started;
+        app.Pump();
+        var conflict = Assert.Single(app.Window.OwnedWindows.OfType<ConflictDialog>());
+        Assert.Null(app.Window.Progress);
+
+        conflict.Close();
+        await TestApp.WaitUntil(() =>
+        {
+            app.Pump();
+            Assert.Null(app.Window.Progress); // между вопросами окно прогресса не появляется
+            return app.Window.OwnedWindows.OfType<ConflictDialog>().Any(d => d != conflict);
+        });
+        Assert.Null(app.Window.Progress);
+
+        app.Window.OwnedWindows.OfType<ConflictDialog>().Single().Close();
+        await TestApp.WaitUntil(() =>
+        {
+            app.Pump();
+            return app.Window.Progress is { IsVisible: true };
+        });
+        Assert.Equal(ConflictAction.Cancel, (await first).Action);
+        Assert.Equal(ConflictAction.Cancel, (await second).Action);
+        op.Release();
+        await op.Completion;
+        tool.Close();
     }
 }

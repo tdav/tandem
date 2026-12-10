@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Tandem.App.Resources;
+using Tandem.App.Services;
 
 namespace Tandem.App.Views;
 
@@ -43,7 +44,7 @@ public sealed class MessageDialog : Window
     public static Task ShowAsync(Window? owner, string title, string message)
     {
         var dialog = new MessageDialog(title, message);
-        if (owner is { IsVisible: true }) return dialog.ShowDialog(owner);
+        if (owner is { IsVisible: true }) return ModalGate.ShowDialogAsync(dialog, owner);
         var closed = new TaskCompletionSource();
         dialog.Closed += (_, _) => closed.TrySetResult();
         dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;

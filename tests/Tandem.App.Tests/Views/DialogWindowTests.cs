@@ -264,4 +264,95 @@ public class DialogWindowTests : LanguageTestBase
         Assert.Equal(ErrorAction.Abort, await service.AskErrorAsync(VfsPath.Local("/a"), "m", null,
             connectionLost: false, CancellationToken.None));
     }
+
+    private static (Window Owner, DialogService Service, Window Copy, Task<CopyMoveAnswer?> Asking) StartCopyDialog()
+    {
+        var (owner, service) = Start();
+        var copy = service.AskCopyMoveAsync(new CopyMoveRequest(false, 1, "a", "/dst", _ => Task.FromResult<string?>(null)));
+        return (owner, service, Dialog<CopyMoveDialog>(owner), copy);
+    }
+
+    [AvaloniaFact]
+    public async Task NestedQuestion_FromOpenDialog_IsShownOverIt()
+    {
+        // Проверка пути в открытом диалоге может спросить пароль архива: вопрос не должен ждать этот же диалог.
+        var (owner, service, copyDialog, copy) = StartCopyDialog();
+        var prompt = new DialogArchivePasswordPrompt(service);
+
+        Task<string?> asking;
+        using (ModalGate.AskingFrom(copyDialog))
+            asking = Task.Run(() => prompt.AskAsync(VfsPath.Local("/a.zip"), false, CancellationToken.None));
+        await TestApp.WaitUntil(() => { Dispatcher.UIThread.RunJobs(); return copyDialog.OwnedWindows.OfType<PasswordDialog>().Any(); });
+        var password = Dialog<PasswordDialog>(copyDialog);
+
+        Assert.True(password.IsVisible);
+        password.Close();
+        Assert.Null(await Finish(asking));
+        copyDialog.Close();
+        await Finish(copy);
+        owner.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task BackgroundPasswordQuestion_WhileDialogOpen_WaitsInQueue()
+    {
+        var (owner, service, copyDialog, copy) = StartCopyDialog();
+        var prompt = new DialogArchivePasswordPrompt(service);
+
+        var asking = Task.Run(() => prompt.AskAsync(VfsPath.Local("/a.zip"), false, CancellationToken.None));
+        await Task.Delay(100);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(copyDialog.OwnedWindows);
+        Assert.Empty(owner.OwnedWindows.OfType<PasswordDialog>());
+        Assert.False(asking.IsCompleted);
+
+        copyDialog.Close();
+        await Finish(copy);
+        await TestApp.WaitUntil(() => { Dispatcher.UIThread.RunJobs(); return owner.OwnedWindows.OfType<PasswordDialog>().Any(); });
+        owner.OwnedWindows.OfType<PasswordDialog>().Single().Close();
+        Assert.Null(await Finish(asking));
+        owner.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task BackgroundQuestion_IsNotOwnedByAnotherOperationsDialog()
+    {
+        var (owner, service) = Start();
+        var entry = new FileEntry(VfsPath.Local("/a"), EntryKind.File, 1, DateTimeOffset.UnixEpoch,
+            DateTimeOffset.UnixEpoch, null, false);
+        using var cts = new CancellationTokenSource();
+        var conflict = service.AskConflictAsync(entry, entry, cts.Token);
+        var conflictDialog = Dialog<ConflictDialog>(owner);
+        var secret = new NetDialogs(() => owner).AskSecretAsync("c", "host", Tandem.Net.Connections.SecretKind.Password, false,
+            CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(conflictDialog.OwnedWindows);
+
+        await cts.CancelAsync(); // операция A отменена: её диалог закрывается
+        Assert.Equal(ConflictAction.Cancel, (await Finish(conflict)).Action);
+        await TestApp.WaitUntil(() => { Dispatcher.UIThread.RunJobs(); return owner.OwnedWindows.Count > 0; });
+
+        Assert.False(secret.IsCompleted); // вопрос фона не получил null вместе с чужим диалогом
+        owner.OwnedWindows.Single().Close();
+        Assert.Null(await Finish(secret));
+        owner.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task MainWindowClosing_AnswersWaitingQuestionsWithDefault()
+    {
+        var (owner, service) = Start();
+        var entry = new FileEntry(VfsPath.Local("/a"), EntryKind.File, 1, DateTimeOffset.UnixEpoch,
+            DateTimeOffset.UnixEpoch, null, false);
+        _ = service.ShowMessageAsync("open");
+        var conflict = service.AskConflictAsync(entry, entry, CancellationToken.None);
+        var error = service.AskErrorAsync(entry.Path, "m", null, false, CancellationToken.None);
+        Dispatcher.UIThread.RunJobs();
+
+        owner.Close();
+
+        Assert.Equal(ConflictAction.Cancel, (await Finish(conflict)).Action);
+        Assert.Equal(ErrorAction.Abort, await Finish(error));
+    }
 }

@@ -447,12 +447,15 @@ public sealed class NetCommandsRoutingTests : LanguageTestBase
             throw new InvalidOperationException("A vault prompt was not expected.");
 
         public Task<SecretAnswer?> AskSecretAsync(string name, string address, SecretKind kind, bool previousWasWrong,
-            CancellationToken ct) => throw new InvalidOperationException("An authentication prompt was not expected.");
+            CancellationToken ct, Window? owner = null) =>
+            throw new InvalidOperationException("An authentication prompt was not expected.");
 
-        public Task<bool> ConfirmHostKeyAsync(string address, HostKeyInfo key, HostKeyInfo? previous, CancellationToken ct) =>
+        public Task<bool> ConfirmHostKeyAsync(string address, HostKeyInfo key, HostKeyInfo? previous, CancellationToken ct,
+            Window? owner = null) =>
             throw new InvalidOperationException("A host key question was not expected.");
 
-        public Task<bool> ConfirmCertificateAsync(string address, CertificateInfo certificate, CancellationToken ct) =>
+        public Task<bool> ConfirmCertificateAsync(string address, CertificateInfo certificate, CancellationToken ct,
+            Window? owner = null) =>
             throw new InvalidOperationException("A certificate question was not expected.");
 
         public Task<bool> ConfirmDeleteConnectionAsync(string name, Window? owner = null) =>

@@ -53,7 +53,7 @@ public sealed class AboutDialog : Window
     public static Task ShowAsync(Window? owner)
     {
         var dialog = new AboutDialog();
-        if (owner is { IsVisible: true }) return dialog.ShowDialog(owner);
+        if (owner is { IsVisible: true }) return ModalGate.ShowDialogAsync(dialog, owner);
         var closed = new TaskCompletionSource();
         dialog.Closed += (_, _) => closed.TrySetResult();
         dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;

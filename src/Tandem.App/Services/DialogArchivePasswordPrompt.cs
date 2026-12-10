@@ -11,6 +11,10 @@ public sealed class DialogArchivePasswordPrompt(IDialogService dialogs) : IArchi
 {
     private readonly IDialogService _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
 
-    public Task<string?> AskAsync(VfsPath archive, bool previousWasWrong, CancellationToken ct) =>
-        Dispatcher.UIThread.InvokeAsync(() => _dialogs.AskPasswordAsync(archive.Name, previousWasWrong, ct));
+    public Task<string?> AskAsync(VfsPath archive, bool previousWasWrong, CancellationToken ct)
+    {
+        // Область читается здесь, до перехода на UI-поток: она есть только у вопроса из потока открытого диалога.
+        var asking = ModalGate.AskingDialog;
+        return Dispatcher.UIThread.InvokeAsync(() => _dialogs.AskPasswordAsync(archive.Name, previousWasWrong, ct, asking));
+    }
 }

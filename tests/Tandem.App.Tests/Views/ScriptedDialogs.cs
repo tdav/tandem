@@ -283,7 +283,8 @@ internal class ScriptedDialogs : IDialogService
         }
     }
 
-    public virtual Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong, CancellationToken ct)
+    public virtual Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong, CancellationToken ct,
+        Window? owner = null)
     {
         Record("password", () =>
         {
