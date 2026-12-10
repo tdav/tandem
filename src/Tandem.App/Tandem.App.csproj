@@ -32,6 +32,8 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets/Tandem.ico" />
+    <!-- Значок окна SSH-консоли на Windows; из build/icon/console.svg через build/icon/make-icons.py. -->
+    <AvaloniaResource Include="Assets/Console.ico" />
   </ItemGroup>
 
   <ItemGroup>

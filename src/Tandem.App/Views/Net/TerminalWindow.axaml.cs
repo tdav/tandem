@@ -2,7 +2,9 @@ using Tandem.App.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Tandem.App.ViewModels.Net;
+using Tandem.Platform.Windows;
 
 namespace Tandem.App.Views.Net;
 
@@ -27,6 +29,13 @@ public sealed partial class TerminalWindow : Window
             }
         }, RoutingStrategies.Tunnel);
         Opened += (_, _) => ConsoleView.FocusTerminal();
+        // Windows: своя кнопка на панели задач, не в группе главного окна, и свой значок.
+        Opened += (_, _) =>
+        {
+            if (!OperatingSystem.IsWindows()) return;
+            if (TryGetPlatformHandle() is { } handle) WinTaskbar.SetAppId(handle.Handle, WinTaskbar.ConsoleAppId);
+            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Tandem.App/Assets/Console.ico")));
+        };
         Activated += (_, _) => ConsoleView.FocusTerminal();
     }
 }
