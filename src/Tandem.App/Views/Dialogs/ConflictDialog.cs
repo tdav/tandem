@@ -24,7 +24,8 @@ public sealed class ConflictDialog : DialogWindow
         var buttons = vm.Actions.Select(action =>
         {
             var button = MakeButton(Loc.Enum(action), isDefault: action == vm.DefaultAction,
-                isCancel: action == ConflictAction.Cancel, name: action.ToString());
+                isCancel: action == ConflictAction.Cancel, name: action.ToString(),
+                danger: action is ConflictAction.Overwrite or ConflictAction.OverwriteOlder);
             button.Click += (_, _) => Close(vm.Decide(action));
             return button;
         }).ToList();
@@ -42,12 +43,12 @@ public sealed class ConflictDialog : DialogWindow
         // Два ряда кнопок: сверху — сравнение и перезапись, снизу — «Применить ко всем», «Отмена», «Переименовать»
         // и «Пропустить» (по умолчанию, крайняя справа). В один ряд шесть кнопок не помещаются в ширину окна.
         string[] topNames = ["CompareFiles", nameof(ConflictAction.Overwrite), nameof(ConflictAction.OverwriteOlder)];
-        var topRow = new StackPanel
+        var topRow = new WrapPanel
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
+            ItemSpacing = 8,
+            LineSpacing = 8,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 8, 0, -12), // промежуток между рядами — как между кнопками
+            Margin = new Thickness(0, 4, 0, 0),
         };
         foreach (var button in buttons.Where(b => topNames.Contains(b.Name))) topRow.Children.Add(button);
         var bottom = buttons.Where(b => !topNames.Contains(b.Name))

@@ -1,0 +1,259 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Both modes use the same templates. All colours resolve in the current window. -->
+    <Styles.Resources>
+        <ControlTemplate x:Key="Tandem.Choice" TargetType="ToggleButton">
+            <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+                <Border Name="Indicator" VerticalAlignment="Center"
+                        Width="{DynamicResource Tandem.Size.IndicatorSize}" Height="{DynamicResource Tandem.Size.IndicatorSize}"
+                        CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="1"
+                        Background="{DynamicResource Tandem.Field}" BorderBrush="{DynamicResource Tandem.Edge}">
+                    <Panel>
+                        <Path Name="Tick" IsVisible="False" Data="M1 5 L4.5 8.5 L11 1.5" Width="12" Height="10"
+                              StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource Tandem.OnFocus}" />
+                        <Border Name="Dot" IsVisible="False" Width="6" Height="6" CornerRadius="3"
+                                Background="{DynamicResource Tandem.OnFocus}" />
+                        <Border Name="Dash" IsVisible="False" Width="8" Height="2" CornerRadius="1"
+                                Background="{DynamicResource Tandem.OnFocus}" />
+                    </Panel>
+                </Border>
+                <ContentPresenter Grid.Column="1" Name="PART_ContentPresenter"
+                                  Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Margin="{DynamicResource Tandem.IndicatorMargin}" TextWrapping="Wrap"
+                                  VerticalAlignment="Center" RecognizesAccessKey="True" />
+            </Grid>
+        </ControlTemplate>
+    </Styles.Resources>
+
+    <Style Selector=":is(Window)">
+        <Setter Property="Background" Value="{DynamicResource Tandem.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+        <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
+    </Style>
+
+    <Style Selector="Button:not(.flat)">
+        <Setter Property="MinHeight" Value="{DynamicResource Tandem.Size.ControlHeight}" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Tandem.CornerRadius.RadiusButton}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Line}" />
+        <Setter Property="Background" Value="{DynamicResource Tandem.Button}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+    </Style>
+    <Style Selector="Button:not(.flat) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{DynamicResource Tandem.ButtonShadow}" />
+    </Style>
+    <Style Selector="Button[IsDefault=True]:not(.danger):not(:disabled), Button.primary:not(:disabled)">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.OnAccent}" />
+        <Setter Property="Background" Value="{DynamicResource Tandem.Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Accent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button[IsDefault=True]:not(.danger):not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.primary:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Tandem.Focus}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.OnFocus}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+    </Style>
+    <Style Selector="Button[IsDefault=True]:not(.danger):pressed /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Tandem.Path}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.OnPath}" />
+    </Style>
+    <Style Selector="Button.danger:not(:disabled)">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Danger}" />
+    </Style>
+    <Style Selector="Button.danger:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Danger}" />
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+
+    <Style Selector="TextBox, NumericUpDown, ComboBox, CalendarDatePicker">
+        <Setter Property="MinHeight" Value="{DynamicResource Tandem.Size.FieldHeight}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Tandem.CornerRadius.RadiusField}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource Tandem.Field}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Edge}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+    </Style>
+    <Style Selector="TextBox, ComboBox">
+        <Setter Property="Padding" Value="{DynamicResource Tandem.InputPadding}" />
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox[AcceptsReturn=True]">
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource Tandem.InkMuted}" />
+    </Style>
+    <Style Selector="TextBox:not(:disabled) /template/ TextBlock#PART_Placeholder">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="TextBox:focus-within /template/ Border#PART_BorderElement">
+        <Setter Property="BorderThickness" Value="{DynamicResource Tandem.FocusThickness}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+    </Style>
+    <Style Selector="TextBox:error /template/ Border#PART_BorderElement, TextBox.error /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Danger}" />
+    </Style>
+    <Style Selector="TextBox:disabled, NumericUpDown:disabled, ComboBox:disabled, CalendarDatePicker:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.InkDisabled}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Line}" />
+        <Setter Property="Background" Value="{DynamicResource Tandem.SurfaceRaised}" />
+    </Style>
+    <Style Selector="TextBox:disabled">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource Tandem.InkDisabled}" />
+    </Style>
+    <Style Selector="ComboBox:disabled /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource Tandem.SurfaceRaised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Line}" />
+    </Style>
+    <Style Selector="ComboBox:disabled /template/ ContentControl#ContentPresenter, ComboBox:disabled /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.InkDisabled}" />
+    </Style>
+    <Style Selector="NumericUpDown">
+        <Setter Property="Padding" Value="8,3" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ Border">
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="NumericUpDown:not(.flat) /template/ ButtonSpinner /template/ RepeatButton">
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="Width" Value="26" />
+        <Setter Property="MaxWidth" Value="26" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Line}" />
+    </Style>
+    <Style Selector="NumericUpDown:not(.flat) /template/ TextBox#PART_TextBox">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="NumericUpDown:focus-within /template/ ButtonSpinner">
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ TextBox, CalendarDatePicker /template/ TextBox">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton, CalendarDatePicker /template/ Button">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="Padding" Value="2,0" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.InkMuted}" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="CheckBox, RadioButton">
+        <Setter Property="Template" Value="{StaticResource Tandem.Choice}" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+    </Style>
+    <Style Selector="CheckBox">
+        <Setter Property="CornerRadius" Value="{DynamicResource Tandem.CornerRadius.RadiusControl}" />
+    </Style>
+    <Style Selector="RadioButton">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="CheckBox:pointerover /template/ Border#Indicator, RadioButton:pointerover /template/ Border#Indicator">
+        <Setter Property="Background" Value="{DynamicResource Tandem.BarHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Link}" />
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Border#Indicator, RadioButton:checked /template/ Border#Indicator,
+                     CheckBox:indeterminate /template/ Border#Indicator">
+        <Setter Property="Background" Value="{DynamicResource Tandem.Focus}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Path#Tick, RadioButton:checked /template/ Border#Dot,
+                     CheckBox:indeterminate /template/ Border#Dash">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="CheckBox:disabled /template/ Border#Indicator, RadioButton:disabled /template/ Border#Indicator">
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.InkDisabled}" />
+        <Setter Property="Background" Value="{DynamicResource Tandem.SurfaceRaised}" />
+    </Style>
+    <Style Selector="CheckBox:disabled:checked /template/ Border#Indicator, RadioButton:disabled:checked /template/ Border#Indicator,
+                     CheckBox:disabled:indeterminate /template/ Border#Indicator">
+        <Setter Property="Background" Value="{DynamicResource Tandem.InkDisabled}" />
+    </Style>
+    <Style Selector="CheckBox:disabled /template/ ContentPresenter#PART_ContentPresenter,
+                     RadioButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.InkDisabled}" />
+    </Style>
+    <!-- Retain the native toggle drag/hit area and the two on/off content presenters. -->
+    <Style Selector="ToggleSwitch:not(.flat) /template/ ContentPresenter#PART_OnContentPresenter,
+                     ToggleSwitch:not(.flat) /template/ ContentPresenter#PART_OffContentPresenter">
+        <!-- The Fluent grid reserves 44 DIP in its first column. Put content at 32 + 8 instead. -->
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="{DynamicResource Tandem.SwitchMargin}" />
+    </Style>
+    <Style Selector="ToggleSwitch:not(.flat) /template/ Border#OuterBorder,
+                     ToggleSwitch:not(.flat) /template/ Border#SwitchKnobBounds">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Width" Value="{DynamicResource Tandem.Size.SwitchWidth}" />
+        <Setter Property="Height" Value="{DynamicResource Tandem.Size.SwitchHeight}" />
+        <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style Selector="ToggleSwitch:unchecked /template/ Border#OuterBorder">
+        <Setter Property="Background" Value="{DynamicResource Tandem.Field}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Edge}" />
+    </Style>
+    <Style Selector="ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
+        <Setter Property="Background" Value="{DynamicResource Tandem.Focus}" />
+    </Style>
+    <Style Selector="ToggleSwitch:checked /template/ Grid#PART_MovingKnobs">
+        <Setter Property="Margin" Value="{DynamicResource Tandem.SwitchKnobOffset}" />
+    </Style>
+    <Style Selector="ToggleSwitch:checked /template/ Ellipse#SwitchKnobOn">
+        <Setter Property="Fill" Value="{DynamicResource Tandem.OnFocus}" />
+    </Style>
+    <Style Selector="ToggleSwitch:unchecked /template/ Ellipse#SwitchKnobOff">
+        <Setter Property="Fill" Value="{DynamicResource Tandem.Edge}" />
+    </Style>
+    <Style Selector="ToggleSwitch:disabled /template/ ContentPresenter#PART_OnContentPresenter,
+                     ToggleSwitch:disabled /template/ ContentPresenter#PART_OffContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.InkDisabled}" />
+    </Style>
+    <Style Selector="ToggleSwitch:disabled /template/ Border#SwitchKnobBounds">
+        <Setter Property="Background" Value="{DynamicResource Tandem.InkDisabled}" />
+    </Style>
+    <Style Selector="ToggleSwitch:disabled /template/ Border#OuterBorder">
+        <Setter Property="Background" Value="{DynamicResource Tandem.SurfaceRaised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.InkDisabled}" />
+    </Style>
+    <Style Selector="TabItem">
+        <Setter Property="FontSize" Value="{DynamicResource Tandem.FontSize.DialogTab}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.InkMuted}" />
+    </Style>
+    <Style Selector="TabItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Link}" />
+    </Style>
+    <Style Selector="Menu, ContextMenu, ListBox">
+        <Setter Property="Background" Value="{DynamicResource Tandem.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+    </Style>
+    <Style Selector="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource Tandem.Accent}" />
+        <Setter Property="Background" Value="{DynamicResource Tandem.Track}" />
+    </Style>
+    <Style Selector="ToolTip">
+        <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Edge}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Tandem.CornerRadius.RadiusControl}" />
+    </Style>
+</Styles>

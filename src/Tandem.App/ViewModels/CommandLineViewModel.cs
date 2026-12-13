@@ -142,7 +142,13 @@ public sealed partial class CommandLineViewModel : ObservableObject, IDisposable
 
     /// <summary>The active panel's folder; empty when it shows none.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CompactPrompt))]
     public partial string Prompt { get; private set; } = "";
+
+    /// <summary>Use ~ only for a complete home-directory component. The tooltip always shows the full path.</summary>
+    public string CompactPrompt => Prompt == _homeDirectory ? "~" :
+        Prompt.StartsWith(_homeDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+            ? "~" + Prompt[_homeDirectory.Length..] : Prompt;
 
     /// <summary>Whether commands can be typed: the active panel shows a folder on the local disk.</summary>
     [ObservableProperty]

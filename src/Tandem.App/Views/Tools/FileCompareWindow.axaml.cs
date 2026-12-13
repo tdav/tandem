@@ -88,12 +88,13 @@ public sealed partial class FileCompareWindow : Window
         return grid;
     }
 
-    private static TextBlock Mono(string? text) => new()
+    private static TextBlock Mono(string? text)
     {
-        Text = text,
-        FontFamily = new FontFamily("Menlo, Consolas, monospace"),
-        TextTrimming = TextTrimming.CharacterEllipsis,
-    };
+        var block = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis };
+        block.Bind(TextBlock.FontFamilyProperty, block.GetResourceObservable("Tandem.Font.Mono"));
+        block.Bind(TextBlock.FontSizeProperty, block.GetResourceObservable("Tandem.FontSize.Code"));
+        return block;
+    }
 
     private void HandleKey(object? sender, KeyEventArgs e)
     {

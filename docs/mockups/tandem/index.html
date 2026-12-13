@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Темы главного окна · Tandem</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #15191f;
+      background: #f5f6f8;
+      --muted: #545f70;
+      --line: #d8dde5;
+      --gap: clamp(16px, 2vw, 32px);
+      --gutter: clamp(16px, 4vw, 72px);
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2 { margin: 0; }
+    button, a { font: inherit; color: inherit; cursor: pointer; }
+    button { padding: 0; border: none; background: none; }
+    :focus-visible { outline: 3px solid #1472e1; outline-offset: 3px; }
+    svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor;
+          stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    main, header > div { margin: auto; width: min(1560px, 100% - 2 * var(--gutter)); }
+    header { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid var(--line); }
+    header > div { padding: 14px 0; }
+    h1 { font-size: 20px; font-weight: 650; letter-spacing: -.65px; }
+    h1 span { font-size: 15px; letter-spacing: -.2px; font-weight: 500; color: var(--muted);
+              margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--line); }
+    .logo { width: 30px; height: 30px; stroke: none; }
+    .switch { background: #ebedf1; padding: 3px; border-radius: 10px; gap: 2px; }
+    .switch button, .tool { justify-content: center; padding: 0 12px; min-height: 34px;
+                            border-radius: 7px; font-weight: 550; color: var(--muted); }
+    .switch [aria-pressed=true] { color: #15191f; background: white; box-shadow: 0 1px 4px #0c192324; }
+    .switch button:hover { color: #16191f; }
+    main { padding-bottom: 36px; }
+    main.compact { max-width: calc(1280px + var(--gap)); }
+    section { padding: 28px 0 32px; scroll-margin-top: 100px; }
+    section + section { border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(21px, 1.8vw, 27px); font-weight: 650; letter-spacing: -.8px; }
+    .num { color: var(--muted); font: 500 14px ui-monospace, monospace; margin-right: 6px; letter-spacing: 0; }
+    .palette { gap: 4px; margin-left: 10px; }
+    .palette i { width: 18px; height: 18px; display: block; border-radius: 5px;
+                 box-shadow: inset 0 0 0 1px #0002; }
+    .files { gap: 18px; font-size: 13px; font-weight: 550; color: var(--muted); }
+    .files a { text-decoration: none; min-height: 34px; gap: 6px; }
+    .files a:hover { color: #005ac2; text-decoration: underline; text-underline-offset: 3px; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-top: 16px; }
+    .preview { display: block; width: 100%; border-radius: 9px; cursor: zoom-in; scroll-margin-top: 100px; }
+    .preview img { display: block; width: 100%; height: auto; border-radius: inherit;
+                   box-shadow: 0 0 0 1px #17294322, 0 2px 4px #17294309, 0 9px 20px -8px #17294330; }
+    .caption { margin-top: 13px; color: var(--muted); font-weight: 500; font-size: 13px; }
+    .caption svg:last-child { margin-left: auto; }
+    .preview:hover .caption { color: #005ac2; }
+    .preview:hover img { box-shadow: 0 0 0 2px #1472e1, 0 9px 20px -8px #17294330; }
+
+    html:has(dialog[open]) { overflow: hidden; }
+    dialog {
+      width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: none; padding: 0;
+      background: #191c22; color: white; --muted: #c2c8d2;
+    }
+    dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    dialog :focus-visible { outline-color: #78bdff; }
+    .tools { padding: 12px 20px; background: #23262d; }
+    .tools strong { min-width: 142px; font-size: 16px; text-align: center; }
+    .tool { min-width: 36px; min-height: 36px; padding: 0 8px; color: #fff; }
+    .tool:hover, dialog .switch { background: #363b44; }
+    dialog .switch button:hover { color: #fff; }
+    dialog .switch [aria-pressed=true] { background: #59616d; color: #fff; }
+    #stage { display: flex; overflow: auto; padding: 16px; min-height: 0; container-type: size; }
+    /* Both viewport sizes have the same 8:5 ratio. Fit even the compact one to a large display. */
+    #image { display: block; margin: auto; max-width: 100%; max-height: 100%; width: min(100cqw, 160cqh);
+             align-self: center; flex: none; cursor: pointer; }
+    #stage.full #image { width: auto; max-width: none; max-height: none; }
+    .keys { text-align: center; padding: 4px 12px 14px; color: var(--muted); font-size: 13px; }
+    .keys span { display: inline-block; margin-inline: 10px; }
+    @media (pointer: coarse) {
+      .switch button, .tool, .files a { min-height: 44px; }
+      .tool { min-width: 44px; }
+      .keys { display: none; }
+    }
+    @media (max-width: 760px) {
+      .pair { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      main.compact { max-width: 640px; }
+      header { position: static; }
+      header > div { padding-block: 12px; }
+      section { padding-block: 20px; }
+      section .bar { gap: 4px 12px; }
+      .pair { margin-top: 10px; }
+      .switch button { padding-inline: 9px; font-size: 13px; }
+      .tools { padding: 8px 12px; gap: 8px; }
+      .tools strong { min-width: 120px; font-size: 15px; }
+      #stage { padding: 6px; }
+    }
+    @media (max-width: 570px) {
+      .tools .switch { order: 3; width: 100%; }
+      .switch button { flex: 1; }
+      .tools .row { gap: 3px; }
+      .tools strong { min-width: 0; }
+      #zoom svg { display: none; }
+      .keys { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
+  </svg>
+  <header>
+    <div class="bar">
+      <h1 class="row">
+        <svg class="logo" viewBox="0 0 256 256" aria-hidden="true">
+          <defs><linearGradient id="brand" x2="1" y2="1"><stop stop-color="#2ba89a"/><stop offset="1" stop-color="#2c78b8"/></linearGradient></defs>
+          <rect x="4" y="4" width="248" height="248" rx="52" fill="url(#brand)"/>
+          <rect x="44" y="52" width="168" height="44" rx="14" fill="#fff" opacity=".95"/>
+          <rect x="106" y="108" width="44" height="100" rx="14" fill="#fff" opacity=".7"/>
+        </svg>
+        Tandem <span>Темы главного окна</span>
+      </h1>
+      <div class="row switch" role="group" aria-label="Размер окна">
+        <button class="row" data-size="wide" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          1200 × 750
+        </button>
+        <button class="row" data-size="compact" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16"/></svg>
+          640 × 400
+        </button>
+      </div>
+    </div>
+  </header>
+  <main></main>
+  <dialog aria-labelledby="name">
+    <div class="tools bar">
+      <div class="row">
+        <button class="row tool" id="prev" aria-label="Предыдущий дизайн">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <strong id="name" aria-live="polite"></strong>
+        <button class="row tool" id="next" aria-label="Следующий дизайн">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="row switch" role="group" aria-label="Цветовой режим">
+        <button class="row" data-mode="light"><svg aria-hidden="true"><use href="#sun"/></svg>Светлая</button>
+        <button class="row" data-mode="dark"><svg aria-hidden="true"><use href="#moon"/></svg>Тёмная</button>
+      </div>
+      <div class="row">
+        <button class="row tool" id="zoom"><svg aria-hidden="true"><use href="#expand"/></svg><span>1:1</span></button>
+        <button class="row tool" id="close" aria-label="Закрыть" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="stage"><img id="image" alt=""></div>
+    <div class="keys">
+      <span>← → Дизайн</span><span>↑ ↓ Светлая / тёмная</span><span>Z Масштаб</span><span>Esc Закрыть</span>
+    </div>
+  </dialog>
+  <script>
+    const themes = [
+      { id: "swiss-blue", name: "Swiss Blue", palette: ["#EBEEF3","#0065CE","#49A3E6","#393F46"] },
+      { id: "nordic-teal", name: "Nordic Teal", palette: ["#F3F7F6","#006D66","#53D6C2","#111F21"] },
+      { id: "carbon-copper", name: "Carbon Copper", palette: ["#F7F4EE","#9A421B","#FFAB70","#000000"] }
+    ];
+    const modes = { light: "Светлая", dark: "Тёмная" };
+    const main = document.querySelector("main");
+    const viewer = document.querySelector("dialog");
+    const stage = document.querySelector("#stage");
+    const image = document.querySelector("#image");
+    const zoom = document.querySelector("#zoom");
+    let size = "wide", current = 0, mode = "light";
+
+    function icon(id) {
+      return `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+    }
+    function source(theme, variant) {
+      return `${theme.id}/${variant}-${size}.png`;
+    }
+    for (const [index, theme] of themes.entries()) {
+      const swatches = theme.palette.map(color =>
+        `<i style="background:${color}" title="${color}"></i>`).join("");
+      const previews = Object.entries(modes).map(([variant, label]) => `
+        <button class="preview" data-variant="${variant}" data-index="${index}"
+                aria-label="Открыть ${theme.name}, ${label.toLowerCase()} тема">
+          <img src="${source(theme, variant)}" width="1200" height="750" alt="${theme.name}, ${label.toLowerCase()} тема">
+          <span class="caption row">${icon(variant === "light" ? "sun" : "moon")}${label}${icon("expand")}</span>
+        </button>`).join("");
+      main.insertAdjacentHTML("beforeend", `
+        <section aria-labelledby="${theme.id}">
+          <div class="bar">
+            <h2 class="row" id="${theme.id}">
+              <span class="num">0${index + 1}</span>${theme.name}
+              <span class="palette row" role="img" aria-label="Палитра ${theme.palette.join(", ")}">${swatches}</span>
+            </h2>
+            <div class="files row">
+              <a class="row" href="${theme.id}/DESIGN.md" target="_blank" rel="noopener" aria-label="${theme.name} · DESIGN.md">${icon("file")}DESIGN.md</a>
+              <a class="row" href="${theme.id}/DESIGN.json" target="_blank" rel="noopener" aria-label="${theme.name} · DESIGN.json">${icon("code")}DESIGN.json</a>
+            </div>
+          </div>
+          <div class="pair">${previews}</div>
+        </section>`);
+    }
+
+    const sizes = document.querySelectorAll("[data-size]");
+    for (const button of sizes) {
+      button.onclick = () => {
+        size = button.dataset.size;
+        for (const other of sizes) other.setAttribute("aria-pressed", other === button);
+        main.classList.toggle("compact", size === "compact");
+        for (const preview of main.querySelectorAll(".preview")) {
+          const { index, variant } = preview.dataset;
+          preview.querySelector("img").src = source(themes[index], variant);
+        }
+      };
+    }
+    function show(index, variant) {
+      current = (index + themes.length) % themes.length;
+      mode = variant;
+      const theme = themes[current];
+      document.querySelector("#name").textContent = theme.name;
+      image.src = source(theme, mode);
+      image.alt = theme.name + ", " + modes[mode].toLowerCase() + " тема";
+      for (const button of viewer.querySelectorAll("[data-mode]")) {
+        button.setAttribute("aria-pressed", mode === button.dataset.mode);
+      }
+    }
+    function setZoom(full, x = .5, y = .5) {
+      stage.classList.toggle("full", full);
+      zoom.querySelector("span").textContent = full ? "Вписать" : "1:1";
+      zoom.title = full ? "Вписать в окно" : "Показать в исходном размере";
+      if (full) stage.scrollTo(image.width * x - stage.clientWidth / 2, image.height * y - stage.clientHeight / 2);
+    }
+    for (const preview of main.querySelectorAll(".preview")) {
+      preview.onclick = () => {
+        show(Number(preview.dataset.index), preview.dataset.variant);
+        setZoom(false);
+        viewer.showModal();
+      };
+    }
+    for (const button of viewer.querySelectorAll("[data-mode]")) button.onclick = () => show(current, button.dataset.mode);
+    document.querySelector("#prev").onclick = () => show(current - 1, mode);
+    document.querySelector("#next").onclick = () => show(current + 1, mode);
+    document.querySelector("#close").onclick = () => viewer.close();
+    zoom.onclick = () => setZoom(!stage.classList.contains("full"));
+    image.onclick = e => setZoom(!stage.classList.contains("full"), e.offsetX / image.width, e.offsetY / image.height);
+    viewer.onkeydown = e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      switch (e.code) {
+        case "ArrowLeft": show(current - 1, mode); break;
+        case "ArrowRight": show(current + 1, mode); break;
+        case "ArrowUp": show(current, "light"); break;
+        case "ArrowDown": show(current, "dark"); break;
+        case "KeyZ": zoom.click(); break;
+        default: return;
+      }
+      e.preventDefault();
+    };
+  </script>
+</body>
+</html>

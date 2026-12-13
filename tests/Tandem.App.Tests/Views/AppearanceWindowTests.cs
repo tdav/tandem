@@ -1,6 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -48,6 +51,12 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
             ? value!
             : throw new InvalidOperationException($"No resource {key}.");
 
+    private static SwissIcon Icon(Control row) =>
+        row.GetVisualDescendants().OfType<SwissIcon>().Single(icon => icon.Classes.Contains("entryIcon"));
+
+    private static Border Surface(Control row) =>
+        row.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "RowSurface");
+
     [AvaloniaFact]
     public async Task Both_panels_show_distinct_icons_for_parent_folder_and_file()
     {
@@ -55,18 +64,90 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
         await app.Right.NavigateToAsync(VfsPath.Local(TestApp.Home));
         app.Pump();
 
-        IImage Icon(PanelSide side, string name)
+        foreach (var side in new[] { PanelSide.Left, PanelSide.Right })
         {
-            var icon = Assert.Single(RowOf(app, side, name).GetVisualDescendants().OfType<Image>());
-            Assert.True(icon.IsEffectivelyVisible);
-            Assert.Equal(new Size(16, 16), icon.Bounds.Size);
-            return Assert.IsAssignableFrom<IImage>(icon.Source);
+            foreach (var (name, kind, color) in new[] { ("..", "parent", "Folder"), ("docs", "folder", "Folder"),
+                         ("notes.txt", "file", "File"), ("report.pdf", "pdf", "Danger"), ("README.md", "doc", "Doc") })
+            {
+                var icon = Icon(RowOf(app, side, name));
+                Assert.True(icon.IsEffectivelyVisible);
+                Assert.Equal(new Size(16, 16), icon.Bounds.Size);
+                Assert.Equal(kind, icon.Kind);
+                Assert.Same(Resource(app, "Tandem." + color), icon.Foreground);
+            }
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Cursor_marks_and_drop_target_have_distinct_styles_without_moving_text()
+    {
+        await using var app = await TestApp.StartAsync();
+        var row = RowOf(app, PanelSide.Left, "notes.txt");
+        var x = Cell(row, "RowName").TranslatePoint(default, app.Window)!.Value.X;
+        var check = row.GetVisualDescendants().OfType<SwissIcon>().Single(i => i.Kind == "check");
+        Assert.False(check.IsEffectivelyVisible);
+
+        var entry = app.Left.Rows.Single(r => r.Name == "notes.txt");
+        entry.IsSelected = true;
+        app.Pump();
+        Assert.True(check.IsEffectivelyVisible);
+        Assert.Same(Resource(app, "Tandem.MarkedBg"), Surface(row).Background);
+        app.Left.CursorIndex = app.Left.Rows.ToList().IndexOf(entry);
+        app.Pump();
+        Assert.Equal(new Thickness(3, 0, 0, 0), Surface(row).BorderThickness);
+        Assert.Same(Resource(app, "Tandem.CursorBackground"), Surface(row).Background);
+        // The Fluent selected presenter used to paint a second selection over the surface.
+        var presenter = row.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
+        Assert.Equal(0, Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Background).Color.A);
+        Assert.True(check.IsEffectivelyVisible);
+        Assert.Equal(x, Cell(row, "RowName").TranslatePoint(default, app.Window)!.Value.X);
+
+        row.Classes.Add("dropTarget");
+        app.Pump();
+        Assert.Same(Resource(app, "Tandem.DropTargetBackground"), Surface(row).Background);
+        row.Classes.Remove("dropTarget");
+        app.Main.Right.Activate();
+        app.Pump();
+        Assert.Equal(new Thickness(1), Surface(row).BorderThickness);
+        Assert.Equal(0, Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Background).Color.A);
+        Assert.Same(Resource(app, "Tandem.CursorBorder"), Surface(row).BorderBrush);
+        Assert.Same(Resource(app, "Tandem.MarkedBg"), Surface(row).Background);
+        Assert.Equal(x, Cell(row, "RowName").TranslatePoint(default, app.Window)!.Value.X);
+    }
+
+    [AvaloniaFact]
+    public async Task Resizing_both_panels_keeps_the_extension_and_dates_readable()
+    {
+        await using var app = await TestApp.StartAsync();
+        app.Window.Width = 640;
+        app.Window.Height = 400;
+        app.Pump();
+        foreach (var side in new[] { PanelSide.Left, PanelSide.Right })
+        {
+            var row = RowOf(app, side, "notes.txt");
+            Assert.Equal(23, row.Bounds.Height);
+            Assert.Equal(13, Cell(row, "RowName").FontSize);
+            Assert.Equal(12, Cell(row, "RowModified").FontSize);
+            Assert.Equal(8, Cell(row, "RowModified").Text!.Length);
+            Assert.False(Header(app, side, "SortByMode").IsEffectivelyVisible);
+            Assert.False(Cell(row, "RowExtension").IsEffectivelyVisible);
+            Assert.False(Cell(row, "RowMode").IsEffectivelyVisible);
+            Assert.Equal("notes", Cell(row, "RowName").Text);
+            Assert.Equal(".txt", Cell(row, "RowSuffix").Text);
+            Assert.True(Cell(row, "RowSuffix").IsEffectivelyVisible);
+            AssertHeadersLineUpWithCells(app, side);
         }
 
-        var names = new[] { "..", "docs", "notes.txt" };
-        var leftIcons = names.Select(name => Icon(PanelSide.Left, name)).ToArray();
-        Assert.Equal(names.Length, leftIcons.Distinct().Count());
-        Assert.Equal(names.Length, names.Select(name => Icon(PanelSide.Right, name)).Distinct().Count());
+        app.Window.Width = 1200;
+        app.Pump();
+        var wide = RowOf(app, PanelSide.Left, "notes.txt");
+        Assert.Equal(26, wide.Bounds.Height);
+        Assert.Equal(14, Cell(wide, "RowName").FontSize);
+        Assert.Equal(15, Cell(wide, "RowModified").Text!.Length);
+        Assert.False(Cell(wide, "RowSuffix").IsEffectivelyVisible);
+        Assert.True(Cell(wide, "RowMode").IsEffectivelyVisible);
+        Assert.True(Cell(wide, "RowExtension").IsEffectivelyVisible);
+        AssertHeadersLineUpWithCells(app, PanelSide.Left);
     }
 
     [AvaloniaFact]
@@ -79,13 +160,13 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
         };
         await using var app = await TestApp.StartAsync(settings: settings);
 
-        Assert.Equal(84, Header(app, PanelSide.Left, "SortBySize").Bounds.Width, 1);
+        Assert.Equal(87, Header(app, PanelSide.Left, "SortBySize").Bounds.Width, 1);
         Assert.Equal(150, Header(app, PanelSide.Right, "SortBySize").Bounds.Width, 1);
         Assert.Equal(1, Grid.GetColumn(Header(app, PanelSide.Left, "SortByExtension")));
         Assert.Equal(1, Grid.GetColumn(Header(app, PanelSide.Right, "SortByMode")));
-        // The size cell keeps an 8-pixel margin on its right.
-        Assert.Equal(150 - 8, Cell(RowOf(app, PanelSide.Right, "notes.txt"), "RowSize").Bounds.Width, 1);
-        Assert.Equal(84 - 8, Cell(RowOf(app, PanelSide.Left, "notes.txt"), "RowSize").Bounds.Width, 1);
+        // The size cell keeps a 16-pixel margin on its right.
+        Assert.Equal(150 - 16, Cell(RowOf(app, PanelSide.Right, "notes.txt"), "RowSize").Bounds.Width, 1);
+        Assert.Equal(87 - 16, Cell(RowOf(app, PanelSide.Left, "notes.txt"), "RowSize").Bounds.Width, 1);
         // The right panel's rows show its cells in its order: mode, size, extension, date.
         var rightRow = RowOf(app, PanelSide.Right, "notes.txt");
         double X(string cell) => Cell(rightRow, cell).TranslatePoint(default, rightRow)!.Value.X;
@@ -96,6 +177,33 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
                     Cell(leftRow, "RowMode").TranslatePoint(default, leftRow)!.Value.X);
         AssertHeadersLineUpWithCells(app, PanelSide.Left);
         AssertHeadersLineUpWithCells(app, PanelSide.Right);
+    }
+
+    [AvaloniaFact]
+    public async Task Vertical_thumb_keeps_a_wider_hit_area_and_scrolls_on_drag()
+    {
+        var fs = TestApp.DefaultFileSystem();
+        for (var i = 0; i < 100; i++) fs.AddFile($"/home/file{i:D3}.txt", "x");
+        await using var app = await TestApp.StartAsync(fs);
+        var list = app.FileList(PanelSide.Left);
+        var viewer = list.GetVisualDescendants().OfType<ScrollViewer>().First();
+        var bar = viewer.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
+            .Single(b => b.Orientation == Avalonia.Layout.Orientation.Vertical);
+        var grip = bar.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Grip");
+        Assert.Equal(4, grip.Bounds.Width);
+        Assert.True(bar.Bounds.Width >= 8);
+        Assert.Same(Resource(app, "Tandem.Edge"), grip.Background);
+
+        var start = app.CenterOf(grip) + new Point(3, 0);
+        app.Window.MouseMove(start);
+        app.Pump();
+        Assert.Same(Resource(app, "Tandem.Link"), grip.Background);
+        Assert.Same(Resource(app, "Tandem.Surface"), bar.Background);
+        app.Window.MouseDown(start, MouseButton.Left);
+        app.Window.MouseMove(start + new Point(0, 40), RawInputModifiers.LeftMouseButton);
+        app.Window.MouseUp(start + new Point(0, 40), MouseButton.Left);
+        app.Pump();
+        Assert.True(viewer.Offset.Y > 0);
     }
 
     [AvaloniaFact]
@@ -176,14 +284,18 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
 
         Assert.True(Header(app, PanelSide.Left, "SortByDate").IsEffectivelyVisible);
         Assert.True(Cell(RowOf(app, PanelSide.Left, "notes.txt"), "RowModified").IsEffectivelyVisible);
-        Assert.Equal(124, Header(app, PanelSide.Left, "SortByDate").Bounds.Width, 1);
+        Assert.Equal(119, Header(app, PanelSide.Left, "SortByDate").Bounds.Width, 1);
     }
 
     [AvaloniaFact]
     public async Task Row_height_and_font_follow_settings_without_restart()
     {
         await using var app = await TestApp.StartAsync();
-        Assert.Equal(AppSettings.DefaultRowHeight, RowOf(app, PanelSide.Left, "notes.txt").Bounds.Height, 1);
+        Assert.Equal(26, RowOf(app, PanelSide.Left, "notes.txt").Bounds.Height, 1);
+
+        app.Main.Settings.Update(app.Main.Settings.Current with { RowHeight = 22 });
+        app.Pump();
+        Assert.Equal(22, RowOf(app, PanelSide.Left, "notes.txt").Bounds.Height, 1);
 
         app.Main.Settings.Update(app.Main.Settings.Current with { FontSize = 18, RowHeight = 30 });
         app.Pump();
@@ -247,9 +359,7 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
         app.Main.Workspace.ShowHidden = true;
         app.Pump();
 
-        Image Picture(string name) => Assert.Single(RowOf(app, PanelSide.Left, name).GetVisualDescendants().OfType<Image>());
-        Avalonia.Controls.Shapes.Path Body(string name) => RowOf(app, PanelSide.Left, name).GetVisualDescendants()
-            .OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.Name == "HiddenIconBody");
+        SwissIcon Picture(string name) => Icon(RowOf(app, PanelSide.Left, name));
 
         ISolidColorBrush? previous = null;
         foreach (var theme in new[] { ThemeChoice.Light, ThemeChoice.Dark })
@@ -259,21 +369,15 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
             var hidden = Resource(app, "Tandem.HiddenIcon");
             foreach (var name in new[] { ".config", ".env" })
             {
-                Assert.False(Picture(name).IsEffectivelyVisible);
-                var body = Body(name);
-                Assert.True(body.IsEffectivelyVisible);
-                // A folder's body is the hidden colour; a file's page is the pale accent.
-                Assert.Same(name == ".config" ? hidden : Resource(app, "Tandem.HiddenIconAccent"), body.Fill);
-                Assert.Same(Resource(app, "Tandem.HiddenIconBorder"), body.Stroke);
-                Assert.Equal(new Size(16, 16), body.Bounds.Size);
+                var icon = Picture(name);
+                Assert.True(icon.IsEffectivelyVisible);
+                Assert.Same(hidden, icon.Foreground);
+                Assert.Equal(new Size(16, 16), icon.Bounds.Size);
             }
-            // Folders and files keep different shapes when hidden.
-            Assert.NotSame(Body(".config").Data, Body(".env").Data);
+            Assert.Equal("folder", Picture(".config").Kind);
+            Assert.Equal("file", Picture(".env").Kind);
             foreach (var name in new[] { "docs", "notes.txt" })
-            {
-                Assert.True(Picture(name).IsEffectivelyVisible);
-                Assert.False(Body(name).IsEffectivelyVisible);
-            }
+                Assert.NotSame(hidden, Picture(name).Foreground);
             // A mask rule colours the name; the hidden colour is the icon's only.
             Assert.Same(Resource(app, FileColors.ResourceKey("Gray")), Cell(RowOf(app, PanelSide.Left, ".env"), "RowName").Foreground);
             Assert.NotSame(hidden, Cell(RowOf(app, PanelSide.Left, ".config"), "RowName").Foreground);
@@ -287,7 +391,7 @@ public class AppearanceWindowTests : LanguageTestBase, IDisposable
         app.Left.Rows.Single(r => r.Name == ".env").IsSelected = true;
         app.Pump();
         Assert.Same(Resource(app, "Tandem.MarkedForeground"), Cell(RowOf(app, PanelSide.Left, ".env"), "RowName").Foreground);
-        Assert.Same(Resource(app, "Tandem.HiddenIconAccent"), Body(".env").Fill);
+        Assert.Same(Resource(app, "Tandem.HiddenIcon"), Picture(".env").Foreground);
     }
 
     [AvaloniaFact]

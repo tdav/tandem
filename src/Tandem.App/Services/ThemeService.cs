@@ -16,8 +16,8 @@ namespace Tandem.App.Services;
 /// </summary>
 public static class ThemeService
 {
-    /// <summary>The theme on screen; the built-in one until another is applied.</summary>
-    public static ThemeDefinition Current { get; private set; } = BuiltInThemes.Stone;
+    /// <summary>The theme on screen; Swiss Blue until another is applied.</summary>
+    public static ThemeDefinition Current { get; private set; } = BuiltInThemes.SwissBlue;
 
     /// <summary>Raised after a theme has been applied.</summary>
     public static event EventHandler? Applied;
@@ -43,6 +43,14 @@ public static class ThemeService
         Applied?.Invoke(null, EventArgs.Empty);
     }
 
+    private static readonly (string Role, string Fallback)[] ExtraRoles =
+    [
+        ("path", "accent"), ("on-path", "on-accent"), ("button", "bar"), ("keycap", "surface"),
+        ("workspace", "surface-raised"), ("marked-bg", "surface"), ("track", "line"), ("link", "ink"),
+        ("doc", "file"), ("archive", "file"), ("image", "file"), ("code", "file"), ("media", "file"),
+        ("success", "ink"), ("warning", "ink")
+    ];
+
     private static void WriteColors(IResourceDictionary resources, ThemeVariant variant, ThemeDefinition theme,
         bool dark)
     {
@@ -57,6 +65,16 @@ public static class ThemeService
         var colors = new Dictionary<string, Color>(StringComparer.Ordinal);
         foreach (var (token, value) in theme.Colors)
             colors[token] = Color.Parse(dark ? value.Dark : value.Light);
+
+        // External palettes predate the Swiss components. Recompute their aliases every time so
+        // switching away from Swiss never leaves a stale surface or light-only foreground.
+        foreach (var (role, fallback) in ExtraRoles)
+            colors.TryAdd(role, colors[fallback]);
+        colors.TryAdd("marked", Color.Parse(dark ? "#FF9BAB" : "#A2002C"));
+        colors.TryAdd("danger", Color.Parse(dark ? "#FFADB3" : "#A21224"));
+        colors.TryAdd("hidden", Color.Parse(dark ? "#C9A7DD" : "#774A8F"));
+        colors.TryAdd("shadow", Colors.Transparent);
+        target["Tandem.ButtonShadow"] = new BoxShadows(new BoxShadow { OffsetY = 1, Blur = 3, Color = colors["shadow"] });
 
         // Each entry gets a new object, so every DynamicResource on the key is told it changed.
         foreach (var (token, color) in colors)
@@ -113,8 +131,8 @@ public static class ThemeService
         resources["Tandem.Font.Ui"] = ui;
         resources["Tandem.Font.Mono"] = mono;
         resources["ContentControlThemeFontFamily"] = ui;
-        if (theme.TextStyles.TryGetValue("data", out var data))
-            resources["ControlContentThemeFontSize"] = data.FontSize;
+        var body = theme.Id == BuiltInThemes.SwissBlueId ? "dialog-text" : "data";
+        resources["ControlContentThemeFontSize"] = theme.TextStyles[body].FontSize;
 
         foreach (var (name, style) in theme.TextStyles)
         {
@@ -127,7 +145,15 @@ public static class ThemeService
 
     private static void WriteSizes(IResourceDictionary resources, ThemeDefinition theme)
     {
-        foreach (var (name, value) in theme.Sizes)
+        // Layout tokens introduced by Swiss Blue have no Stone equivalent.
+        var sizes = theme.WithFallback(BuiltInThemes.SwissBlue).Sizes;
+        resources["Tandem.IndicatorMargin"] = new Thickness(sizes["indicator-gap"], 0, 0, 0);
+        resources["Tandem.FocusThickness"] = new Thickness(sizes["focus-width"]);
+        resources["Tandem.InputPadding"] = new Thickness(sizes["input-x"], sizes["input-y"]);
+        resources["Tandem.SwitchMargin"] = new Thickness(sizes["switch-width"] + sizes["indicator-gap"], 0, 0, 0);
+        // Fluent's native toggle animates over a 40 DIP track.
+        resources["Tandem.SwitchKnobOffset"] = new Thickness(sizes["switch-width"] - 40, 0, 0, 0);
+        foreach (var (name, value) in sizes)
         {
             var pascal = ThemeResourceMap.Pascal(name);
             resources["Tandem.Size." + pascal] = value;
@@ -146,7 +172,8 @@ public static class ThemeService
     internal static FontFamily FontFamilyOf(ThemeDefinition theme, string familyToken)
     {
         theme.FontFamilies.TryGetValue(familyToken, out var list);
-        return new FontFamily(FontFamilyList(list));
+        var names = FontFamilyList(list);
+        return names.Split(',')[0] == "Inter" ? new FontFamily("fonts:Inter#Inter") : new FontFamily(names);
     }
 
     /// <summary>A CSS-like family list as Avalonia's comma-separated one; the platform's default font when nothing

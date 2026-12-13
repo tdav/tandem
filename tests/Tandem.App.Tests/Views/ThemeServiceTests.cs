@@ -9,7 +9,7 @@ using Tandem.Core.Themes;
 
 namespace Tandem.App.Tests.Views;
 
-// The theme is process-wide: these tests run in the language collection and put Stone back when they end.
+// The theme is process-wide: these tests run in the language collection and put Swiss Blue back when they end.
 [Collection(LanguageCollection.Name)]
 public class ThemeServiceTests
 {
@@ -58,11 +58,11 @@ public class ThemeServiceTests
         }
         finally
         {
-            ThemeService.Apply(BuiltInThemes.Stone);
+            ThemeService.Apply(BuiltInThemes.SwissBlue);
         }
 
-        Assert.Equal(Color.Parse("#bbb8b0"), BrushColor("Tandem.Surface", ThemeVariant.Light));
-        Assert.Equal(Color.Parse("#a3a098"), BrushColor("ButtonBackground", ThemeVariant.Light));
+        Assert.Equal(Color.Parse("#ffffff"), BrushColor("Tandem.Surface", ThemeVariant.Light));
+        Assert.Equal(Color.Parse("#ffffff"), BrushColor("ButtonBackground", ThemeVariant.Light));
     }
 
     [AvaloniaFact]
@@ -75,7 +75,7 @@ public class ThemeServiceTests
         try
         {
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Color.Parse("#a3a098"), Assert.IsAssignableFrom<ISolidColorBrush>(border.Background).Color);
+            Assert.Equal(Color.Parse("#f3f5f9"), Assert.IsAssignableFrom<ISolidColorBrush>(border.Background).Color);
 
             ThemeService.Apply(WithColors(("bar", "#112233", "#445566")));
             Dispatcher.UIThread.RunJobs();
@@ -88,7 +88,7 @@ public class ThemeServiceTests
         finally
         {
             window.Close();
-            ThemeService.Apply(BuiltInThemes.Stone);
+            ThemeService.Apply(BuiltInThemes.SwissBlue);
         }
     }
 
@@ -114,36 +114,57 @@ public class ThemeServiceTests
         }
         finally
         {
-            ThemeService.Apply(BuiltInThemes.Stone);
+            ThemeService.Apply(BuiltInThemes.SwissBlue);
         }
 
-        Assert.Equal(Color.Parse("#7c3f21"), Assert.IsType<Color>(Resource("SystemAccentColor", ThemeVariant.Light)));
+        Assert.Equal(Color.Parse("#005dc1"), Assert.IsType<Color>(Resource("SystemAccentColor", ThemeVariant.Light)));
     }
 
     [AvaloniaFact]
     public void Fonts_text_styles_and_sizes_are_resources()
     {
         var ui = Assert.IsType<FontFamily>(Resource("Tandem.Font.Ui"));
-        Assert.Equal("Segoe UI Variable Text", ui.FamilyNames[0]);
-        Assert.Contains("Segoe UI", ui.FamilyNames);
+        Assert.Equal("Inter", ui.FamilyNames[0]);
         Assert.DoesNotContain("system-ui", ui.FamilyNames);
         var mono = Assert.IsType<FontFamily>(Resource("Tandem.Font.Mono"));
-        Assert.Equal(["Cascadia Mono", "Consolas", "Menlo", "Monaco", "Courier New"], mono.FamilyNames);
+        Assert.Equal(["Menlo", "Consolas", "Monaco", "Courier New"], mono.FamilyNames);
         Assert.Same(ui, Resource("ContentControlThemeFontFamily"));
         Assert.Equal(14.0, Resource("ControlContentThemeFontSize"));
 
-        Assert.Equal(14.0, Resource("Tandem.FontSize.Data"));
-        Assert.Equal(22.0, Resource("Tandem.LineHeight.Data"));
-        Assert.Equal(FontWeight.SemiBold, Resource("Tandem.FontWeight.Item"));
-        Assert.Equal(15.0, Resource("Tandem.FontSize.DialogText"));
+        Assert.Equal(12.0, Resource("Tandem.FontSize.Data"));
+        Assert.Equal(18.0, Resource("Tandem.LineHeight.Data"));
+        Assert.Equal(FontWeight.Normal, Resource("Tandem.FontWeight.Item"));
+        Assert.Equal(14.0, Resource("Tandem.FontSize.DialogText"));
 
-        Assert.Equal(22.0, Resource("Tandem.Size.RowHeight"));
-        Assert.Equal(26.0, Resource("Tandem.Size.FkeyHeight"));
+        Assert.Equal(26.0, Resource("Tandem.Size.RowHeight"));
+        Assert.Equal(34.0, Resource("Tandem.Size.FkeyHeight"));
         Assert.Equal(8.0, Resource("Tandem.Size.Space2"));
-        Assert.Equal(3.0, Resource("Tandem.Size.RadiusButton"));
-        Assert.Equal(new CornerRadius(3), Resource("Tandem.CornerRadius.RadiusButton"));
+        Assert.Equal(5.0, Resource("Tandem.Size.RadiusButton"));
+        Assert.Equal(new CornerRadius(5), Resource("Tandem.CornerRadius.RadiusButton"));
         Assert.Equal(new CornerRadius(4), Resource("ControlCornerRadius"));
         Assert.Equal(new CornerRadius(8), Resource("OverlayCornerRadius"));
+    }
+
+    [AvaloniaFact]
+    public void Switching_to_a_legacy_theme_replaces_extended_roles_in_both_modes()
+    {
+        try
+        {
+            ThemeService.Apply(BuiltInThemes.Stone);
+            foreach (var variant in Variants)
+            {
+                Assert.Equal(BrushColor("Tandem.Accent", variant), BrushColor("Tandem.Path", variant));
+                Assert.Equal(BrushColor("Tandem.Bar", variant), BrushColor("Tandem.Button", variant));
+                Assert.Equal(BrushColor("Tandem.File", variant), BrushColor("Tandem.Archive", variant));
+            }
+        }
+        finally
+        {
+            ThemeService.Apply(BuiltInThemes.SwissBlue);
+        }
+        Assert.Equal(Color.Parse("#4075a0"), BrushColor("Tandem.Path", ThemeVariant.Dark));
+        Assert.Equal(Color.Parse("#b22238"), BrushColor("Tandem.Danger", ThemeVariant.Light));
+        Assert.Equal(new Thickness(8, 0, 0, 0), Resource("Tandem.IndicatorMargin"));
     }
 
     [AvaloniaFact]

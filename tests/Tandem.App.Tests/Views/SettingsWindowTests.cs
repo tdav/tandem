@@ -417,9 +417,9 @@ public class SettingsWindowTests : LanguageTestBase, IDisposable
         var mkdir = bar.GetVisualDescendants().OfType<Button>().Single(b => b.Tag as string == CommandIds.FileMkdir);
         var copy = bar.GetVisualDescendants().OfType<Button>().Single(b => b.Tag as string == CommandIds.FileCopy);
 
-        Assert.Equal(["Folder"], mkdir.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsVisible)
+        Assert.Equal(["Folder"], mkdir.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible)
             .Select(t => t.Text));
-        Assert.Equal(["F5", "Copy"], copy.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsVisible)
+        Assert.Equal(["F5", "Copy"], copy.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible)
             .Select(t => t.Text));
     }
 

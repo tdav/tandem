@@ -75,9 +75,26 @@ public sealed partial class EntryRowViewModel : ObservableObject
 
     public string Extension => _extension ??= Entry!.Extension;
 
-    /// <summary>The name less "." and <see cref="Extension"/>, for the brief view, which shows the extension apart;
+    /// <summary>The name less "." and <see cref="Extension"/>, for the views that show the extension separately;
     /// the whole name when there is no extension (folders, "..", ".profile").</summary>
     public string NameWithoutExtension => Extension.Length == 0 ? Name : Name[..^(Extension.Length + 1)];
+
+    public string Suffix => Extension.Length == 0 ? "" : "." + Extension;
+
+    /// <summary>The type of glyph drawn beside a file. Like the other display properties, only evaluated for
+    /// visible rows. A literal filename without an extension is still a file.</summary>
+    public string IconKind => IsParentLink ? "parent" : IsDirectoryLike ? "folder" : Extension.ToLowerInvariant() switch
+    {
+        "pdf" => "pdf",
+        "png" or "jpg" or "jpeg" or "webp" or "gif" or "svg" or "fig" or "tif" or "tiff" or "ico" or "heic" or "bmp" => "image",
+        "mov" or "avi" or "webm" or "mp4" or "m4v" or "mkv" => "video",
+        "mp3" or "flac" or "wav" or "m4a" or "ogg" or "aac" => "audio",
+        "doc" or "docx" or "md" or "odt" or "rtf" or "pages" => "doc",
+        "zip" or "tar" or "bz2" or "gz" or "tgz" or "7z" or "rar" or "xz" => "archive",
+        "xls" or "xlsx" or "csv" or "tsv" or "ods" or "numbers" => "sheet",
+        "html" or "json" or "cs" or "xml" or "axaml" or "css" or "js" or "ts" or "py" or "rs" or "sh" or "yml" or "yaml" => "code",
+        _ => "file"
+    };
 
     /// <summary>"" for an entry of the folder shown; for one that lies elsewhere (<see cref="IsForeign"/>, e.g. a
     /// search result), its folder as the user reads it.</summary>
@@ -115,6 +132,12 @@ public sealed partial class EntryRowViewModel : ObservableObject
 
     /// <summary>The modification time as short date and time in the current language; empty for "..".</summary>
     public string DateText => _dateText ??= Entry!.Modified.ToLocalTime().ToString("g", Loc.Culture);
+
+    // Abbreviate the year in the list and retain the full local time in the tooltip.
+    public string ListDate => Entry?.Modified.ToLocalTime().ToString(
+        Loc.Language == "ru" ? "dd.MM.yy  HH:mm" : "MM/dd/yy  HH:mm", Loc.Culture) ?? "";
+    public string CompactDate => Entry?.Modified.ToLocalTime().ToString(
+        Loc.Language == "ru" ? "dd.MM.yy" : "MM/dd/yy", Loc.Culture) ?? "";
 
     /// <summary>The permissions as nine characters, e.g. "rwxr-xr-x"; empty when the entry has no mode.</summary>
     public string ModeText => _modeText ??= Entry!.Mode is { } mode ? FormatMode(mode) : "";

@@ -5,7 +5,7 @@
         x:Class="Tandem.App.Views.Dialogs.ProgressWindow"
         x:DataType="vm:OperationsViewModel"
         Title="{loc:Tr Key=Progress_Title}"
-        Width="540" SizeToContent="Height" MaxHeight="600"
+        Width="540" MinWidth="344" SizeToContent="Height" MaxHeight="600"
         CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
     <!-- Running and waiting operations. "Background" and closing the window hide it; nothing is cancelled. -->
@@ -14,30 +14,27 @@
             <ItemsControl x:Name="Items" ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:OperationItemViewModel">
-                        <StackPanel Spacing="4" Margin="0,0,0,14">
+                        <StackPanel Spacing="8" Margin="0,0,0,12">
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Classes="secondary" Text="{Binding CurrentItem}"
+                            <TextBlock Classes="secondary" Text="{Binding CurrentItem}" ToolTip.Tip="{Binding CurrentItem}"
                                        TextTrimming="LeadingCharacterEllipsis" />
-                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}" />
-                            <DockPanel>
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-                                    <Button Content="{loc:Tr Key=Button_Pause}" Command="{Binding PauseCommand}"
-                                            IsVisible="{Binding !CanResume}" />
-                                    <Button Content="{loc:Tr Key=Button_Resume}" Command="{Binding ResumeCommand}"
-                                            IsVisible="{Binding CanResume}" />
-                                    <Button Content="{loc:Tr Key=Button_Cancel}" Command="{Binding CancelCommand}" />
-                                    <!-- «В фоне» — в ряду операции, после «Отмена»; скрывает всё окно, ничего не отменяет.
-                                         Enter и Esc нажимают её (у нескольких операций — каждую, команда одна и та же). -->
-                                    <Button x:Name="SendToBackground" IsDefault="True" IsCancel="True"
-                                            Content="{loc:Tr Key=Button_Background}"
-                                            Command="{Binding $parent[ItemsControl].((vm:OperationsViewModel)DataContext).SendToBackgroundCommand}" />
-                                </StackPanel>
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Classes="secondary" Text="{Binding StateText}" />
-                                    <TextBlock Classes="secondary" Text="{Binding DetailText}"
-                                               TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                            </DockPanel>
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}"
+                                         Foreground="{DynamicResource Tandem.Accent}" Background="{DynamicResource Tandem.Track}" />
+                            <TextBlock Classes="secondary" Text="{Binding StateText}" TextWrapping="Wrap" />
+                            <TextBlock Classes="secondary" Text="{Binding DetailText}" TextWrapping="Wrap"
+                                       IsVisible="{Binding DetailText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right">
+                                <Button Content="{loc:Tr Key=Button_Pause}" Command="{Binding PauseCommand}"
+                                        IsVisible="{Binding !CanResume}" />
+                                <Button Content="{loc:Tr Key=Button_Resume}" Command="{Binding ResumeCommand}"
+                                        IsVisible="{Binding CanResume}" />
+                                <Button Classes="danger" Content="{loc:Tr Key=Button_Cancel}" Command="{Binding CancelCommand}" />
+                                <!-- «В фоне» — в ряду операции, после «Отмена»; скрывает всё окно, ничего не отменяет.
+                                     Enter и Esc нажимают её (у нескольких операций — каждую, команда одна и та же). -->
+                                <Button x:Name="SendToBackground" IsDefault="True" IsCancel="True"
+                                        Content="{loc:Tr Key=Button_Background}"
+                                        Command="{Binding $parent[ItemsControl].((vm:OperationsViewModel)DataContext).SendToBackgroundCommand}" />
+                            </WrapPanel>
                         </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

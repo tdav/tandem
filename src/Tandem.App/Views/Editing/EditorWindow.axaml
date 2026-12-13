@@ -10,20 +10,22 @@
          why the last save failed, and the file's encoding. -->
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Tandem.BarBackground}"
-                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,1,0,0" Padding="8,3">
+                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,1,0,0" Padding="12,6" MinHeight="32">
             <DockPanel>
                 <TextBlock x:Name="EncodingText" DockPanel.Dock="Right" Classes="secondary" Margin="12,0,0,0"
-                           VerticalAlignment="Bottom" />
+                           VerticalAlignment="Center" TextWrapping="Wrap" />
                 <StackPanel Spacing="2">
                     <TextBlock x:Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap"
                                IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock x:Name="ErrorText" Text="{Binding Error}" TextTrimming="CharacterEllipsis"
+                    <TextBlock x:Name="ErrorText" Text="{Binding Error}" ToolTip.Tip="{Binding Error}" TextTrimming="CharacterEllipsis"
                                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
                                Foreground="{DynamicResource Tandem.ErrorForeground}" />
                 </StackPanel>
             </DockPanel>
         </Border>
-        <ae:TextEditor x:Name="TextEditor" ShowLineNumbers="True" IsReadOnly="{Binding IsReadOnly}"
-                       FontFamily="Menlo, Monaco, Courier New, monospace" FontSize="13" />
+        <ae:TextEditor x:Name="TextEditor" Margin="8,8,0,4" ShowLineNumbers="True" IsReadOnly="{Binding IsReadOnly}"
+                       Background="{DynamicResource Tandem.Surface}" Foreground="{DynamicResource Tandem.Ink}"
+                       LineNumbersForeground="{DynamicResource Tandem.InkMuted}"
+                       FontFamily="{DynamicResource Tandem.Font.Mono}" FontSize="{DynamicResource Tandem.FontSize.Code}" />
     </DockPanel>
 </Window>

@@ -24,7 +24,7 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
 
     void IDisposable.Dispose()
     {
-        ThemeService.Apply(BuiltInThemes.Stone);
+        ThemeService.Apply(BuiltInThemes.SwissBlue);
         if (Directory.Exists(stateDirectory)) Directory.Delete(stateDirectory, recursive: true);
         Dispose();
     }
@@ -47,7 +47,7 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
     }
 
     [Fact]
-    public void Entries_are_the_built_in_theme_then_the_files_by_name_with_the_chosen_one_selected()
+    public void Entries_are_the_built_in_themes_then_the_files_by_name_with_the_chosen_one_selected()
     {
         WriteTheme("b", ThemeB);
         WriteTheme("a", ThemeA);
@@ -55,19 +55,19 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
 
         var entries = model.Entries();
 
-        Assert.Equal([BuiltInThemes.StoneId, "a", "b"], entries.Select(e => e.Id));
-        Assert.Equal([BuiltInThemes.Stone.Name, "Alpha", "beta"], entries.Select(e => e.Label));
-        Assert.Equal([false, false, true], entries.Select(e => e.IsSelected));
+        Assert.Equal([BuiltInThemes.SwissBlueId, BuiltInThemes.StoneId, "a", "b"], entries.Select(e => e.Id));
+        Assert.Equal(["Swiss Blue", "Stone", "Alpha", "beta"], entries.Select(e => e.Label));
+        Assert.Equal([false, false, false, true], entries.Select(e => e.IsSelected));
         Assert.All(entries, e => Assert.True(e.IsEnabled));
     }
 
     [Fact]
-    public void The_built_in_theme_is_selected_when_no_name_is_saved()
+    public void Swiss_blue_is_selected_when_no_name_is_saved()
     {
         WriteTheme("a", ThemeA);
         var model = new ThemeMenuModel(Settings());
 
-        Assert.Equal([true, false], model.Entries().Select(e => e.IsSelected));
+        Assert.Equal(BuiltInThemes.SwissBlueId, Assert.Single(model.Entries(), e => e.IsSelected).Id);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
     }
 
     [Fact]
-    public void Choosing_a_theme_saves_its_name_and_the_built_in_one_saves_none()
+    public void Choosing_a_theme_saves_its_name_except_for_default_swiss_blue()
     {
         WriteTheme("a", ThemeA);
         var settings = Settings();
@@ -105,8 +105,15 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
         Assert.Equal(1, changes);
 
         Assert.True(model.Choose(BuiltInThemes.StoneId));
+        Assert.Equal(BuiltInThemes.StoneId, settings.Current.ThemeName);
+        Assert.Equal(BuiltInThemes.StoneId, new JsonSettingsStore(stateDirectory).Load().ThemeName);
+        Assert.True(model.IsChosen(BuiltInThemes.StoneId));
+        Assert.False(model.IsChosen(BuiltInThemes.SwissBlueId));
+        Assert.True(model.Choose(BuiltInThemes.SwissBlueId));
         Assert.Null(settings.Current.ThemeName);
         Assert.Null(new JsonSettingsStore(stateDirectory).Load().ThemeName);
+        Assert.True(model.IsChosen(BuiltInThemes.SwissBlueId));
+        Assert.False(model.IsChosen(BuiltInThemes.StoneId));
         Assert.False(model.Choose("missing"));
     }
 
@@ -114,11 +121,11 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
     public void A_file_dropped_into_the_folder_is_listed_without_a_restart()
     {
         var model = new ThemeMenuModel(Settings());
-        Assert.Single(model.Entries());
+        Assert.Equal([BuiltInThemes.SwissBlueId, BuiltInThemes.StoneId], model.Entries().Select(e => e.Id));
 
         WriteTheme("a", ThemeA);
 
-        Assert.Equal([BuiltInThemes.StoneId, "a"], model.Entries().Select(e => e.Id));
+        Assert.Equal([BuiltInThemes.SwissBlueId, BuiltInThemes.StoneId, "a"], model.Entries().Select(e => e.Id));
     }
 
     // ---- The menu itself ------------------------------------------------------------------------------------------
@@ -161,7 +168,8 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
         var catalog = app.Main.Settings.Themes!.List();
         var items = ThemeItems(menu);
         Assert.Equal(catalog.Count, items.Count);
-        Assert.Equal(BuiltInThemes.Stone.Name, items[0].Header);
+        Assert.Equal("Swiss Blue", items[0].Header);
+        Assert.Equal("Stone", items[1].Header);
         Assert.True(items[0].IsChecked);
         Assert.Single(items, i => i.IsChecked);
 
@@ -178,11 +186,17 @@ public sealed class ThemeMenuTests : LanguageTestBase, IDisposable
         Assert.True(x.IsChecked);
         Assert.False(items[0].IsChecked);
 
+        Click(items[1]);
+        Assert.Equal(BuiltInThemes.StoneId, ThemeService.Current.Id);
+        Assert.Equal(BuiltInThemes.StoneId, new JsonSettingsStore(app.StateDirectory).Load().ThemeName);
+        Assert.True(items[1].IsChecked);
+        Assert.False(x.IsChecked);
+
         // A choice made elsewhere (the settings window) moves the check.
         app.Main.Settings.Update(app.Main.Settings.Current with { ThemeName = null });
-        Assert.Equal(BuiltInThemes.StoneId, ThemeService.Current.Id);
+        Assert.Equal(BuiltInThemes.SwissBlueId, ThemeService.Current.Id);
         Assert.True(items[0].IsChecked);
-        Assert.False(x.IsChecked);
+        Assert.False(items[1].IsChecked);
         Assert.Empty(app.Failures);
     }
 

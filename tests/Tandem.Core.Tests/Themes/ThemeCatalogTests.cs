@@ -20,14 +20,14 @@ public sealed class ThemeCatalogTests : IDisposable
     }
 
     [Fact]
-    public void List_MissingFolder_OnlyBuiltIn()
+    public void List_MissingFolder_SwissBlueThenStone()
     {
         var list = Catalog().List();
 
-        var only = Assert.Single(list);
-        Assert.Equal(BuiltInThemes.StoneId, only.Id);
-        Assert.Null(only.Path);
-        Assert.Null(only.Error);
+        Assert.Equal(["swiss-blue", "stone"], list.Select(t => t.Id));
+        Assert.Equal(["Swiss Blue", "Stone"], list.Select(t => t.Name));
+        Assert.All(list, t => Assert.Null(t.Path));
+        Assert.All(list, t => Assert.Null(t.Error));
     }
 
     [Fact]
@@ -39,9 +39,9 @@ public sealed class ThemeCatalogTests : IDisposable
 
         var list = Catalog().List();
 
-        Assert.Equal(["stone", "a", "b"], list.Select(t => t.Id));
-        Assert.Equal("Alpha", list[1].Name);
-        Assert.Equal(Path.Combine(Dir, "a.json"), list[1].Path);
+        Assert.Equal(["swiss-blue", "stone", "a", "b"], list.Select(t => t.Id));
+        Assert.Equal("Alpha", list[2].Name);
+        Assert.Equal(Path.Combine(Dir, "a.json"), list[2].Path);
         Assert.All(list, t => Assert.Null(t.Error));
     }
 
@@ -55,7 +55,8 @@ public sealed class ThemeCatalogTests : IDisposable
         var broken = Assert.Single(list, t => t.Id == "broken");
         Assert.Equal("broken", broken.Name);
         Assert.False(string.IsNullOrEmpty(broken.Error));
-        Assert.Equal(BuiltInThemes.StoneId, list[0].Id);
+        Assert.Equal(BuiltInThemes.SwissBlueId, list[0].Id);
+        Assert.Equal(BuiltInThemes.StoneId, list[1].Id);
     }
 
     [Fact]
@@ -70,12 +71,15 @@ public sealed class ThemeCatalogTests : IDisposable
         Assert.Contains("broken.json", error);
     }
 
-    [Fact]
-    public void Load_Null_BuiltInWithoutError()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    [InlineData("SWISS-BLUE")]
+    public void Load_SwissBlueIsTheDefault(string? id)
     {
-        var theme = Catalog().Load(null, out var error);
+        var theme = Catalog().Load(id, out var error);
 
-        Assert.Same(BuiltInThemes.Stone, theme);
+        Assert.Same(BuiltInThemes.SwissBlue, theme);
         Assert.Null(error);
     }
 
@@ -99,13 +103,29 @@ public sealed class ThemeCatalogTests : IDisposable
     }
 
     [Fact]
+    public void FileNamedSwissBlue_CannotReplaceTheDefaultPair()
+    {
+        Write("Swiss-Blue.json", """{ "name": "Replacement" }""");
+        var catalog = Catalog();
+        var builtIn = Assert.Single(catalog.List(), t =>
+            string.Equals(t.Id, BuiltInThemes.SwissBlueId, StringComparison.OrdinalIgnoreCase) && t.Error is null);
+        Assert.Equal("Swiss Blue", builtIn.Name);
+        Assert.Null(builtIn.Path);
+        Assert.Same(BuiltInThemes.SwissBlue, catalog.Load("SWISS-BLUE", out var error));
+        Assert.Null(error);
+        Assert.Same(BuiltInThemes.SwissBlue, catalog.Load(null, out error));
+        Assert.Null(error);
+    }
+
+    [Fact]
     public void FileNamedStone_ReplacesBuiltInEntry()
     {
         Write("stone.json", """{ "name": "My Stone" }""");
 
         var list = Catalog().List();
 
-        var stone = Assert.Single(list);
+        Assert.Equal(BuiltInThemes.SwissBlueId, list[0].Id);
+        var stone = Assert.Single(list.Skip(1));
         Assert.Equal("stone", stone.Id);
         Assert.Equal("My Stone", stone.Name);
         Assert.NotNull(stone.Path);
@@ -119,9 +139,9 @@ public sealed class ThemeCatalogTests : IDisposable
 
         var list = Catalog().List();
 
-        Assert.Equal(2, list.Count);
-        Assert.Null(list[0].Path);
-        Assert.NotNull(list[1].Error);
+        Assert.Equal(["swiss-blue", "stone", "stone"], list.Select(t => t.Id));
+        Assert.Null(list[1].Path);
+        Assert.NotNull(list[2].Error);
     }
 
     [Fact]

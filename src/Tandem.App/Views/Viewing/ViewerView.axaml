@@ -9,13 +9,15 @@
     <!-- A bar with the mode, the encoding and line wrapping; the page (selectable text, or the picture) with a scroll
          bar over the whole file; below, a failed read and how far into the file the page reaches. The bar's controls
          never take the focus, so the keys stay with the page. -->
-    <DockPanel Background="{DynamicResource Tandem.ViewerBackground}">
+    <DockPanel Background="{DynamicResource Tandem.Surface}">
         <Border DockPanel.Dock="Top" Background="{DynamicResource Tandem.BarBackground}"
-                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,0,0,1" Padding="6,3">
-            <StackPanel Orientation="Horizontal" Spacing="12">
+                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+            <WrapPanel ItemSpacing="12" LineSpacing="6">
                 <ComboBox x:Name="ModeBox" Focusable="False" MinWidth="110"
                           ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" />
-                <StackPanel Orientation="Horizontal" Spacing="6">
+                <CheckBox x:Name="WrapBox" Focusable="False" IsChecked="{Binding WrapLines}"
+                          Content="{loc:Tr Key=Viewer_WrapLines}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Classes="secondary" VerticalAlignment="Center" Text="{loc:Tr Key=Viewer_Encoding}" />
                     <ComboBox x:Name="EncodingBox" Focusable="False" MinWidth="140"
                               ItemsSource="{Binding Encodings}" SelectedItem="{Binding Encoding}">
@@ -26,16 +28,14 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </StackPanel>
-                <CheckBox x:Name="WrapBox" Focusable="False" IsChecked="{Binding WrapLines}"
-                          Content="{loc:Tr Key=Viewer_WrapLines}" />
-            </StackPanel>
+            </WrapPanel>
         </Border>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Tandem.BarBackground}"
-                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,1,0,0" Padding="8,3">
+                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,1,0,0" Padding="12,6">
             <DockPanel>
                 <TextBlock x:Name="StatusText" DockPanel.Dock="Right" Classes="secondary" Margin="12,0,0,0"
                            Text="{Binding StatusText}" />
-                <TextBlock x:Name="ErrorText" Text="{Binding Error}" TextTrimming="CharacterEllipsis"
+                <TextBlock x:Name="ErrorText" Text="{Binding Error}" ToolTip.Tip="{Binding Error}" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource Tandem.ErrorForeground}" />
             </DockPanel>
         </Border>
@@ -44,8 +44,9 @@
         <Panel>
             <ScrollViewer x:Name="TextArea" VerticalScrollBarVisibility="Disabled"
                           HorizontalScrollBarVisibility="Auto">
-                <SelectableTextBlock x:Name="PageText" Margin="6,2"
-                                     FontFamily="{DynamicResource Tandem.Font.Mono}" FontSize="13" LineHeight="17"
+                <SelectableTextBlock x:Name="PageText" Margin="12,6"
+                                     FontFamily="{DynamicResource Tandem.Font.Mono}" FontSize="{DynamicResource Tandem.FontSize.Code}"
+                                     LineHeight="{DynamicResource Tandem.LineHeight.Code}"
                                      Foreground="{DynamicResource Tandem.ViewerForeground}"
                                      SelectionBrush="{DynamicResource Tandem.ViewerSelection}"
                                      SelectionForegroundBrush="{DynamicResource Tandem.OnFocus}" />

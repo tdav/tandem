@@ -7,10 +7,10 @@
     <!-- The command line's output: a bar with Kill (while a command runs), Clear and Close, then the text. -->
     <DockPanel Background="{DynamicResource Tandem.BarBackground}">
         <Border DockPanel.Dock="Top" Background="{DynamicResource Tandem.HeaderBackground}"
-                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,0,0,1" Padding="6,1">
+                BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="0,0,0,1" Padding="8,4">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
-                    <Button x:Name="KillButton" Classes="flat" Content="{loc:Tr Key=Output_Kill}"
+                    <Button x:Name="KillButton" Classes="flat danger" Content="{loc:Tr Key=Output_Kill}"
                             Command="{Binding KillCommand}" IsVisible="{Binding IsRunning}" />
                     <Button x:Name="ClearButton" Classes="flat" Content="{loc:Tr Key=Output_Clear}"
                             Command="{Binding ClearOutputCommand}" />
@@ -31,7 +31,7 @@
         <!-- Read-only but selectable: Cmd+C copies the selection. The text is set from code, which keeps the
              view at the end unless the user has scrolled up. -->
         <TextBox x:Name="OutputText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                 FontFamily="Menlo, Monaco, Courier New, monospace" FontSize="12" BorderThickness="0"
+                 FontFamily="{DynamicResource Tandem.Font.Mono}" FontSize="{DynamicResource Tandem.FontSize.Code}" BorderThickness="0"
                  Padding="6,2" MinHeight="0" VerticalContentAlignment="Top"
                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
                  ScrollViewer.VerticalScrollBarVisibility="Auto" />

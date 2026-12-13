@@ -10,223 +10,409 @@
              xmlns:settings="using:Tandem.Core.Settings"
              x:Class="Tandem.App.Views.PanelView"
              x:DataType="vm:SideViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ColumnCaption" x:DataType="x:String">
+            <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                <v:SwissIcon DockPanel.Dock="Right" Width="12" Height="12" Margin="5,0,0,0"
+                             IsVisible="{Binding $parent[Button].Tag, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                             Kind="{Binding $parent[Button].Tag, Converter={x:Static v:PanelView.SortIcon}}"
+                             Foreground="{DynamicResource Tandem.Link}" />
+                <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
     <UserControl.Styles>
+        <!-- The two panels can be different widths after a splitter drag. -->
+        <Style Selector="Border#VolumeBar">
+            <Setter Property="MinHeight" Value="{DynamicResource Tandem.Size.DriveHeight}" />
+            <Setter Property="Padding" Value="12,0" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Border#VolumeBar">
+            <Setter Property="MinHeight" Value="29" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style Selector="Button.drive">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="6,4,3,4" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Button.drive">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="6,2,3,2" />
+        </Style>
+        <Style Selector="ProgressBar#Usage">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.InkMuted}" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.active ProgressBar#Usage">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Accent}" />
+        </Style>
+        <Style Selector="Grid#TabsBar">
+            <Setter Property="Height" Value="{DynamicResource Tandem.Size.TabHeight}" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Grid#TabsBar">
+            <Setter Property="Height" Value="26" />
+        </Style>
+        <Style Selector="ListBox#TabStrip ListBoxItem">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.InkMuted}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact ListBox#TabStrip ListBoxItem">
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact ListBox#TabStrip.many ListBoxItem">
+            <Setter Property="Padding" Value="5,0" />
+        </Style>
+        <Style Selector="ListBox#TabStrip ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="ListBox#TabStrip ListBoxItem:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Line}" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+        <Style Selector="ListBox#TabStrip ListBoxItem:selected">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.active ListBox#TabStrip ListBoxItem:selected">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Link}" />
+        </Style>
+        <Style Selector="ListBox#TabStrip ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Tandem.TabActiveBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Edge}" />
+            <Setter Property="BorderThickness" Value="0,0,0,2" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.active ListBox#TabStrip ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+        </Style>
+        <Style Selector="Button.panelIcon">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Grid#Navigation">
+            <Setter Property="Height" Value="{DynamicResource Tandem.Size.PathHeight}" />
+            <Setter Property="Margin" Value="7,0,0,0" />
+            <Setter Property="TextElement.FontSize" Value="13" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Grid#Navigation">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="5,0,0,0" />
+            <Setter Property="TextElement.FontSize" Value="12" />
+        </Style>
+        <Style Selector="Button.history">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Button.history">
+            <Setter Property="Width" Value="22" />
+        </Style>
+        <!-- Even at the end of history, right-click and long press must still open the history menu. -->
+        <Style Selector="Button.history.unavailable">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.InkDisabled}" />
+        </Style>
         <Style Selector="Border#PathRow">
-            <Setter Property="Background" Value="{DynamicResource Tandem.PathBackground}" />
+            <Setter Property="Margin" Value="5,0,0,0" />
+            <Setter Property="Padding" Value="10,0,3,0" />
+            <Setter Property="Background" Value="{DynamicResource Tandem.Bar}" />
         </Style>
-        <!-- Only the path itself (and the favourites button): the favourites menu opens from the path row and is its
-             logical child, so a wider selector would paint the menu's own items in the path colour. -->
-        <Style Selector="Border#PathRow TextBlock#PathLabel">
-            <Setter Property="Foreground" Value="{DynamicResource Tandem.PathForeground}" />
+        <Style Selector="DockPanel#Chrome.compact Border#PathRow">
+            <Setter Property="Margin" Value="3,0,0,0" />
+            <Setter Property="Padding" Value="7,0,0,0" />
         </Style>
-        <Style Selector="Border#PathRow Button#FavoritesButton">
-            <Setter Property="Foreground" Value="{DynamicResource Tandem.PathForeground}" />
+        <!-- Keep colour on the content only. The favourites flyout is also a child of PathRow. -->
+        <Style Selector="Border#PathRow DockPanel#Address">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Tandem.Ink}" />
         </Style>
         <Style Selector="Border#PathRow.active">
-            <Setter Property="Background" Value="{DynamicResource Tandem.ActivePathBackground}" />
+            <Setter Property="Background" Value="{DynamicResource Tandem.Path}" />
         </Style>
-        <Style Selector="Border#PathRow.active TextBlock#PathLabel">
-            <Setter Property="Foreground" Value="{DynamicResource Tandem.ActivePathForeground}" />
+        <Style Selector="Border#PathRow.active DockPanel#Address">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Tandem.OnPath}" />
         </Style>
         <Style Selector="Border#PathRow.active Button#FavoritesButton">
-            <Setter Property="Foreground" Value="{DynamicResource Tandem.ActivePathForeground}" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.OnPath}" />
         </Style>
-        <Style Selector="Grid#Headers Button">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Style Selector="v|SwissIcon.crumb">
+            <Setter Property="Margin" Value="6,0" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact v|SwissIcon.crumb">
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+        <Style Selector="Border#StatusBar">
+            <Setter Property="MinHeight" Value="{DynamicResource Tandem.Size.StatusHeight}" />
+            <Setter Property="Padding" Value="12,0" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Border#StatusBar">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style Selector="TextBlock#Status">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.InkMuted}" />
+        </Style>
+        <Style Selector="TextBlock#Status.marked">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Marked}" />
         </Style>
         <Style Selector="TextBlock#Status.error">
             <Setter Property="Foreground" Value="{DynamicResource Tandem.ErrorForeground}" />
         </Style>
-        <Style Selector="ListBox#TabStrip ListBoxItem">
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="Padding" Value="10,3" />
-            <Setter Property="MinHeight" Value="0" />
+        <Style Selector="Border#HeaderRow">
+            <Setter Property="Padding" Value="{DynamicResource Tandem.ListItemPadding}" />
+            <Setter Property="MinHeight" Value="{DynamicResource Tandem.Size.HeaderHeight}" />
         </Style>
-        <!-- The selected tab: the list's surface, underlined in the input colour (focus). -->
-        <Style Selector="ListBox#TabStrip ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Transparent}" />
-            <Setter Property="BorderThickness" Value="0,0,0,2" />
+        <Style Selector="DockPanel#Chrome.compact Border#HeaderRow">
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="MinHeight" Value="24" />
         </Style>
-        <Style Selector="ListBox#TabStrip ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Tandem.TabActiveBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+        <Style Selector="Grid#Headers Button.flat">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.InkMuted}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="ContentTemplate" Value="{StaticResource ColumnCaption}" />
+        </Style>
+        <Style Selector="Grid#Headers Button.sorted">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Link}" />
+        </Style>
+        <Style Selector="Grid#Headers Button#SortBySize.flat">
+            <Setter Property="Padding" Value="0,0,16,0" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Button#SortBySize">
+            <Setter Property="Padding" Value="0,0,10,0" />
         </Style>
     </UserControl.Styles>
 
-    <DockPanel>
-        <!-- Volumes, with the free space of the one holding this folder. -->
-        <Border x:Name="VolumeBar" DockPanel.Dock="Top" IsVisible="{Binding ShowsVolumeBarForFiles}"
-                Background="{DynamicResource Tandem.BarBackground}">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding VolumeText}"
-                           VerticalAlignment="Center" Margin="6,0" />
-                <!-- На SFTP/SSH-подключении: открыть SSH-консоль того же сервера. -->
-                <Button x:Name="OpenSshConsole" DockPanel.Dock="Right" IsVisible="{Binding CanOpenSshConsole}"
+    <DockPanel x:Name="Chrome" Classes.compact="{Binding Layout.IsCompact}" Classes.active="{Binding IsActive}"
+               Background="{DynamicResource Tandem.Bar}" ClipToBounds="True">
+        <Border x:Name="VolumeBar" DockPanel.Dock="Top" IsVisible="{Binding ShowsVolumeBarForFiles}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <!-- The drive face goes to the root. The arrow always lists all mounted volumes. -->
+                <Border VerticalAlignment="Center" HorizontalAlignment="Left" BoxShadow="{DynamicResource Tandem.ButtonShadow}"
+                        IsVisible="{Binding PrimaryVolume, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Background="{DynamicResource Tandem.Button}" BorderBrush="{DynamicResource Tandem.Line}"
+                        CornerRadius="{DynamicResource Tandem.CornerRadius.RadiusButton}" BorderThickness="1">
+                    <DockPanel>
+                        <Button x:Name="VolumeMenuButton" DockPanel.Dock="Right" Classes="flat panelIcon" Width="21"
+                                ToolTip.Tip="{loc:Tr Key=Sidebar_Volumes}" AutomationProperties.Name="{loc:Tr Key=Sidebar_Volumes}">
+                            <Button.Flyout><MenuFlyout /></Button.Flyout>
+                            <v:SwissIcon Kind="down" Width="12" Height="12" Foreground="{DynamicResource Tandem.InkMuted}" />
+                        </Button>
+                        <ItemsControl x:Name="VolumeButtons" ItemsSource="{Binding Volumes}" ClipToBounds="True">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <DockPanel LastChildFill="False" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="platform:VolumeInfo">
+                                    <Button Classes="flat drive" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                                            Command="{Binding $parent[v:PanelView].((vm:SideViewModel)DataContext).OpenVolumeCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Button.IsVisible>
+                                            <MultiBinding Converter="{x:Static v:PanelView.ShowDrive}">
+                                                <Binding />
+                                                <Binding Path="$parent[v:PanelView].((vm:SideViewModel)DataContext).PrimaryVolume" />
+                                            </MultiBinding>
+                                        </Button.IsVisible>
+                                        <DockPanel>
+                                            <v:SwissIcon DockPanel.Dock="Left" Margin="0,0,6,0"
+                                                         Kind="{Binding IsRemovable, Converter={x:Static v:PanelView.DriveIcon}}"
+                                                         Width="16" Height="16" Foreground="{DynamicResource Tandem.Link}" />
+                                            <TextBlock Text="{Binding ShortName}" FontWeight="SemiBold" MaxWidth="180"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Border>
+                <Button x:Name="OpenSshConsole" Grid.Column="1" IsVisible="{Binding CanOpenSshConsole}"
                         Command="{Binding OpenSshConsoleCommand}" ToolTip.Tip="{loc:Tr Key=Menu_net_console}"
-                        Padding="6.5,1" Margin="1,2,4,2" FontWeight="SemiBold"
-                        BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="1"
+                        Padding="6,1" MinHeight="0" VerticalAlignment="Center" FontWeight="SemiBold"
                         Content="&gt;_ SSH" />
-                <ItemsControl x:Name="VolumeButtons" ItemsSource="{Binding Volumes}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="platform:VolumeInfo">
-                            <!-- A text block, not string content: a "_" in a volume name is no access key. -->
-                            <!-- Как в Total Commander: на кнопке буква, полное имя — в подсказке. -->
-                            <!-- Фон кнопки совпадает с фоном полосы, поэтому контур задан явно цветом разделителей. -->
-                            <Button ToolTip.Tip="{Binding Name}" Padding="6.5,1" Margin="1,2"
-                                    BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="1"
-                                    Command="{Binding $parent[v:PanelView].((vm:SideViewModel)DataContext).OpenVolumeCommand}"
-                                    CommandParameter="{Binding}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <Path Data="{StaticResource Tandem.DriveGlyph}" VerticalAlignment="Center"
-                                          Stroke="{DynamicResource Tandem.SecondaryForeground}" StrokeThickness="1.2"
-                                          Stretch="Uniform" Width="14" Height="10" />
-                                    <TextBlock Text="{Binding ShortName}" FontWeight="SemiBold"
-                                               VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </DockPanel>
+                <StackPanel Grid.Column="2" IsVisible="{Binding HasVolumeSize}" ToolTip.Tip="{Binding VolumeText}"
+                            Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Classes="secondary" FontSize="12" Text="{Binding VolumeText}" IsVisible="{Binding !Layout.IsCompact}" />
+                    <TextBlock Classes="secondary" FontSize="12" Text="{Binding CompactVolumeText}" IsVisible="{Binding Layout.IsCompact}" />
+                    <ProgressBar x:Name="Usage" Width="72" Height="5" MinWidth="0" MinHeight="0" Maximum="1" Value="{Binding VolumeUsage}"
+                                 IsVisible="{Binding !Layout.IsCompact}" VerticalAlignment="Center"
+                                 Background="{DynamicResource Tandem.Track}" AutomationProperties.Name="{Binding VolumeText}">
+                        <ProgressBar.Template>
+                            <ControlTemplate>
+                                <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}">
+                                    <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left"
+                                            Background="{TemplateBinding Foreground}" />
+                                </Border>
+                            </ControlTemplate>
+                        </ProgressBar.Template>
+                    </ProgressBar>
+                </StackPanel>
+            </Grid>
         </Border>
 
-        <!-- Tabs. -->
-        <ListBox x:Name="TabStrip" DockPanel.Dock="Top" Focusable="False"
-                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                 ItemsSource="{Binding Tabs.Tabs}" SelectedItem="{Binding SelectedTab}"
-                 Background="{DynamicResource Tandem.SurfaceRaised}">
-            <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
-                <!-- A pinned tab shows a pin and has no close button. -->
-                <DataTemplate x:DataType="vm:TabViewModel">
-                    <DockPanel>
-                        <Path x:Name="PinGlyph" DockPanel.Dock="Left" IsVisible="{Binding IsPinned}"
-                              Data="{StaticResource Tandem.PinGlyph}" Fill="{DynamicResource Tandem.SecondaryForeground}"
-                              Stretch="Uniform" Width="8" Height="11" Margin="0,0,5,0" VerticalAlignment="Center" />
-                        <Button x:Name="CloseTabButton" DockPanel.Dock="Right" Classes="flat" Padding="3"
-                                Margin="6,0,-6,0" IsVisible="{Binding !IsPinned}"
-                                ToolTip.Tip="{loc:Tr Key=Menu_tab_close}"
-                                Command="{Binding $parent[v:PanelView].((vm:SideViewModel)DataContext).CloseTabCommand}"
-                                CommandParameter="{Binding}">
-                            <Path Data="{StaticResource Tandem.CloseGlyph}"
-                                  Stroke="{DynamicResource Tandem.SecondaryForeground}" StrokeThickness="1.5"
-                                  Stretch="Uniform" Width="7" Height="7" />
-                        </Button>
-                        <Path DockPanel.Dock="Left" IsVisible="{Binding IsTerminal}"
-                              Data="M 0,0 L 4,4 L 0,8 M 6,8 L 11,8" Stretch="Uniform"
-                              Width="11" Height="8" Margin="0,0,5,0" VerticalAlignment="Center"
-                              Stroke="{DynamicResource Tandem.SecondaryForeground}" StrokeThickness="1.4" />
-                        <TextBlock x:Name="TabTitle" Text="{Binding Title}" MaxWidth="180"
-                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    </DockPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Tandem.SurfaceRaised}">
+            <Grid x:Name="TabsBar" ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                <ListBox x:Name="TabStrip" Focusable="False" BorderThickness="0" Padding="0"
+                         Classes.many="{Binding Tabs.Tabs.Count, Converter={x:Static v:PanelView.ManyTabs}}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                         ItemsSource="{Binding Tabs.Tabs}" SelectedItem="{Binding SelectedTab}"
+                         Background="{DynamicResource Tandem.Transparent}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TabViewModel">
+                            <DockPanel>
+                                <Path x:Name="PinGlyph" DockPanel.Dock="Left" IsVisible="{Binding IsPinned}"
+                                      Data="M6 2H14V10L11.5 8.5L8 11L5 8L7.5 4.5ZM6.5 9.5L2 14"
+                                      Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.1"
+                                      StrokeLineCap="Round" StrokeJoin="Round" Stretch="Uniform"
+                                      Width="10" Height="10" Margin="1,0,8,0" VerticalAlignment="Center" />
+                                <Button x:Name="CloseTabButton" DockPanel.Dock="Right" Classes="flat panelIcon"
+                                        Width="23" Margin="5,0,-5,0" IsVisible="{Binding !IsPinned}"
+                                        ToolTip.Tip="{loc:Tr Key=Menu_tab_close}" AutomationProperties.Name="{loc:Tr Key=Menu_tab_close}"
+                                        Command="{Binding $parent[v:PanelView].((vm:SideViewModel)DataContext).CloseTabCommand}"
+                                        CommandParameter="{Binding}">
+                                    <v:SwissIcon Kind="close" Width="13" Height="13"
+                                                 Foreground="{Binding $parent[ListBoxItem].Foreground}" />
+                                </Button>
+                                <v:SwissIcon DockPanel.Dock="Left" IsVisible="{Binding IsTerminal}" Kind="terminal"
+                                             Width="13" Height="13" Margin="0,0,6,0"
+                                             Foreground="{Binding $parent[ListBoxItem].Foreground}" />
+                                <TextBlock x:Name="TabTitle" Text="{Binding Title}" MaxWidth="180" ToolTip.Tip="{Binding Title}"
+                                           Foreground="{Binding $parent[ListBoxItem].Foreground}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Button x:Name="NewTabButton" Grid.Column="1" Classes="flat panelIcon" Width="36"
+                        ToolTip.Tip="{loc:Tr Key=Menu_tab_new}" AutomationProperties.Name="{loc:Tr Key=Menu_tab_new}"
+                        Command="{Binding NewTabCommand}">
+                    <v:SwissIcon Kind="plus" Width="16" Height="16" Foreground="{DynamicResource Tandem.InkMuted}" />
+                </Button>
+            </Grid>
+        </Border>
 
         <Panel>
             <Panel IsVisible="{Binding ShowsTerminal}">
                 <net:TerminalView x:Name="SshTerminal" DataContext="{Binding Terminal}" />
             </Panel>
             <DockPanel IsVisible="{Binding !ShowsTerminal}">
-                <!-- Path row: back and forward (right click or long press: history), the path or its editor. -->
-                <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*">
-                    <Button x:Name="BackButton" Classes="flat" Content="‹" InputElement.IsHoldWithMouseEnabled="True"
+                <Grid x:Name="Navigation" DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*">
+                    <Button x:Name="BackButton" Classes="flat panelIcon history" Classes.unavailable="{Binding !SelectedTab.CanGoBack}"
+                            InputElement.IsHoldWithMouseEnabled="True" AutomationProperties.Name="{loc:Tr Key=View_Back}"
                             ToolTip.Tip="{loc:Tr Key=View_Back}" Command="{Binding GoBackCommand}">
-                        <Button.ContextFlyout>
-                            <MenuFlyout />
-                        </Button.ContextFlyout>
+                        <Button.ContextFlyout><MenuFlyout /></Button.ContextFlyout>
+                        <v:SwissIcon Kind="back" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}" />
                     </Button>
-                    <Button x:Name="ForwardButton" Grid.Column="1" Classes="flat" Content="›" InputElement.IsHoldWithMouseEnabled="True"
-                            ToolTip.Tip="{loc:Tr Key=View_Forward}" Command="{Binding GoForwardCommand}">
-                        <Button.ContextFlyout>
-                            <MenuFlyout />
-                        </Button.ContextFlyout>
+                    <Button x:Name="ForwardButton" Grid.Column="1" Classes="flat panelIcon history"
+                            Classes.unavailable="{Binding !SelectedTab.CanGoForward}" InputElement.IsHoldWithMouseEnabled="True"
+                            ToolTip.Tip="{loc:Tr Key=View_Forward}" AutomationProperties.Name="{loc:Tr Key=View_Forward}"
+                            Command="{Binding GoForwardCommand}">
+                        <Button.ContextFlyout><MenuFlyout /></Button.ContextFlyout>
+                        <v:SwissIcon Kind="forward" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}" />
                     </Button>
-                    <Border x:Name="PathRow" Grid.Column="2" Classes.active="{Binding IsActive}" Padding="6,2,2,2">
-                        <DockPanel>
-                            <!-- The favourites menu: the folders saved, and adding or removing this one. -->
-                            <Button x:Name="FavoritesButton" DockPanel.Dock="Right" Classes="flat" Content="+"
-                                    Padding="6,0" MinHeight="0" VerticalAlignment="Stretch" Focusable="False"
-                                    IsVisible="{Binding !IsEditingPath}" ToolTip.Tip="{loc:Tr Key=Panel_Favorites}" />
-                            <Panel>
-                                <TextBlock x:Name="PathLabel" Text="{Binding Panel.DisplayPath}" VerticalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsEditingPath}" />
-                                <TextBox x:Name="PathEditor" Text="{Binding PathText}" IsVisible="{Binding IsEditingPath}"
-                                         MinHeight="0" Padding="4,1" />
-                            </Panel>
-                        </DockPanel>
+                    <Border x:Name="PathRow" Grid.Column="2" Classes.active="{Binding IsActive}">
+                        <Panel>
+                            <DockPanel x:Name="Address" IsVisible="{Binding !IsEditingPath}"
+                                       ToolTip.Tip="{Binding Panel.DisplayPath}" AutomationProperties.Name="{Binding Panel.DisplayPath}">
+                                <Button x:Name="FavoritesButton" DockPanel.Dock="Right" Classes="flat panelIcon" Width="29"
+                                        ToolTip.Tip="{loc:Tr Key=Panel_Favorites}" AutomationProperties.Name="{loc:Tr Key=Panel_Favorites}">
+                                    <v:SwissIcon Kind="star" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
+                                </Button>
+                                <v:SwissIcon DockPanel.Dock="Left" Kind="folder" Width="16" Height="16" Margin="0,0,6,0"
+                                             IsVisible="{Binding !Layout.IsCompact}" />
+                                <!-- Measure from the leaf towards the root so that the nearest ancestor gets priority. -->
+                                <DockPanel HorizontalAlignment="Left" ClipToBounds="True">
+                                    <TextBlock x:Name="PathLabel" DockPanel.Dock="Right" Text="{Binding PathLeaf}"
+                                               VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <Panel ClipToBounds="True">
+                                        <ItemsControl ItemsSource="{Binding PathAncestors}">
+                                            <ItemsControl.ItemContainerTheme>
+                                                <ControlTheme TargetType="ContentPresenter">
+                                                    <Setter Property="DockPanel.Dock" Value="Right" />
+                                                    <Setter Property="ClipToBounds" Value="True" />
+                                                </ControlTheme>
+                                            </ItemsControl.ItemContainerTheme>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><DockPanel LastChildFill="False" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <DockPanel VerticalAlignment="Center">
+                                                        <v:SwissIcon DockPanel.Dock="Right" Classes="crumb" Kind="chevron" Width="12" Height="12" />
+                                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Panel>
+                                </DockPanel>
+                            </DockPanel>
+                            <TextBox x:Name="PathEditor" Text="{Binding PathText}" IsVisible="{Binding IsEditingPath}"
+                                     MinHeight="0" Padding="4,1" Margin="0,2" VerticalContentAlignment="Center" />
+                        </Panel>
                     </Border>
                 </Grid>
 
-                <!-- Status row: selection, or why the folder cannot be shown. -->
-                <Border DockPanel.Dock="Bottom" Background="{DynamicResource Tandem.BarBackground}" Padding="6,2">
-                    <DockPanel>
-                        <!-- A local folder that cannot be read for lack of permission: the system's Full Disk Access page. -->
+                <Border x:Name="StatusBar" DockPanel.Dock="Bottom" Background="{DynamicResource Tandem.Bar}"
+                        BorderBrush="{DynamicResource Tandem.Line}" BorderThickness="0,1,0,0">
+                    <DockPanel TextElement.FontSize="12">
                         <Button x:Name="OpenAccessSettings" DockPanel.Dock="Right" Classes="flat"
                                 Content="{loc:Tr Key=Shell_OpenAccessSettings}" IsVisible="{Binding IsAccessDenied}"
                                 Command="{Binding OpenAccessSettingsCommand}" />
-                        <!-- The panel's source lost its connection: read the folder again, which connects again. -->
                         <Button x:Name="Reconnect" DockPanel.Dock="Right" Classes="flat"
                                 Content="{loc:Tr Key=Panel_Reconnect}" IsVisible="{Binding IsConnectionLost}"
                                 Command="{Binding ReconnectCommand}" />
-                        <TextBlock x:Name="Status" Text="{Binding StatusLine}" Classes.error="{Binding HasError}"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding SelectionSize}" FontWeight="Medium"
+                                   Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding ShowsSelection}" />
+                        <Panel DockPanel.Dock="Left" Margin="0,0,6,0" IsVisible="{Binding ShowsSelection}">
+                            <v:SwissIcon Kind="check" Width="14" Height="14" Foreground="{DynamicResource Tandem.Marked}"
+                                         IsVisible="{Binding HasSelection}" />
+                            <v:SwissIcon Kind="folder" Width="14" Height="14" Foreground="{DynamicResource Tandem.InkMuted}"
+                                         IsVisible="{Binding !HasSelection}" />
+                        </Panel>
+                        <TextBlock x:Name="Status" Text="{Binding StatusCaption}" Classes.error="{Binding HasError}"
+                                   Classes.marked="{Binding HasSelection}" VerticalAlignment="Center"
+                                   ToolTip.Tip="{Binding StatusLine}" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
                 </Border>
 
-                <!-- Column headers: a click sorts by the column, a second click reverses the order. -->
-                <!-- This side's columns, in its order and widths (the rows use the same layout). The padding is the rows'
-                     own (Tandem.ListItemPadding), so each header starts where its cells start; the vertical scroll bar
-                     overlays the rows and takes no width from them. The font size is the list's. -->
+                <!-- Share the grid, padding and data font with the rows, including user-defined columns. -->
                 <Border x:Name="HeaderRow" DockPanel.Dock="Top" Background="{DynamicResource Tandem.HeaderBackground}"
-                        IsVisible="{Binding ShowsColumnHeaders}" Padding="{StaticResource Tandem.ListItemPadding}">
-                <Grid x:Name="Headers" ColumnDefinitions="*,0,0,0,0" TextElement.FontSize="{Binding Layout.FontSize}"
-                      v:ListLayoutColumns.Layout="{Binding Layout}">
-                    <Button x:Name="SortByName" Classes="flat" Command="{Binding SortByCommand}"
-                            CommandParameter="{x:Static listing:SortColumn.Name}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="{loc:Tr Key=Column_Name}" />
-                            <TextBlock Text="{Binding NameSortMark}" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="SortByExtension" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Extension}" Classes="flat" Command="{Binding SortByCommand}"
-                            CommandParameter="{x:Static listing:SortColumn.Extension}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="{loc:Tr Key=Column_Ext}" />
-                            <TextBlock Text="{Binding ExtensionSortMark}" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="SortBySize" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Size}" Classes="flat" Command="{Binding SortByCommand}"
-                            CommandParameter="{x:Static listing:SortColumn.Size}" HorizontalContentAlignment="Right">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="{loc:Tr Key=Column_Size}" />
-                            <TextBlock Text="{Binding SizeSortMark}" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="SortByDate" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Modified}" Classes="flat" Command="{Binding SortByCommand}"
-                            CommandParameter="{x:Static listing:SortColumn.Modified}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="{loc:Tr Key=Column_Date}" />
-                            <TextBlock Text="{Binding DateSortMark}" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="SortByMode" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Mode}" Classes="flat" Command="{Binding SortByCommand}"
-                            CommandParameter="{x:Static listing:SortColumn.Mode}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="{loc:Tr Key=Column_Mode}" />
-                            <TextBlock Text="{Binding ModeSortMark}" />
-                        </StackPanel>
-                    </Button>
-                </Grid>
+                        BorderBrush="{DynamicResource Tandem.Line}" BorderThickness="0,0,0,1" IsVisible="{Binding ShowsColumnHeaders}">
+                    <Grid x:Name="Headers" ColumnDefinitions="*,0,0,0,0" TextElement.FontSize="{Binding Layout.DataFontSize}"
+                          v:ListLayoutColumns.Layout="{Binding Layout}">
+                        <Button x:Name="SortByName" Classes="flat" Command="{Binding SortByCommand}"
+                                Content="{loc:Tr Key=Column_Name}" Tag="{Binding NameSortMark}"
+                                Classes.sorted="{Binding NameSortMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                CommandParameter="{x:Static listing:SortColumn.Name}" />
+                        <Button x:Name="SortByExtension" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Extension}"
+                                Classes="flat" Command="{Binding SortByCommand}" Content="{loc:Tr Key=Column_Ext}"
+                                Tag="{Binding ExtensionSortMark}" Classes.sorted="{Binding ExtensionSortMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                CommandParameter="{x:Static listing:SortColumn.Extension}" />
+                        <Button x:Name="SortBySize" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Size}"
+                                Classes="flat" Command="{Binding SortByCommand}" Content="{loc:Tr Key=Column_Size}"
+                                Tag="{Binding SizeSortMark}" Classes.sorted="{Binding SizeSortMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                CommandParameter="{x:Static listing:SortColumn.Size}" HorizontalContentAlignment="Right" />
+                        <Button x:Name="SortByDate" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Modified}"
+                                Classes="flat" Command="{Binding SortByCommand}" Content="{loc:Tr Key=Column_Date}"
+                                Tag="{Binding DateSortMark}" Classes.sorted="{Binding DateSortMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                CommandParameter="{x:Static listing:SortColumn.Modified}" />
+                        <Button x:Name="SortByMode" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Mode}"
+                                Classes="flat" Command="{Binding SortByCommand}" Content="{loc:Tr Key=Column_Mode}"
+                                Tag="{Binding ModeSortMark}" Classes.sorted="{Binding ModeSortMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                CommandParameter="{x:Static listing:SortColumn.Mode}" />
+                    </Grid>
                 </Border>
 
                 <Panel>

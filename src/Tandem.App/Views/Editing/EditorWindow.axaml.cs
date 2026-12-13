@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -38,6 +39,9 @@ public partial class EditorWindow : Window
     {
         ArgumentNullException.ThrowIfNull(editor);
         InitializeComponent();
+        var area = TextEditor.TextArea;
+        area.Bind(AvaloniaEdit.Editing.TextArea.SelectionBrushProperty, area.GetResourceObservable("Tandem.Focus"));
+        area.Bind(AvaloniaEdit.Editing.TextArea.SelectionForegroundProperty, area.GetResourceObservable("Tandem.OnFocus"));
         Editor = editor;
         _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
         DataContext = editor;

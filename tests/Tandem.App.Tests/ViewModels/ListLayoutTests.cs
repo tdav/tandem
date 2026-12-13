@@ -18,7 +18,7 @@ public class ListLayoutTests
             new ColumnSetting(ColumnId.Mode, false, 70),
             new ColumnSetting(ColumnId.Extension, true, 50),
             new ColumnSetting(ColumnId.Modified, true, 130),
-        ], fontSize: 16, rowHeight: 26);
+        ], fontSize: 16, rowHeight: 28);
 
         Assert.Equal(1, layout.SizeCell);
         Assert.Equal(2, layout.ModeCell);
@@ -31,7 +31,7 @@ public class ListLayoutTests
         Assert.True(layout.SizeVisible);
         Assert.False(layout.ModeVisible);
         Assert.Equal(16, layout.FontSize);
-        Assert.Equal(26, layout.RowHeight);
+        Assert.Equal(28, layout.RowHeight);
         Assert.Equal([ColumnId.Size, ColumnId.Mode, ColumnId.Extension, ColumnId.Modified],
             layout.Columns.Select(c => c.Column));
         Assert.Contains(nameof(ListLayoutViewModel.SizeCell), changed);
@@ -46,9 +46,81 @@ public class ListLayoutTests
 
         Assert.Equal(AppSettings.DefaultColumns, layout.Columns);
         Assert.Equal((1, 2, 3, 4), (layout.ExtensionCell, layout.SizeCell, layout.ModifiedCell, layout.ModeCell));
-        Assert.Equal(new GridLength(56), layout.Cell1Width);
+        Assert.Equal(new GridLength(53), layout.Cell1Width);
         Assert.Equal(AppSettings.DefaultFontSize, layout.FontSize);
+        Assert.Equal(12, layout.DataFontSize);
+        Assert.Equal(26, layout.RowHeight);
+    }
+
+    [Fact]
+    public void Saved_legacy_dimensions_are_preserved_even_after_resizing()
+    {
+        var layout = new ListLayoutViewModel();
+        layout.Apply([
+            new ColumnSetting(ColumnId.Extension, true, 56),
+            new ColumnSetting(ColumnId.Size, true, 84),
+            new ColumnSetting(ColumnId.Modified, true, 124),
+            new ColumnSetting(ColumnId.Mode, true, 84),
+        ], fontSize: 14, rowHeight: 22);
+
+        foreach (var width in new[] { 318, 600 })
+        {
+            layout.SetAvailableWidth(width);
+            Assert.Equal(22, layout.RowHeight);
+            Assert.Equal(new GridLength(84), layout.Cell2Width);
+            Assert.Equal(new GridLength(124), layout.Cell3Width);
+        }
+        Assert.Equal(new GridLength(56), layout.Cell1Width);
+        Assert.Equal(new GridLength(84), layout.Cell4Width);
+    }
+
+    [Fact]
+    public void Compact_layout_rechecks_custom_widths_and_keeps_space_for_the_font()
+    {
+        var layout = new ListLayoutViewModel();
+        layout.SetAvailableWidth(318);
+        Assert.Equal(23, layout.RowHeight);
+        var columns = AppSettings.DefaultColumns.ToArray();
+        columns[1] = columns[1] with { Width = 170 };
+        layout.Apply(columns, fontSize: 18, rowHeight: AppSettings.DefaultRowHeight);
+        Assert.Equal(24, layout.RowHeight);
+        Assert.Equal(new GridLength(170), layout.Cell2Width);
+        Assert.False(layout.ModifiedVisible);
+
+        layout.SetAvailableWidth(370);
+        Assert.True(layout.ModifiedVisible);
+        Assert.Equal(new GridLength(65), layout.Cell3Width);
+        layout.SetAvailableWidth(600);
         Assert.Equal(AppSettings.DefaultRowHeight, layout.RowHeight);
+    }
+
+    [Fact]
+    public void Narrow_pane_preserves_the_users_layout_and_restores_it_on_expansion()
+    {
+        var layout = new ListLayoutViewModel();
+        var columns = AppSettings.DefaultColumns.Reverse().ToArray();
+        layout.Apply(columns, 16, 30);
+        layout.SetAvailableWidth(318);
+        Assert.True(layout.IsCompact);
+        Assert.False(layout.ModeVisible);
+        Assert.False(layout.ExtensionVisible);
+        Assert.Equal(new GridLength(65), layout.Cell2Width);
+        Assert.Equal(new GridLength(77), layout.Cell3Width);
+        Assert.Equal(16, layout.FontSize);
+        Assert.Equal(30, layout.RowHeight);
+
+        layout.SetAvailableWidth(225);
+        Assert.False(layout.ModifiedVisible);
+        Assert.True(layout.SizeVisible);
+        layout.SetAvailableWidth(120);
+        Assert.False(layout.SizeVisible);
+        layout.SetAvailableWidth(600);
+        Assert.False(layout.IsCompact);
+        Assert.Equal(columns, layout.Columns);
+        Assert.True(layout.ModeVisible);
+        Assert.True(layout.ExtensionVisible);
+        Assert.Equal(new GridLength(columns[0].Width), layout.Cell1Width);
+        Assert.Equal(new GridLength(columns[3].Width), layout.Cell4Width);
     }
 
     [Fact]

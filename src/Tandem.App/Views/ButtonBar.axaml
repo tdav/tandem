@@ -11,16 +11,16 @@
         <ItemsControl x:Name="UserButtons" ItemsSource="{Binding ButtonBar.Buttons}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
+                    <WrapPanel Orientation="Horizontal" />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="settings:UserButton">
                     <!-- A text block, not string content: a "_" in a title is no access key. -->
-                    <Button Classes="flat" ToolTip.Tip="{Binding Program}"
+                    <Button Classes="flat" MinHeight="{DynamicResource Tandem.Size.ControlHeight}" Padding="12,4" ToolTip.Tip="{Binding Program}"
                             Command="{Binding $parent[v:ButtonBar].((vm:MainViewModel)DataContext).ButtonBar.RunCommand}"
                             CommandParameter="{Binding}">
-                        <TextBlock Text="{Binding Title}" />
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                     </Button>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

@@ -8,8 +8,10 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Tandem.App.Resources;
+using Tandem.App.Services;
 using Tandem.App.Views.Net;
 using Tandem.Core.Operations;
+using Tandem.Core.Themes;
 
 namespace Tandem.App.Tests;
 
@@ -218,26 +220,41 @@ public class LocalizationTests : LanguageTestBase
         return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
     }
 
-    [AvaloniaFact]
-    public void Design_system_tokens_switch_with_the_theme_and_back_the_views_and_controls()
+    [AvaloniaTheory]
+    [InlineData(BuiltInThemes.SwissBlueId, "#ffffff", "#393f46", "#151f2e", "#f5f8ff", "#0065ce", "#6fbeff")]
+    [InlineData(BuiltInThemes.StoneId, "#bbb8b0", "#2a2927", "#1b1a18", "#dbd7ce", "#25555c", "#c7754f")]
+    public void Design_system_tokens_switch_with_the_theme_and_back_the_views_and_controls(string id,
+        string surfaceLight, string surfaceDark, string inkLight, string inkDark, string accentLight, string focusDark)
     {
-        // tokens.json of the design system: surface, ink, accent, focus in each theme.
-        Assert.Equal(Color.Parse("#bbb8b0"), ThemeColor("Tandem.Surface", ThemeVariant.Light));
-        Assert.Equal(Color.Parse("#2a2927"), ThemeColor("Tandem.Surface", ThemeVariant.Dark));
-        Assert.Equal(Color.Parse("#1b1a18"), ThemeColor("Tandem.Ink", ThemeVariant.Light));
-        Assert.Equal(Color.Parse("#dbd7ce"), ThemeColor("Tandem.Ink", ThemeVariant.Dark));
-        Assert.Equal(Color.Parse("#25555c"), ThemeColor("Tandem.Accent", ThemeVariant.Light));
-        Assert.Equal(Color.Parse("#c7754f"), ThemeColor("Tandem.Focus", ThemeVariant.Dark));
+        var previous = ThemeService.Current;
+        try
+        {
+            ThemeService.Apply(id == BuiltInThemes.SwissBlueId ? BuiltInThemes.SwissBlue : BuiltInThemes.Stone);
+            Assert.Equal(Color.Parse(surfaceLight), ThemeColor("Tandem.Surface", ThemeVariant.Light));
+            Assert.Equal(Color.Parse(surfaceDark), ThemeColor("Tandem.Surface", ThemeVariant.Dark));
+            Assert.Equal(Color.Parse(inkLight), ThemeColor("Tandem.Ink", ThemeVariant.Light));
+            Assert.Equal(Color.Parse(inkDark), ThemeColor("Tandem.Ink", ThemeVariant.Dark));
+            Assert.Equal(Color.Parse(accentLight), ThemeColor("Tandem.Accent", ThemeVariant.Light));
+            Assert.Equal(Color.Parse(focusDark), ThemeColor("Tandem.Focus", ThemeVariant.Dark));
+            AssertThemeBrushesAndContrast();
+        }
+        finally { ThemeService.Apply(previous); }
+    }
 
+    private static void AssertThemeBrushesAndContrast()
+    {
         foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
         {
             // The views' keys and Fluent's control brushes stand on the tokens.
             Assert.Equal(ThemeColor("Tandem.Bar", theme), ThemeColor("Tandem.BarBackground", theme));
-            Assert.Equal(ThemeColor("Tandem.Bar", theme), ThemeColor("ButtonBackground", theme));
+            Assert.Equal(ThemeColor("Tandem.Button", theme), ThemeColor("ButtonBackground", theme));
             Assert.Equal(ThemeColor("Tandem.BarHover", theme), ThemeColor("ButtonBackgroundPointerOver", theme));
             Assert.Equal(ThemeColor("Tandem.Field", theme), ThemeColor("TextControlBackground", theme));
+            Assert.Equal(ThemeColor("Tandem.Edge", theme), ThemeColor("TextControlBorderBrush", theme));
+            Assert.Equal(ThemeColor("Tandem.Link", theme), ThemeColor("TextControlBorderBrushPointerOver", theme));
             Assert.Equal(ThemeColor("Tandem.Focus", theme), ThemeColor("TextControlBorderBrushFocused", theme));
-            Assert.Equal(ThemeColor("Tandem.Accent", theme), ThemeColor("Tandem.ActivePathBackground", theme));
+            Assert.Equal(ThemeColor("Tandem.Path", theme), ThemeColor("Tandem.ActivePathBackground", theme));
+            Assert.Equal(ThemeColor("Tandem.OnPath", theme), ThemeColor("Tandem.ActivePathForeground", theme));
             Assert.Equal(ThemeColor("Tandem.Cursor", theme), ThemeColor("Tandem.CursorBackground", theme));
             Assert.Equal(ThemeColor("Tandem.Line", theme), ThemeColor("Tandem.DividerBrush", theme));
 
@@ -250,6 +267,7 @@ public class LocalizationTests : LanguageTestBase
                     $"ink-muted on {background} in {theme}");
             Assert.True(Contrast(ThemeColor("Tandem.OnAccent", theme), ThemeColor("Tandem.Accent", theme)) >= 4.5);
             Assert.True(Contrast(ThemeColor("Tandem.OnFocus", theme), ThemeColor("Tandem.Focus", theme)) >= 4.5);
+            Assert.True(Contrast(ThemeColor("Tandem.OnPath", theme), ThemeColor("Tandem.Path", theme)) >= 4.5);
         }
     }
 

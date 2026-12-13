@@ -49,15 +49,16 @@ public sealed class ChecksumResultsWindow : Window
         MinHeight = 220;
         var layout = new DockPanel { Margin = new Thickness(16), LastChildFill = true };
         var summary = new StackPanel { Spacing = 8, Margin = new Thickness(0, 0, 0, 12) };
-        DockPanel.SetDock(summary, Dock.Top);
-        summary.Children.Add(new TextBlock { Text = model.Summary });
+        summary.Children.Add(new TextBlock { Text = model.Summary, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
         if (model.UnreadableLineNumbers.Count > 0)
             summary.Children.Add(new TextBlock
             {
                 Text = Loc.Format("Checksum_UnreadableLines", string.Join(", ", model.UnreadableLineNumbers)),
                 TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             });
-        layout.Children.Add(summary);
+        var details = new ScrollViewer { MaxHeight = 96, Content = summary };
+        DockPanel.SetDock(details, Dock.Top);
+        layout.Children.Add(details);
         var list = new ListBox
         {
             ItemsSource = model.Rows,
@@ -65,10 +66,14 @@ public sealed class ChecksumResultsWindow : Window
             {
                 var row = new StackPanel { Spacing = 3 };
                 if (result is null) return row;
-                row.Children.Add(new TextBlock
+                var status = new TextBlock
                 {
                     Text = Loc.Format("Checksum_ResultRow", result.RelativePath, Loc.Enum(result.Status)),
-                });
+                    TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                };
+                var color = result.Status == VerifyStatus.Ok ? "Tandem.Success" : "Tandem.Danger";
+                status.Bind(TextBlock.ForegroundProperty, status.GetResourceObservable(color));
+                row.Children.Add(status);
                 if (result.Actual is not null && result.Status == VerifyStatus.Mismatch)
                     row.Children.Add(new TextBlock
                     {

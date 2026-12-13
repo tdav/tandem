@@ -41,6 +41,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     public NavigationHistory History { get; } = new();
 
+    public bool CanGoBack => History.CanGoBack;
+    public bool CanGoForward => History.CanGoForward;
+
     /// <summary>A pinned tab cannot be closed.</summary>
     [ObservableProperty]
     public partial bool IsPinned { get; set; }
@@ -79,7 +82,10 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         if (_pendingStep != pending) return; // shown (the history moved) or superseded by another navigation
         _pendingStep = null;
         if (Panel is { IsLoading: false, ErrorKind: PanelErrorKind.NotFound } && History.Peek(step) == target)
+        {
             History.RemoveAt(step);
+            NotifyHistoryChanged();
+        }
     }
 
     private void OnNavigated(object? sender, VfsPath path)
@@ -95,6 +101,13 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         {
             History.Visit(path);
         }
+        NotifyHistoryChanged();
+    }
+
+    private void NotifyHistoryChanged()
+    {
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(CanGoForward));
     }
 
     private void OnPanelPropertyChanged(object? sender, PropertyChangedEventArgs e)

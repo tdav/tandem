@@ -5,9 +5,9 @@ namespace Tandem.Core.Themes;
 public sealed record ThemeInfo(string Id, string Name, string? Path, string? Error);
 
 /// <summary>
-/// The themes there are: the built-in "Stone" and every <c>*.json</c> of <see cref="Directory"/> (the app's
-/// <c>Themes</c> folder beside <c>settings.json</c>). A file's id is its name without ".json"; a file named like the
-/// built-in theme replaces it. Read anew on every call, so a theme dropped into the folder shows up without a restart.
+/// The themes there are: the built-in Swiss Blue and Stone pairs and every <c>*.json</c> of <see cref="Directory"/> (the app's
+/// <c>Themes</c> folder beside <c>settings.json</c>). A file's id is its name without ".json"; stone.json may replace Stone.
+/// The bundled Swiss Blue id is reserved so an exact default is always available. Read anew on every call, so a theme dropped into the folder shows up without a restart.
 /// </summary>
 public sealed class ThemeCatalog(string directory)
 {
@@ -17,7 +17,12 @@ public sealed class ThemeCatalog(string directory)
     /// <summary>The folder <c>Themes</c> under the app's state folder.</summary>
     public static string DirectoryIn(string stateDirectory) => System.IO.Path.Combine(stateDirectory, "Themes");
 
-    /// <summary>The built-in theme first, then the files by name.</summary>
+    public static IReadOnlyList<ThemeInfo> BuiltIns { get; } = [
+        new(BuiltInThemes.SwissBlueId, BuiltInThemes.SwissBlue.Name, null, null),
+        new(BuiltInThemes.StoneId, "Stone", null, null)
+    ];
+
+    /// <summary>Built-in themes first, then files by name. A valid override appears only once.</summary>
     public IReadOnlyList<ThemeInfo> List()
     {
         var files = new List<ThemeInfo>();
@@ -34,9 +39,8 @@ public sealed class ThemeCatalog(string directory)
                 files.Add(new ThemeInfo(id, id, path, e.Message));
             }
         }
-        var builtIn = files.Any(f => f.Id == BuiltInThemes.StoneId && f.Error is null)
-            ? []
-            : new[] { new ThemeInfo(BuiltInThemes.StoneId, BuiltInThemes.Stone.Name, null, null) };
+        var builtIn = BuiltIns.Where(t => !files.Any(f => f.Error is null &&
+            string.Equals(f.Id, t.Id, StringComparison.OrdinalIgnoreCase)));
         return builtIn.Concat(files.OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)).ToList();
     }
 
@@ -45,10 +49,12 @@ public sealed class ThemeCatalog(string directory)
     public ThemeDefinition Load(string? id, out string? error)
     {
         error = null;
-        if (string.IsNullOrWhiteSpace(id)) return BuiltInThemes.Stone;
+        if (string.IsNullOrWhiteSpace(id)) return BuiltInThemes.SwissBlue;
         var path = Files().FirstOrDefault(p => string.Equals(IdOf(p), id, StringComparison.OrdinalIgnoreCase));
         if (path is null)
         {
+            if (string.Equals(id, BuiltInThemes.SwissBlueId, StringComparison.OrdinalIgnoreCase))
+                return BuiltInThemes.SwissBlue;
             if (!string.Equals(id, BuiltInThemes.StoneId, StringComparison.OrdinalIgnoreCase))
                 error = $"No theme \"{id}\" in {Directory}.";
             return BuiltInThemes.Stone;
@@ -69,7 +75,9 @@ public sealed class ThemeCatalog(string directory)
         try
         {
             return System.IO.Directory.Exists(Directory)
-                ? System.IO.Directory.EnumerateFiles(Directory, "*.json").ToList()
+                ? System.IO.Directory.EnumerateFiles(Directory, "*.json")
+                    .Where(p => !string.Equals(IdOf(p), BuiltInThemes.SwissBlueId, StringComparison.OrdinalIgnoreCase))
+                    .ToList()
                 : [];
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

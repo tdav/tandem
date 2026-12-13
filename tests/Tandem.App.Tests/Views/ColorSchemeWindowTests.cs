@@ -19,7 +19,7 @@ public class ColorSchemeWindowTests : LanguageTestBase, IDisposable
 
     void IDisposable.Dispose()
     {
-        ThemeService.Apply(BuiltInThemes.Stone);
+        ThemeService.Apply(BuiltInThemes.SwissBlue);
         Dispose();
     }
 
@@ -64,15 +64,16 @@ public class ColorSchemeWindowTests : LanguageTestBase, IDisposable
     public async Task Settings_window_lists_the_theme_files_and_applying_one_saves_and_shows_it()
     {
         await using var app = await TestApp.StartAsync(configureServices: WithThemes(("x", ThemeJson)));
-        Assert.Equal(BuiltInThemes.StoneId, ThemeService.Current.Id);
+        Assert.Equal(BuiltInThemes.SwissBlueId, ThemeService.Current.Id);
         var window = await OpenAsync(app);
 
         var choice = Named<ComboBox>(window, "ColorSchemeChoice");
         var options = window.Settings.ColorSchemes;
-        // The built-in theme first, then the files: the bundled themes installed on start and the user's "x".
+        // Both built-in themes first, followed by the bundled themes installed on start and the user's "x".
         var expected = BundledThemes.FileNames.Select(Path.GetFileNameWithoutExtension).Append("x").Order();
-        Assert.Equal(BuiltInThemes.StoneId, options[0].Id);
-        Assert.Equal(expected, options.Skip(1).Select(o => o.Id).Order());
+        Assert.Equal(BuiltInThemes.SwissBlueId, options[0].Id);
+        Assert.Equal(BuiltInThemes.StoneId, options[1].Id);
+        Assert.Equal(expected, options.Skip(2).Select(o => o.Id).Order());
         var x = options.Single(o => o.Id == "x");
         Assert.Equal("X", x.Label);
         Assert.Same(options[0], choice.SelectedItem);
@@ -86,12 +87,19 @@ public class ColorSchemeWindowTests : LanguageTestBase, IDisposable
         Assert.Equal("x", ThemeService.Current.Id);
         Assert.Null(app.Main.ThemeError);
 
-        // Back to the built-in theme: no name is saved.
+        choice.SelectedItem = options[1];
+        Pump(window);
+        Click(window, Named<Button>(window, "Apply"));
+        Assert.Equal(BuiltInThemes.StoneId, ThemeService.Current.Id);
+        Assert.Equal(BuiltInThemes.StoneId, new JsonSettingsStore(app.StateDirectory).Load().ThemeName);
+
+        // Only Swiss Blue clears the saved id.
         choice.SelectedItem = options[0];
         Pump(window);
         Click(window, Named<Button>(window, "Ok"));
         Assert.Null(app.Main.Settings.Current.ThemeName);
-        Assert.Equal(BuiltInThemes.StoneId, ThemeService.Current.Id);
+        Assert.Null(new JsonSettingsStore(app.StateDirectory).Load().ThemeName);
+        Assert.Equal(BuiltInThemes.SwissBlueId, ThemeService.Current.Id);
         Assert.Empty(app.Failures);
     }
 
@@ -108,9 +116,20 @@ public class ColorSchemeWindowTests : LanguageTestBase, IDisposable
 
         window.Settings.SelectedColorScheme = broken;
         Pump(window);
-        Assert.Equal(BuiltInThemes.StoneId, window.Settings.SelectedColorScheme?.Id);
+        Assert.Equal(BuiltInThemes.SwissBlueId, window.Settings.SelectedColorScheme?.Id);
         Click(window, Named<Button>(window, "Apply"));
         Assert.Null(app.Main.Settings.Current.ThemeName);
+    }
+
+    [AvaloniaFact]
+    public async Task Explicit_stone_survives_a_restart_and_shows_as_selected()
+    {
+        await using var app = await TestApp.StartAsync(settings: AppSettings.Default with { ThemeName = BuiltInThemes.StoneId });
+        Assert.Equal(BuiltInThemes.StoneId, ThemeService.Current.Id);
+        var window = await OpenAsync(app);
+        Assert.Equal(BuiltInThemes.StoneId, window.Settings.SelectedColorScheme?.Id);
+        Click(window, Named<Button>(window, "Ok"));
+        Assert.Equal(BuiltInThemes.StoneId, new JsonSettingsStore(app.StateDirectory).Load().ThemeName);
     }
 
     [AvaloniaFact]

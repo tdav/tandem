@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Tandem.Preview.PreviewScene">
+    <UserControl.Styles>
+        <Style Selector="Button.action">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource ActionBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ActionEdge}"/>
+        </Style>
+        <Style Selector="Button.action:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ActionHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorder}"/>
+        </Style>
+        <Style Selector="Button.action:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ActionPressed}"/>
+        </Style>
+        <Style Selector="TextBox.prompt">
+            <Setter Property="Background" Value="{DynamicResource FieldFill}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorder}"/>
+            <Setter Property="Foreground" Value="{DynamicResource FieldText}"/>
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource FieldHint}"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <!-- The palette already defines the contrast of this hint. Fluent halves its opacity. -->
+        <Style Selector="TextBox.prompt /template/ TextBlock#PART_Placeholder">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="TextBox.prompt:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldFill}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldHover}"/>
+        </Style>
+        <Style Selector="TextBox.prompt:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldFill}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldFocus}"/>
+        </Style>
+        <Style Selector="TextBox.prompt:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource FieldDisabledText}"/>
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource FieldDisabledText}"/>
+        </Style>
+        <Style Selector="TextBox.prompt:disabled /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldDisabledFill}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorder}"/>
+        </Style>
+    </UserControl.Styles>
+    <!-- A fixed, offline snapshot of Tandem. Both panes use the same component templates. -->
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+        <Border x:Name="TitleBar"/>
+        <Grid x:Name="Panels" Grid.Row="1" ColumnDefinitions="*,Auto,*">
+            <Border x:Name="LeftPanel"/>
+            <Border x:Name="Splitter" Grid.Column="1"/>
+            <Border x:Name="RightPanel" Grid.Column="2"/>
+        </Grid>
+        <Border x:Name="CommandLine" Grid.Row="2"/>
+        <Border x:Name="FKeys" Grid.Row="3"/>
+    </Grid>
+</UserControl>

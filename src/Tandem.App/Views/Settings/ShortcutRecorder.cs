@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -31,11 +30,6 @@ public sealed class ShortcutRecorder : Border
     public ShortcutRecorder()
     {
         Focusable = true;
-        MinHeight = 32;
-        Padding = new Thickness(8, 4);
-        CornerRadius = new CornerRadius(4);
-        BorderThickness = new Thickness(1);
-        Bind(BorderBrushProperty, this.GetResourceObservable("Tandem.DividerBrush"));
         Child = _text;
         ShowState();
         // Before keyboard navigation and the window's default and cancel buttons see the key.
@@ -60,7 +54,7 @@ public sealed class ShortcutRecorder : Border
     private void ShowState()
     {
         _text.Text = Loc.Get(_isRecording ? "Settings_Recorder_Recording" : "Settings_Recorder_Idle");
-        BorderThickness = new Thickness(_isRecording ? 2 : 1);
+        Classes.Set("recording", _isRecording);
     }
 
     protected override void OnLostFocus(FocusChangedEventArgs e)

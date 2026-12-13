@@ -40,7 +40,7 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         // The design system's resources (colours, fonts, sizes) exist before any window is built.
-        ThemeService.Apply(BuiltInThemes.Stone);
+        ThemeService.Apply(BuiltInThemes.SwissBlue);
     }
 
     public override void OnFrameworkInitializationCompleted()

@@ -51,6 +51,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ExtendClientAreaToDecorationsHint = OperatingSystem.IsMacOS();
+        SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Width < 960);
         if (Input.PlatformKeys.IsWindows)
         {
             var menuBar = new NativeMenuBar();
