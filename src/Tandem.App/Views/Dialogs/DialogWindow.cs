@@ -37,22 +37,23 @@ public abstract class DialogWindow : Window
     protected void SetContent(Control initialFocus, IEnumerable<Control> body, Control? footerStart, Button[] buttons)
     {
         _initialFocus = initialFocus;
-        var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12, MinWidth = 380, MaxWidth = 560 };
+        var panel = new StackPanel { Spacing = 12, Margin = new Thickness(20), MinWidth = 380, MaxWidth = 560 };
         foreach (var control in body) panel.Children.Add(control);
-        var row = new StackPanel
+        var row = new WrapPanel
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
+            ItemSpacing = 8,
+            LineSpacing = 8,
             HorizontalAlignment = HorizontalAlignment.Right,
         };
         // «Отмена», переданная последней, встаёт в начало ряда: основное действие (Сохранить, ОК) — крайнее справа,
         // «Отмена» — слева от него. Где «Отмена» уже в середине ряда, порядок оставлен как задан.
         if (buttons.Length > 1 && buttons[^1].IsCancel) buttons = [buttons[^1], .. buttons[..^1]];
         foreach (var button in buttons) row.Children.Add(button);
-        var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var footer = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
         if (footerStart is not null)
         {
             footerStart.Margin = new Thickness(0, 0, 16, 0);
+            footerStart.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(footerStart, Dock.Left);
             footer.Children.Add(footerStart);
         }
@@ -61,7 +62,8 @@ public abstract class DialogWindow : Window
         Content = panel;
     }
 
-    protected static Button MakeButton(string text, bool isDefault = false, bool isCancel = false, string? name = null)
+    protected static Button MakeButton(string text, bool isDefault = false, bool isCancel = false, string? name = null,
+        bool danger = false)
     {
         var button = new Button
         {
@@ -72,6 +74,7 @@ public abstract class DialogWindow : Window
             HorizontalContentAlignment = HorizontalAlignment.Center,
         };
         if (name is not null) button.Name = name;
+        if (danger) button.Classes.Add("danger");
         return button;
     }
 
@@ -80,7 +83,7 @@ public abstract class DialogWindow : Window
 
     protected static TextBlock Text(string? text, bool secondary = false, string? name = null)
     {
-        var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
+        var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 560 };
         if (secondary) block.Classes.Add("secondary");
         if (name is not null) block.Name = name;
         return block;

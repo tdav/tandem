@@ -313,14 +313,14 @@ public sealed class SettingsViewModelTests : IDisposable
         var saved = new JsonSettingsStore(_directory).Load();
         Assert.Equal(
             [
-                new ColumnSetting(ColumnId.Size, true, 84), new ColumnSetting(ColumnId.Extension, true, 56),
-                new ColumnSetting(ColumnId.Modified, true, 124), new ColumnSetting(ColumnId.Mode, false, 84),
+                new ColumnSetting(ColumnId.Size, true, 87), new ColumnSetting(ColumnId.Extension, true, 53),
+                new ColumnSetting(ColumnId.Modified, true, 119), new ColumnSetting(ColumnId.Mode, false, 74),
             ],
             saved.LeftColumns);
         Assert.Equal(
             [
-                new ColumnSetting(ColumnId.Extension, true, 70), new ColumnSetting(ColumnId.Size, true, 84),
-                new ColumnSetting(ColumnId.Mode, true, 84), new ColumnSetting(ColumnId.Modified, true, 124),
+                new ColumnSetting(ColumnId.Extension, true, 70), new ColumnSetting(ColumnId.Size, true, 87),
+                new ColumnSetting(ColumnId.Mode, true, 74), new ColumnSetting(ColumnId.Modified, true, 119),
             ],
             saved.RightColumns);
 

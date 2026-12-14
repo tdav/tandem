@@ -24,6 +24,7 @@ public class LiteralLabelTests : LanguageTestBase
         var fs = TestApp.DefaultFileSystem();
         fs.AddDirectory(Project);
         fs.AddDirectory(Doubled);
+        fs.AddDirectory("/Volumes/USB_DISK");
         var state = AppState.Default(TestApp.Home) with
         {
             Language = "en",
@@ -71,10 +72,22 @@ public class LiteralLabelTests : LanguageTestBase
     {
         await using var app = await StartAsync();
 
-        var buttons = app.PanelView(PanelSide.Left).GetVisualDescendants().OfType<ItemsControl>()
-            .Single(c => c.Name == "VolumeButtons").GetVisualDescendants().OfType<Button>();
+        var view = app.PanelView(PanelSide.Left);
+        var arrow = view.GetVisualDescendants().OfType<Button>().Single(c => c.Name == "VolumeMenuButton");
+        app.Click(arrow);
+        var menu = Assert.IsType<MenuFlyout>(arrow.Flyout);
+        Assert.True(menu.IsOpen);
+        var usb = menu.Items.OfType<MenuItem>().Single(item => HeaderText(item) == "USB_DISK");
+        usb.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        await TestApp.WaitUntil(() => app.Left.CurrentPath == VfsPath.Local("/Volumes/USB_DISK"));
+        menu.Hide();
+        app.Pump();
 
-        Assert.Contains(["USB_DISK"], buttons.Select(ShownTexts));
+        var buttons = view.GetVisualDescendants().OfType<ItemsControl>()
+            .Single(c => c.Name == "VolumeButtons").GetVisualDescendants().OfType<Button>();
+        Assert.Contains(["USB_DISK"], buttons.Where(b => b.IsEffectivelyVisible).Select(ShownTexts));
+        Assert.Equal("50 B free of 100 B", app.Main.Left.VolumeText);
+        Assert.Equal(0.5, app.Main.Left.VolumeUsage);
     }
 
     [AvaloniaFact]

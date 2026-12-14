@@ -64,6 +64,9 @@
   <data name="Panel_Status" xml:space="preserve">
     <value>Выбрано {0} из {1}, {2}</value>
   </data>
+  <data name="Panel_SelectedCount" xml:space="preserve">
+    <value>Выбрано {0} из {1}</value>
+  </data>
   <data name="Panel_Error_AccessDenied" xml:space="preserve">
     <value>Нет доступа к папке {0}</value>
   </data>
@@ -493,7 +496,10 @@
 
   <!-- Main window parts; View_VolumeFree: {0} = free space, {1} = total size -->
   <data name="View_VolumeFree" xml:space="preserve">
-    <value>свободно {0} из {1}</value>
+    <value>Свободно {0} из {1}</value>
+  </data>
+  <data name="View_VolumeCompact" xml:space="preserve">
+    <value>{0} из {1}</value>
   </data>
   <data name="View_Back" xml:space="preserve">
     <value>Назад (правый щелчок — история)</value>
@@ -956,6 +962,9 @@
   </data>
   <data name="Shell_OpenAccessSettings" xml:space="preserve">
     <value>Открыть настройки доступа</value>
+  </data>
+  <data name="CommandLine_Hint" xml:space="preserve">
+    <value>Введите команду…</value>
   </data>
   <data name="CommandLine_Unavailable" xml:space="preserve">
     <value>Командная строка недоступна для этого источника</value>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Tandem.App/Views/SwissIcon.cs" Link="SwissIcon.cs" />
+    <ProjectReference Include="../../src/Tandem.Core/Tandem.Core.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Headless" VersionOverride="12.1.6" />
+    <PackageReference Include="Avalonia.Skia" VersionOverride="12.1.6" />
+  </ItemGroup>
+</Project>

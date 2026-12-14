@@ -32,9 +32,18 @@ public sealed class MessageDialog : Window
         {
             Margin = new Avalonia.Thickness(20),
             Spacing = 16,
+            MinWidth = 320,
             Children =
             {
-                new SelectableTextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 460 },
+                new ScrollViewer
+                {
+                    MaxHeight = 440,
+                    Content = new SelectableTextBlock
+                    {
+                        Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 460,
+                        Margin = new Avalonia.Thickness(0, 0, 12, 0),
+                    },
+                },
                 ok,
             },
         };

@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Tandem.App.Resources;
 using Tandem.App.ViewModels.Net;
@@ -27,9 +28,19 @@ public sealed class ConnectionListDialog : DialogWindow
             // Одна строка на подключение: имя и адрес одним шрифтом, адреса выровнены общей колонкой.
             ItemTemplate = new FuncDataTemplate<ConnectionProfile>((profile, _) =>
             {
-                var row = new Grid { ColumnDefinitions = { new ColumnDefinition { SharedSizeGroup = "Name" }, new ColumnDefinition() } };
-                row.Children.Add(new TextBlock { Text = profile?.Name, Margin = new Thickness(0, 0, 16, 0) });
-                var address = new TextBlock { Text = profile?.Address };
+                var row = new Grid { ColumnDefinitions = { new ColumnDefinition { SharedSizeGroup = "Name", MaxWidth = 194 }, new ColumnDefinition() } };
+                var name = new TextBlock
+                {
+                    Text = profile?.Name, Margin = new Thickness(0, 0, 16, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeight.SemiBold,
+                };
+                ToolTip.SetTip(name, profile?.Name);
+                row.Children.Add(name);
+                var address = new TextBlock
+                {
+                    Text = profile?.Address, TextTrimming = TextTrimming.CharacterEllipsis, Classes = { "secondary" },
+                };
+                ToolTip.SetTip(address, profile?.Address);
                 Grid.SetColumn(address, 1);
                 row.Children.Add(address);
                 return row;
@@ -44,7 +55,7 @@ public sealed class ConnectionListDialog : DialogWindow
         var connect = MakeButton(Loc.Get("Connection_Connect"), isDefault: true, name: "Connect");
         var add = MakeButton(Loc.Get("Connection_New"), name: "Create");
         var edit = MakeButton(Loc.Get("Connection_Edit"), name: "Edit");
-        var delete = MakeButton(Loc.Get("Button_Delete"), name: "Delete");
+        var delete = MakeButton(Loc.Get("Button_Delete"), name: "Delete", danger: true);
         var vaultAction = MakeButton("", name: "VaultAction");
         var vaultStatus = Text(null, secondary: true);
         var close = MakeButton(Loc.Get("Connection_Close"), isCancel: true, name: "Close");
@@ -60,7 +71,7 @@ public sealed class ConnectionListDialog : DialogWindow
         model.PropertyChanged += (_, _) => Refresh();
         Refresh();
 
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var actions = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
         actions.Children.Add(add);
         actions.Children.Add(edit);
         actions.Children.Add(delete);
@@ -91,7 +102,7 @@ public sealed class ConnectionEditDialog : DialogWindow
     public ConnectionEditDialog(ConnectionEditViewModel model) : base(Loc.Get("Connection_EditTitle"))
     {
         DataContext = model;
-        var fields = new StackPanel { Spacing = 7 };
+        var fields = new StackPanel { Spacing = 8, Margin = new Thickness(0, 0, 12, 0) };
         var name = TextBoxFor(nameof(model.Name), m => m.Name, (m, value) => m.Name = value);
         var host = TextBoxFor(nameof(model.Host), m => m.Host, (m, value) => m.Host = value);
         var port = TextBoxFor(nameof(model.Port), m => m.Port, (m, value) => m.Port = value);
@@ -150,6 +161,7 @@ public sealed class ConnectionEditDialog : DialogWindow
         var secretField = new StackPanel { Spacing = 4, Children = { secretLabel, secret, remember } };
         fields.Children.Add(secretField);
         var plainWarning = Text(Loc.Get("Connection_PlainFtpWarning"), name: "PlainFtpWarning");
+        plainWarning.Bind(TextBlock.ForegroundProperty, plainWarning.GetResourceObservable("Tandem.Warning"));
         fields.Children.Add(plainWarning);
         var initialPath = Field("Connection_InitialPath", TextBoxFor(nameof(model.InitialPath), m => m.InitialPath, (m, value) => m.InitialPath = value));
         fields.Children.Add(initialPath);
@@ -157,7 +169,6 @@ public sealed class ConnectionEditDialog : DialogWindow
         var encodingField = Field("Connection_FtpEncoding", encoding);
         fields.Children.Add(encodingField);
         var errorText = ErrorText("Error");
-        fields.Children.Add(errorText);
         var scrolling = new ScrollViewer { MaxHeight = 540, Content = fields };
 
         var refreshingAuth = false;
@@ -188,7 +199,7 @@ public sealed class ConnectionEditDialog : DialogWindow
         var cancel = CancelButton();
         cancel.Click += (_, _) => Close();
         Closed += (_, _) => model.Secret = "";
-        SetContent(name, [scrolling], save, cancel);
+        SetContent(name, [scrolling, errorText], save, cancel);
 
         void RefreshAuthentication()
         {
@@ -220,8 +231,12 @@ public sealed class ConnectionEditDialog : DialogWindow
         return field;
     }
 
-    private static StackPanel Field(string label, Control field) =>
-        new() { Spacing = 4, Children = { Text(Loc.Get(label)), field } };
+    private static StackPanel Field(string label, Control field)
+    {
+        var caption = Text(Loc.Get(label));
+        AutomationProperties.SetLabeledBy(field, caption);
+        return new StackPanel { Spacing = 4, Children = { caption, field } };
+    }
 
     private static ComboBoxItem Item<T>(T value) where T : struct, Enum =>
         // Строка, а не TextBlock: элемент-контрол ComboBox показывает в поле выбора «снимком» через VisualBrush —

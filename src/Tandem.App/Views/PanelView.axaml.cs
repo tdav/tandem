@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -15,12 +16,23 @@ namespace Tandem.App.Views;
 /// context is a <see cref="SideViewModel"/>.</summary>
 public partial class PanelView : UserControl
 {
+    // Keep drive-letter shortcuts on Windows. On macOS the button shows the current volume by name.
+    public static readonly IMultiValueConverter ShowDrive = new FuncMultiValueConverter<object, bool>(values =>
+        OperatingSystem.IsWindows() || values.ToArray() is [var volume, var primary] && Equals(volume, primary));
+    public static readonly IValueConverter DriveIcon =
+        new FuncValueConverter<bool, string>(removable => removable ? "external" : "drive");
+    public static readonly IValueConverter SortIcon =
+        new FuncValueConverter<string, string>(mark => mark == "▼" ? "down" : "up");
+    public static readonly IValueConverter ManyTabs = new FuncValueConverter<int, bool>(count => count > 2);
+
     private SideViewModel? _side;
     private bool _showedTerminal;
 
     public PanelView()
     {
         InitializeComponent();
+        if (VolumeMenuButton.Flyout is MenuFlyout volumes)
+            volumes.Opening += (_, _) => FillVolumeMenu(volumes);
         PathEditor.AddHandler(KeyDownEvent, OnPathEditorKeyDown, RoutingStrategies.Tunnel);
         PathEditor.LostFocus += OnPathEditorLostFocus;
         foreach (var button in new[] { BackButton, ForwardButton })
@@ -48,7 +60,7 @@ public partial class PanelView : UserControl
     /// <summary>The control the favourites menu opens at.</summary>
     public Control PathRowControl => PathRow;
 
-    /// <summary>The "+" at the end of the path row: opens the favourites menu; for tests.</summary>
+    /// <summary>The star at the end of the path row opens the favourites menu.</summary>
     public Button FavoritesButtonControl => FavoritesButton;
 
     public FileListView List => FileList;
@@ -120,7 +132,7 @@ public partial class PanelView : UserControl
     private void OnPathRowDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (_side is not { IsEditingPath: false } side) return;
-        // A double click on the "+" button: its own clicks open the menu already.
+        // A double click on the star: its own clicks open the menu already.
         if (e.Source is Visual source && (ReferenceEquals(source, FavoritesButton) || FavoritesButton.IsVisualAncestorOf(source)))
             return;
         e.Handled = true;
@@ -160,6 +172,19 @@ public partial class PanelView : UserControl
         };
         OpenTabMenu = menu;
         menu.Open(item);
+    }
+
+    private void FillVolumeMenu(MenuFlyout flyout)
+    {
+        flyout.Items.Clear();
+        if (_side is not { } side) return;
+        foreach (var volume in side.Volumes)
+            flyout.Items.Add(new MenuItem
+            {
+                Header = LiteralLabel.For(volume.Name),
+                Command = side.OpenVolumeCommand,
+                CommandParameter = volume,
+            });
     }
 
     private void FillHistoryMenu(MenuFlyout flyout)

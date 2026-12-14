@@ -6,6 +6,7 @@
              x:Class="Tandem.App.Views.Net.TerminalView"
              x:DataType="vm:TerminalViewModel"
              Background="{DynamicResource Tandem.TerminalBackground}">
+  <!-- A fixed terminal palette preserves the contrast of ANSI output in either application theme. -->
   <UserControl.Resources>
     <SolidColorBrush x:Key="Tandem.TerminalBackground" Color="#000000" />
     <SolidColorBrush x:Key="Tandem.TerminalForeground" Color="#E5EDF5" />
@@ -28,16 +29,18 @@
     <SolidColorBrush x:Key="Tandem.TerminalAnsi15" Color="#FFFFFF" />
   </UserControl.Resources>
   <Grid RowDefinitions="*,Auto">
-    <net:TerminalControl x:Name="Terminal" Margin="12,10" />
-    <Border Grid.Row="1" Background="#10151C" BorderBrush="#273442" BorderThickness="0,1,0,0" Padding="12,6">
-      <DockPanel LastChildFill="True">
-        <ToggleButton x:Name="KeepOnTop" DockPanel.Dock="Right" IsVisible="False"
-                      Content="{r:Tr Key=Terminal_KeepOnTop}" />
-        <Button DockPanel.Dock="Right" Margin="0,0,8,0" IsVisible="{Binding CanReconnect}"
+    <ThemeVariantScope RequestedThemeVariant="Dark">
+      <net:TerminalControl x:Name="Terminal" Margin="12,10" />
+    </ThemeVariantScope>
+    <Border Grid.Row="1" Background="{DynamicResource Tandem.Bar}" BorderBrush="{DynamicResource Tandem.Line}"
+            BorderThickness="0,1,0,0" Padding="12,6">
+      <WrapPanel ItemSpacing="12" LineSpacing="4">
+        <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Tandem.Ink}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusText}" />
+        <Button Classes="primary" IsVisible="{Binding CanReconnect}"
                 Command="{Binding ReconnectCommand}" Content="{r:Tr Key=Terminal_Reconnect}" />
-        <TextBlock Text="{Binding StatusText}" Foreground="#E5EDF5"
-                   VerticalAlignment="Center" TextWrapping="Wrap" />
-      </DockPanel>
+        <ToggleButton x:Name="KeepOnTop" IsVisible="False" Content="{r:Tr Key=Terminal_KeepOnTop}" />
+      </WrapPanel>
     </Border>
   </Grid>
 </UserControl>

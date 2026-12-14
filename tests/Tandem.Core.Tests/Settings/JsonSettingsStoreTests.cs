@@ -94,11 +94,11 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal(AppSettings.CurrentVersion, settings.Version);
         Assert.Equal(ThemeChoice.System, settings.Theme);
         Assert.Equal(14, settings.FontSize);
-        Assert.Equal(22, settings.RowHeight);
+        Assert.Equal(26, settings.RowHeight);
         Assert.Equal(
             [
-                new ColumnSetting(ColumnId.Extension, true, 56), new ColumnSetting(ColumnId.Size, true, 84),
-                new ColumnSetting(ColumnId.Modified, true, 124), new ColumnSetting(ColumnId.Mode, true, 84),
+                new ColumnSetting(ColumnId.Extension, true, 53), new ColumnSetting(ColumnId.Size, true, 87),
+                new ColumnSetting(ColumnId.Modified, true, 119), new ColumnSetting(ColumnId.Mode, true, 74),
             ],
             AppSettings.DefaultColumns);
         Assert.Equal(AppSettings.DefaultColumns, settings.LeftColumns);
@@ -211,6 +211,20 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Existing_row_height_and_widths_survive_the_new_defaults()
+    {
+        var json = SampleJson();
+        json["RowHeight"] = 22;
+        json["LeftColumns"]![0]!["Width"] = 84;
+        WriteRaw(json.ToJsonString());
+
+        var loaded = Store().Load();
+
+        Assert.Equal(22, loaded.RowHeight);
+        Assert.Equal(new ColumnSetting(ColumnId.Size, true, 84), loaded.LeftColumns[0]);
+    }
+
+    [Fact]
     public void Numbers_left_out_of_the_file_get_their_defaults()
     {
         var json = SampleJson();
@@ -224,8 +238,8 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         Assert.Equal(AppSettings.DefaultFontSize, loaded.FontSize);
         Assert.Equal(AppSettings.DefaultRowHeight, loaded.RowHeight);
-        Assert.Equal(new ColumnSetting(ColumnId.Size, true, 84), loaded.LeftColumns[0]);
-        Assert.Equal(new ColumnSetting(ColumnId.Modified, true, 124), loaded.RightColumns[2]);
+        Assert.Equal(new ColumnSetting(ColumnId.Size, true, 87), loaded.LeftColumns[0]);
+        Assert.Equal(new ColumnSetting(ColumnId.Modified, true, 119), loaded.RightColumns[2]);
         Assert.False(File.Exists(BadFile));
     }
 
@@ -246,7 +260,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         Assert.Equal(AppSettings.DefaultFontSize, loaded.FontSize);
         Assert.Equal(AppSettings.DefaultRowHeight, loaded.RowHeight);
-        Assert.Equal(new ColumnSetting(ColumnId.Extension, false, 56), loaded.LeftColumns[0]);
+        Assert.Equal(new ColumnSetting(ColumnId.Extension, false, 53), loaded.LeftColumns[0]);
     }
 
     [Fact]
@@ -284,7 +298,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal(
             [
                 new ColumnSetting(ColumnId.Modified, false, 100), new ColumnSetting(ColumnId.Size, true, 70),
-                new ColumnSetting(ColumnId.Extension, true, 56), new ColumnSetting(ColumnId.Mode, true, 84),
+                new ColumnSetting(ColumnId.Extension, true, 53), new ColumnSetting(ColumnId.Mode, true, 74),
             ],
             loaded.LeftColumns);
         Assert.Equal(AppSettings.DefaultColumns, loaded.RightColumns);

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Tandem.App.Resources;
@@ -13,12 +14,17 @@ public sealed class ConfirmDeleteDialog : DialogWindow
 {
     public ConfirmDeleteDialog(ConfirmDeleteDialogViewModel vm) : base(vm.Title)
     {
-        var delete = MakeButton(vm.PrimaryButtonText, isDefault: !vm.CancelIsDefault, name: "Delete");
+        var delete = MakeButton(vm.PrimaryButtonText, isDefault: !vm.CancelIsDefault, name: "Delete", danger: true);
         delete.Click += (_, _) => Close(true);
         var cancel = CancelButton(isDefault: vm.CancelIsDefault);
         cancel.Click += (_, _) => Close(false);
         var body = new List<Control> { Text(vm.Message, name: "Message") };
-        if (vm.Warning is { } warning) body.Add(Text(warning, name: "Warning"));
+        if (vm.Warning is { } warning)
+        {
+            var note = Text(warning, name: "Warning");
+            note.Bind(TextBlock.ForegroundProperty, note.GetResourceObservable("Tandem.Warning"));
+            body.Add(note);
+        }
         SetContent(vm.CancelIsDefault ? cancel : delete, body, delete, cancel);
     }
 }
@@ -29,7 +35,7 @@ public sealed class ConfirmQuitDialog : DialogWindow
 {
     public ConfirmQuitDialog(int operationCount) : base(Loc.Get("Quit_Title"))
     {
-        var quit = MakeButton(Loc.Get("Button_StopAndQuit"), isDefault: false, name: "StopAndQuit");
+        var quit = MakeButton(Loc.Get("Button_StopAndQuit"), isDefault: false, name: "StopAndQuit", danger: true);
         quit.Click += (_, _) => Close(true);
         var stay = MakeButton(Loc.Get("Button_Stay"), isDefault: true, isCancel: true, name: "Stay");
         stay.Click += (_, _) => Close(false);
@@ -46,7 +52,7 @@ public sealed class SaveChangesDialog : DialogWindow
     {
         var save = MakeButton(Loc.Get("Button_Save"), isDefault: true, name: "Save");
         save.Click += (_, _) => Close(SaveChangesAnswer.Save);
-        var discard = MakeButton(Loc.Get("Button_DontSave"), name: "Discard");
+        var discard = MakeButton(Loc.Get("Button_DontSave"), name: "Discard", danger: true);
         discard.Click += (_, _) => Close(SaveChangesAnswer.Discard);
         var cancel = CancelButton();
         cancel.Click += (_, _) => Close(SaveChangesAnswer.Cancel);
@@ -68,7 +74,8 @@ public sealed class EditorSaveDialog : DialogWindow
             EditorSaveQuestion.UploadToSource => "Button_Upload",
             EditorSaveQuestion.OverwriteChangedAtSource => "Button_OverwriteOnServer",
             _ => "Button_SaveInUtf8",
-        }), name: "Confirm");
+        }), name: "Confirm", danger: question is EditorSaveQuestion.OverwriteChangedFile
+            or EditorSaveQuestion.ReplaceUnsavableBytes or EditorSaveQuestion.OverwriteChangedAtSource);
         go.Click += (_, _) => Close(true);
         var cancel = CancelButton(isDefault: true);
         cancel.Click += (_, _) => Close(false);
@@ -83,7 +90,7 @@ public sealed class UploadBeforeCloseDialog : DialogWindow
     {
         var upload = MakeButton(Loc.Get("Button_Upload"), name: "Upload");
         upload.Click += (_, _) => Close(SaveChangesAnswer.Save);
-        var discard = MakeButton(Loc.Get("RemoteEdit_DiscardUpload"), name: "DiscardUpload");
+        var discard = MakeButton(Loc.Get("RemoteEdit_DiscardUpload"), name: "DiscardUpload", danger: true);
         discard.Click += (_, _) => Close(SaveChangesAnswer.Discard);
         var cancel = CancelButton(isDefault: true);
         cancel.Click += (_, _) => Close(SaveChangesAnswer.Cancel);

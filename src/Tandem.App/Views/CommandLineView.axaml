@@ -1,20 +1,43 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Tandem.App.ViewModels"
+             xmlns:v="using:Tandem.App.Views"
              xmlns:loc="using:Tandem.App.Resources"
              x:Class="Tandem.App.Views.CommandLineView"
              x:DataType="vm:CommandLineViewModel">
-    <!-- The prompt (the active panel's folder), the field, and while a command runs, a note saying so. -->
-    <Border Background="{DynamicResource Tandem.BarBackground}" BorderBrush="{DynamicResource Tandem.DividerBrush}"
-            BorderThickness="0,1,0,0" Padding="6,3">
-        <DockPanel>
-            <TextBlock DockPanel.Dock="Left" Classes="secondary" VerticalAlignment="Center" Margin="0,0,6,0"
-                       MaxWidth="360" TextTrimming="LeadingCharacterEllipsis"
-                       Text="{Binding Prompt, StringFormat='{}{0}&gt;'}" />
-            <TextBlock x:Name="RunningNote" DockPanel.Dock="Right" Classes="secondary" VerticalAlignment="Center"
-                       Margin="6,0,0,0" Text="{loc:Tr Key=CommandLine_Running}" IsVisible="{Binding IsRunning}" />
-            <TextBox x:Name="CommandLineBox" MinHeight="0" Padding="4,1" Text="{Binding Text}"
-                     IsEnabled="{Binding IsAvailable}" PlaceholderText="{Binding Placeholder}" />
-        </DockPanel>
-    </Border>
+    <UserControl.Styles>
+        <Style Selector="DockPanel.prompt">
+            <Setter Property="Margin" Value="12,8" />
+        </Style>
+        <Style Selector=":is(Window).compact DockPanel.prompt">
+            <Setter Property="Margin" Value="8,4" />
+        </Style>
+        <Style Selector="TextBlock.path">
+            <Setter Property="MaxWidth" Value="360" />
+            <Setter Property="Text" Value="{Binding Prompt}" />
+        </Style>
+        <Style Selector=":is(Window).compact TextBlock.path">
+            <Setter Property="MaxWidth" Value="130" />
+            <Setter Property="Text" Value="{Binding CompactPrompt}" />
+        </Style>
+        <Style Selector="TextBox#CommandLineBox">
+            <Setter Property="Height" Value="{DynamicResource Tandem.Size.FieldHeight}" />
+        </Style>
+        <Style Selector=":is(Window).compact TextBox#CommandLineBox">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="8,1" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Classes="prompt">
+        <v:SwissIcon DockPanel.Dock="Left" Kind="terminal" Width="16" Height="16" Margin="0,0,7,0"
+                     Foreground="{DynamicResource Tandem.Link}" />
+        <TextBlock DockPanel.Dock="Left" Classes="path" VerticalAlignment="Center" Margin="0,0,10,0"
+                   TextTrimming="LeadingCharacterEllipsis" Foreground="{DynamicResource Tandem.Link}"
+                   FontSize="12" FontWeight="Medium" FontFamily="{DynamicResource Tandem.Font.Mono}"
+                   ToolTip.Tip="{Binding Prompt}" />
+        <TextBlock x:Name="RunningNote" DockPanel.Dock="Right" Classes="secondary" VerticalAlignment="Center"
+                   Margin="6,0,0,0" Text="{loc:Tr Key=CommandLine_Running}" IsVisible="{Binding IsRunning}" />
+        <TextBox x:Name="CommandLineBox" MinHeight="0" FontSize="12" Text="{Binding Text}"
+                 IsEnabled="{Binding IsAvailable}" PlaceholderText="{Binding Placeholder, TargetNullValue={loc:Tr Key=CommandLine_Hint}}" />
+    </DockPanel>
 </UserControl>

@@ -3,7 +3,7 @@ namespace Tandem.App.Services;
 /// <summary>
 /// Which resource key stands on which design system colour token: the views' own keys, Fluent's control brushes and
 /// colours, and the file list icons. <see cref="ThemeService"/> writes them from the applied theme into both theme
-/// variants. Keys with no token (marked files, errors, drag and drop, the comparison, file colours, hidden icons)
+/// variants. Keys with no token (drag and drop, the comparison, file colours)
 /// stay in App.axaml.
 /// </summary>
 internal static class ThemeResourceMap
@@ -17,8 +17,11 @@ internal static class ThemeResourceMap
         ("Tandem.SecondaryForeground", "ink-muted"),
         ("Tandem.PathBackground", "bar"),
         ("Tandem.PathForeground", "ink"),
-        ("Tandem.ActivePathBackground", "accent"),
-        ("Tandem.ActivePathForeground", "on-accent"),
+        ("Tandem.ActivePathBackground", "path"),
+        ("Tandem.ActivePathForeground", "on-path"),
+        ("Tandem.MarkedForeground", "marked"),
+        ("Tandem.ErrorForeground", "danger"),
+        ("Tandem.HiddenIcon", "hidden"),
         ("Tandem.CursorBackground", "cursor"),
         ("Tandem.CursorBorder", "edge"),
         ("Tandem.TabActiveBackground", "surface"),
@@ -31,7 +34,7 @@ internal static class ThemeResourceMap
     public static readonly IReadOnlyList<(string Key, string Token)> FluentBrushes =
     [
         // Buttons and F-keys.
-        ("ButtonBackground", "bar"), ("ButtonBackgroundPointerOver", "bar-hover"),
+        ("ButtonBackground", "button"), ("ButtonBackgroundPointerOver", "bar-hover"),
         ("ButtonBackgroundPressed", "bar-pressed"), ("ButtonBackgroundDisabled", "surface-raised"),
         ("ButtonForeground", "ink"), ("ButtonForegroundPointerOver", "ink"), ("ButtonForegroundPressed", "ink"),
         ("ButtonForegroundDisabled", "ink-disabled"),
@@ -46,7 +49,11 @@ internal static class ThemeResourceMap
         // Text fields (the command line, dialogs, rename, path editor).
         ("TextControlBackground", "field"), ("TextControlBackgroundPointerOver", "field"),
         ("TextControlBackgroundFocused", "field"),
-        ("TextControlBorderBrush", "line"), ("TextControlBorderBrushPointerOver", "line"),
+        ("TextControlBorderBrush", "edge"), ("TextControlBorderBrushPointerOver", "link"),
+        ("TextControlBackgroundDisabled", "surface-raised"), ("TextControlForegroundDisabled", "ink-disabled"),
+        ("TextControlBorderBrushDisabled", "line"), ("TextControlPlaceholderForegroundDisabled", "ink-disabled"),
+        ("ButtonBorderBrush", "line"), ("ButtonBorderBrushPointerOver", "edge"),
+        ("ButtonBorderBrushPressed", "edge"), ("ButtonBorderBrushDisabled", "line"),
         ("TextControlBorderBrushFocused", "focus"),
         ("TextControlForeground", "ink"), ("TextControlForegroundPointerOver", "ink"),
         ("TextControlForegroundFocused", "ink"),
@@ -120,7 +127,7 @@ internal static class ThemeResourceMap
         ("ToolTipBackground", "surface-raised"), ("ToolTipForeground", "ink"), ("ToolTipBorderBrush", "line"),
 
         // Scroll bars: the thumb.
-        ("ScrollBarThumbFillPointerOver", "edge"), ("ScrollBarThumbFillPressed", "edge"),
+        ("ScrollBarThumbFillPointerOver", "link"), ("ScrollBarThumbFillPressed", "link"),
 
         // Keyboard focus outline.
         ("SystemControlFocusVisualPrimaryBrush", "focus"),
@@ -130,8 +137,8 @@ internal static class ThemeResourceMap
     /// token.</summary>
     public static readonly IReadOnlyList<(string Key, string Token)> FluentColors =
     [
-        ("ScrollBarThumbBackgroundColor", "line"),
-        ("ScrollBarPanningThumbBackgroundColor", "line"),
+        ("ScrollBarThumbBackgroundColor", "edge"),
+        ("ScrollBarPanningThumbBackgroundColor", "edge"),
     ];
 
     /// <summary>The 16×16 design box every icon is drawn in (filled transparent, so the image keeps its size).</summary>

@@ -9,30 +9,60 @@
         Title="{loc:Tr Key=Settings_Title}"
         Width="900" Height="580" MinWidth="720" MinHeight="420"
         CanMinimize="False" ShowInTaskbar="False">
+    <Window.Styles>
+        <!-- Six Russian headers must remain reachable at 720 DIP. -->
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="{DynamicResource Tandem.FontSize.DialogText}" />
+            <Setter Property="Padding" Value="12,8" />
+        </Style>
+        <Style Selector="Button.moveUp, Button.moveDown, Button.remove">
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ScrollViewer.settingsPage">
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="Padding" Value="0,0,12,0" />
+        </Style>
+        <Style Selector="s|ShortcutRecorder">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Tandem.CornerRadius.RadiusField}" />
+            <Setter Property="Background" Value="{DynamicResource Tandem.Field}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Edge}" />
+        </Style>
+        <Style Selector="s|ShortcutRecorder:focus">
+            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="7,3" />
+        </Style>
+        <Style Selector="s|ShortcutRecorder.recording">
+            <Setter Property="Background" Value="{DynamicResource Tandem.Keycap}" />
+        </Style>
+        <Style Selector="s|ShortcutRecorder:disabled TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.InkDisabled}" />
+        </Style>
+    </Window.Styles>
     <Window.Resources>
         <DataTemplate x:Key="ColumnTemplate" x:DataType="vm:ColumnRow">
-            <Grid ColumnDefinitions="*,Auto,110,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,4">
+            <Grid ColumnDefinitions="*,116,32,32" ColumnSpacing="8" Margin="0,0,0,4">
                 <CheckBox Content="{Binding Label}" IsChecked="{Binding Visible}" />
-                <TextBlock Grid.Column="1" Text="{loc:Tr Key=Settings_ColumnWidth}" VerticalAlignment="Center"
-                           Classes="secondary" />
-                <NumericUpDown Grid.Column="2" Increment="2" FormatString="0"
+                <NumericUpDown Grid.Column="1" AutomationProperties.Name="{Binding Label}" Increment="2" FormatString="0"
                                Minimum="{x:Static vm:SettingsViewModel.MinColumnWidth}"
                                Maximum="{x:Static vm:SettingsViewModel.MaxColumnWidth}"
                                Value="{Binding Width, Converter={x:Static s:NumberFieldConverter.Instance}}" />
-                <Button Grid.Column="3" Classes="moveUp" Tag="{Binding}" Content="{loc:Tr Key=Settings_MoveUp}"
-                        ToolTip.Tip="{loc:Tr Key=Settings_MoveUpTip}" />
-                <Button Grid.Column="4" Classes="moveDown" Tag="{Binding}" Content="{loc:Tr Key=Settings_MoveDown}"
-                        ToolTip.Tip="{loc:Tr Key=Settings_MoveDownTip}" />
+                <Button Grid.Column="2" Classes="moveUp" Tag="{Binding}" Content="{loc:Tr Key=Settings_MoveUp}"
+                        AutomationProperties.Name="{loc:Tr Key=Settings_MoveUpTip}" ToolTip.Tip="{loc:Tr Key=Settings_MoveUpTip}" />
+                <Button Grid.Column="3" Classes="moveDown" Tag="{Binding}" Content="{loc:Tr Key=Settings_MoveDown}"
+                        AutomationProperties.Name="{loc:Tr Key=Settings_MoveDownTip}" ToolTip.Tip="{loc:Tr Key=Settings_MoveDownTip}" />
             </Grid>
         </DataTemplate>
     </Window.Resources>
 
-    <!-- Five tabs over a working copy of the settings; OK and Apply hand it to the settings service, Cancel drops it.
-         900 wide: the Russian tab headers stay on one row and every label and hint fits on one line (the longest,
-         Settings_TerminalHint, is about 785 px); Settings_ButtonsHint is two lines by its own line break. -->
-
-    <DockPanel Margin="16">
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+    <DockPanel Margin="16,8,16,16">
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
                 <Button x:Name="Apply" MinWidth="90" HorizontalContentAlignment="Center"
                         Content="{loc:Tr Key=Button_Apply}" Click="OnApply" />
@@ -41,12 +71,17 @@
                 <Button x:Name="Ok" MinWidth="90" HorizontalContentAlignment="Center" IsDefault="True"
                         Content="{loc:Tr Key=Button_OK}" Click="OnOk" />
             </StackPanel>
-            <TextBlock x:Name="ErrorText" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center"
+            <TextBlock x:Name="ErrorText" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
                        Foreground="{DynamicResource Tandem.ErrorForeground}"
                        IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </DockPanel>
 
         <TabControl x:Name="Tabs">
+            <TabControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </TabControl.ItemsPanel>
             <!-- Keys: every command with its shortcuts; the selected one gets new ones from the recorder. -->
             <TabItem Header="{loc:Tr Key=Settings_Tab_Keys}">
                 <DockPanel Margin="0,8,0,0">
@@ -62,13 +97,14 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ChordItem">
-                                    <Border BorderBrush="{DynamicResource Tandem.DividerBrush}" BorderThickness="1"
+                                    <Border Background="{DynamicResource Tandem.Keycap}"
+                                            BorderBrush="{DynamicResource Tandem.Line}" BorderThickness="1"
                                             CornerRadius="4" Padding="6,2" Margin="0,0,6,0">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
                                             <Button Padding="2,0" Classes="flat removeChord" Tag="{Binding Chord}"
                                                     Content="{loc:Tr Key=Settings_Remove}"
-                                                    ToolTip.Tip="{loc:Tr Key=Settings_RemoveTip}" />
+                                                    AutomationProperties.Name="{loc:Tr Key=Settings_RemoveTip}" ToolTip.Tip="{loc:Tr Key=Settings_RemoveTip}" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -81,7 +117,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button x:Name="ResetShortcut" Content="{loc:Tr Key=Settings_ResetShortcut}"
                                     Click="OnResetShortcut" />
-                            <Button x:Name="ResetAllShortcuts" Content="{loc:Tr Key=Settings_ResetAllShortcuts}"
+                            <Button x:Name="ResetAllShortcuts" Classes="danger" Content="{loc:Tr Key=Settings_ResetAllShortcuts}"
                                     Click="OnResetAllShortcuts" />
                         </StackPanel>
                     </StackPanel>
@@ -92,8 +128,9 @@
                                 <Grid ColumnDefinitions="16,*,Auto">
                                     <TextBlock Text="{loc:Tr Key=Settings_ChangedMark}" IsVisible="{Binding IsChanged}"
                                                ToolTip.Tip="{loc:Tr Key=Settings_ChangedTip}" FontWeight="Bold" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Column="2" Text="{Binding ChordsText}" Classes="secondary"
+                                    <TextBlock Grid.Column="1" Text="{Binding Label}" ToolTip.Tip="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding ChordsText}" Foreground="{DynamicResource Tandem.Link}"
+                                               MaxWidth="300" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ChordsText}"
                                                Margin="12,0,0,0" />
                                 </Grid>
                             </DataTemplate>
@@ -104,9 +141,9 @@
 
             <!-- View: theme, colour scheme, font size, row height and the colour rules (the first matching rule wins). -->
             <TabItem Header="{loc:Tr Key=Settings_Tab_View}">
-                <ScrollViewer>
-                    <StackPanel Spacing="10" Margin="0,8,0,0">
-                        <Grid ColumnDefinitions="Auto,260,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8"
+                <ScrollViewer Classes="settingsPage">
+                    <StackPanel Spacing="12" Margin="0,12,0,0">
+                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8"
                               ColumnSpacing="16">
                             <TextBlock Text="{loc:Tr Key=Menu_Theme}" VerticalAlignment="Center" />
                             <ComboBox x:Name="ThemeChoice" Grid.Column="1" HorizontalAlignment="Stretch"
@@ -130,7 +167,7 @@
                                 </ComboBox.Styles>
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ColorSchemeOption">
-                                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Error}"
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Error}"
                                                    ToolTip.ShowOnDisabled="True" />
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
@@ -154,7 +191,7 @@
                         <ItemsControl x:Name="FileColors" ItemsSource="{Binding FileColors}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:FileColorRuleRow">
-                                    <Grid ColumnDefinitions="*,160,Auto,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,6">
+                                    <Grid ColumnDefinitions="*,160,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,6">
                                         <TextBox Text="{Binding Mask}" PlaceholderText="{loc:Tr Key=Settings_MaskWatermark}" />
                                         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
                                                   ItemsSource="{x:Static vm:FileColorRuleRow.ColorOptions}"
@@ -167,13 +204,13 @@
                                         </ComboBox>
                                         <Button Grid.Column="2" Classes="moveUp" Tag="{Binding}"
                                                 Content="{loc:Tr Key=Settings_MoveUp}"
-                                                ToolTip.Tip="{loc:Tr Key=Settings_MoveUpTip}" />
+                                                AutomationProperties.Name="{loc:Tr Key=Settings_MoveUpTip}" ToolTip.Tip="{loc:Tr Key=Settings_MoveUpTip}" />
                                         <Button Grid.Column="3" Classes="moveDown" Tag="{Binding}"
                                                 Content="{loc:Tr Key=Settings_MoveDown}"
-                                                ToolTip.Tip="{loc:Tr Key=Settings_MoveDownTip}" />
-                                        <Button Grid.Column="4" Classes="remove" Tag="{Binding}"
+                                                AutomationProperties.Name="{loc:Tr Key=Settings_MoveDownTip}" ToolTip.Tip="{loc:Tr Key=Settings_MoveDownTip}" />
+                                        <Button Grid.Column="4" Classes="remove danger" Tag="{Binding}"
                                                 Content="{loc:Tr Key=Settings_Remove}"
-                                                ToolTip.Tip="{loc:Tr Key=Settings_RemoveTip}" />
+                                                AutomationProperties.Name="{loc:Tr Key=Settings_RemoveTip}" ToolTip.Tip="{loc:Tr Key=Settings_RemoveTip}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -185,32 +222,40 @@
 
             <!-- Columns: for each panel, which optional columns show, in which order and how wide. -->
             <TabItem Header="{loc:Tr Key=Settings_Tab_Columns}">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
-                    <TextBlock Text="{loc:Tr Key=Settings_ColumnsHint}" Classes="secondary" />
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="24">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{loc:Tr Key=Settings_LeftPanel}" FontWeight="SemiBold" />
-                            <ItemsControl x:Name="LeftColumns" ItemsSource="{Binding LeftColumns}"
-                                          ItemTemplate="{StaticResource ColumnTemplate}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6">
-                            <TextBlock Text="{loc:Tr Key=Settings_RightPanel}" FontWeight="SemiBold" />
-                            <ItemsControl x:Name="RightColumns" ItemsSource="{Binding RightColumns}"
-                                          ItemTemplate="{StaticResource ColumnTemplate}" />
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
+                <ScrollViewer Classes="settingsPage">
+                    <StackPanel Spacing="12" Margin="0,12,0,0">
+                        <TextBlock Text="{loc:Tr Key=Settings_ColumnsHint}" Classes="secondary" TextWrapping="Wrap" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                            <StackPanel Grid.Column="0" Spacing="8">
+                                <Grid ColumnDefinitions="*,116,32,32" ColumnSpacing="8">
+                                    <TextBlock Text="{loc:Tr Key=Settings_LeftPanel}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Tr Key=Settings_ColumnWidth}" Classes="secondary" />
+                                </Grid>
+                                <ItemsControl x:Name="LeftColumns" ItemsSource="{Binding LeftColumns}"
+                                              ItemTemplate="{StaticResource ColumnTemplate}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <Grid ColumnDefinitions="*,116,32,32" ColumnSpacing="8">
+                                    <TextBlock Text="{loc:Tr Key=Settings_RightPanel}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Tr Key=Settings_ColumnWidth}" Classes="secondary" />
+                                </Grid>
+                                <ItemsControl x:Name="RightColumns" ItemsSource="{Binding RightColumns}"
+                                              ItemTemplate="{StaticResource ColumnTemplate}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
 
             <!-- Button bar: the user's commands, left to right. -->
             <TabItem Header="{loc:Tr Key=Settings_Tab_Buttons}">
-                <ScrollViewer>
+                <ScrollViewer Classes="settingsPage">
                     <StackPanel Spacing="8" Margin="0,8,0,0">
                         <TextBlock Text="{loc:Tr Key=Settings_ButtonsHint}" Classes="secondary" TextWrapping="Wrap" />
                         <ItemsControl x:Name="Buttons" ItemsSource="{Binding Buttons}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:UserButtonRow">
-                                    <Grid ColumnDefinitions="120,*,*,Auto,Auto,Auto" ColumnSpacing="6"
+                                    <Grid ColumnDefinitions="120,*,*,Auto,Auto,Auto" ColumnSpacing="8"
                                           Margin="0,0,0,6">
                                         <TextBox Text="{Binding Title}"
                                                  PlaceholderText="{loc:Tr Key=Settings_ButtonTitle}" />
@@ -220,13 +265,13 @@
                                                  PlaceholderText="{loc:Tr Key=Settings_ButtonArguments}" />
                                         <Button Grid.Column="3" Classes="moveUp" Tag="{Binding}"
                                                 Content="{loc:Tr Key=Settings_MoveUp}"
-                                                ToolTip.Tip="{loc:Tr Key=Settings_MoveUpTip}" />
+                                                AutomationProperties.Name="{loc:Tr Key=Settings_MoveUpTip}" ToolTip.Tip="{loc:Tr Key=Settings_MoveUpTip}" />
                                         <Button Grid.Column="4" Classes="moveDown" Tag="{Binding}"
                                                 Content="{loc:Tr Key=Settings_MoveDown}"
-                                                ToolTip.Tip="{loc:Tr Key=Settings_MoveDownTip}" />
-                                        <Button Grid.Column="5" Classes="remove" Tag="{Binding}"
+                                                AutomationProperties.Name="{loc:Tr Key=Settings_MoveDownTip}" ToolTip.Tip="{loc:Tr Key=Settings_MoveDownTip}" />
+                                        <Button Grid.Column="5" Classes="remove danger" Tag="{Binding}"
                                                 Content="{loc:Tr Key=Settings_Remove}"
-                                                ToolTip.Tip="{loc:Tr Key=Settings_RemoveTip}" />
+                                                AutomationProperties.Name="{loc:Tr Key=Settings_RemoveTip}" ToolTip.Tip="{loc:Tr Key=Settings_RemoveTip}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -238,36 +283,44 @@
 
             <!-- Editing: the program F4 opens files with; empty for the built-in editor. -->
             <TabItem Header="{loc:Tr Key=Settings_Tab_Editing}">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
-                    <TextBlock Text="{loc:Tr Key=Settings_ExternalEditor}" />
-                    <TextBox x:Name="ExternalEditor" Text="{Binding ExternalEditor}" />
-                    <TextBlock Text="{loc:Tr Key=Settings_ExternalEditorHint}" Classes="secondary" TextWrapping="Wrap" />
-                    <TextBlock Text="{loc:Tr Key=Settings_Terminal}" Margin="0,8,0,0" />
-                    <ComboBox x:Name="TerminalCombo" Width="240"
-                              ItemsSource="{x:Static vm:SettingsViewModel.TerminalOptions}"
-                              SelectedIndex="{Binding TerminalIndex}" />
-                    <TextBlock Text="{loc:Tr Key=Settings_TerminalHint}" Classes="secondary" TextWrapping="Wrap" />
-                </StackPanel>
+                <ScrollViewer Classes="settingsPage">
+                    <StackPanel Spacing="8" Margin="0,8,0,0">
+                        <TextBlock Text="{loc:Tr Key=Settings_ExternalEditor}" />
+                        <TextBox x:Name="ExternalEditor" Text="{Binding ExternalEditor}" />
+                        <TextBlock Text="{loc:Tr Key=Settings_ExternalEditorHint}" Classes="secondary" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Tr Key=Settings_Terminal}" Margin="0,8,0,0" />
+                        <ComboBox x:Name="TerminalCombo" Width="240"
+                                  ItemsSource="{x:Static vm:SettingsViewModel.TerminalOptions}"
+                                  SelectedIndex="{Binding TerminalIndex}" />
+                        <TextBlock Text="{loc:Tr Key=Settings_TerminalHint}" Classes="secondary" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="{loc:Tr Key=Settings_Tab_SshConsole}">
-                <ScrollViewer>
-                    <StackPanel Spacing="10" Margin="0,12,8,0">
-                        <TextBlock Text="{loc:Tr Key=Settings_SshPlacement}" FontWeight="SemiBold" />
-                        <RadioButton x:Name="SshPanelTab" GroupName="SshPlacement" IsChecked="{Binding SshInPanelTab, Mode=TwoWay}"
-                                     Content="{loc:Tr Key=Settings_SshPanelTab}" />
-                        <RadioButton x:Name="SshSeparateWindow" GroupName="SshPlacement" IsChecked="{Binding SshInSeparateWindow, Mode=TwoWay}"
-                                     Content="{loc:Tr Key=Settings_SshSeparateWindow}" />
-                        <StackPanel Spacing="5" IsEnabled="{Binding SshInPanelTab}">
-                            <TextBlock Text="{loc:Tr Key=Settings_SshPanel}" />
-                            <ComboBox x:Name="SshPanelChoice" Width="200"
-                                      ItemsSource="{x:Static vm:SettingsViewModel.SshPanelOptions}"
-                                      SelectedIndex="{Binding SshPanelIndex}" />
-                        </StackPanel>
+                <ScrollViewer Classes="settingsPage">
+                    <StackPanel Spacing="8" Margin="0,12,0,0">
+                        <Grid ColumnDefinitions="*,200" ColumnSpacing="16">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{loc:Tr Key=Settings_SshPlacement}" FontWeight="SemiBold" />
+                                <WrapPanel ItemSpacing="16" LineSpacing="4">
+                                    <RadioButton x:Name="SshPanelTab" GroupName="SshPlacement" IsChecked="{Binding SshInPanelTab, Mode=TwoWay}"
+                                                 Content="{loc:Tr Key=Settings_SshPanelTab}" />
+                                    <RadioButton x:Name="SshSeparateWindow" GroupName="SshPlacement" IsChecked="{Binding SshInSeparateWindow, Mode=TwoWay}"
+                                                 Content="{loc:Tr Key=Settings_SshSeparateWindow}" />
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" IsEnabled="{Binding SshInPanelTab}">
+                                <TextBlock Text="{loc:Tr Key=Settings_SshPanel}" TextWrapping="Wrap" />
+                                <ComboBox x:Name="SshPanelChoice" HorizontalAlignment="Stretch"
+                                          ItemsSource="{x:Static vm:SettingsViewModel.SshPanelOptions}"
+                                          SelectedIndex="{Binding SshPanelIndex}" />
+                            </StackPanel>
+                        </Grid>
                         <TextBlock Text="{loc:Tr Key=Settings_SshPlacementHint}" Classes="secondary" TextWrapping="Wrap" />
-                        <TextBlock Text="{loc:Tr Key=Settings_SshFontSection}" FontWeight="SemiBold" Margin="0,8,0,0" />
-                        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-                            <TextBlock Text="{loc:Tr Key=Settings_SshFont}" VerticalAlignment="Center" />
-                            <ComboBox x:Name="SshFontChoice" Grid.Column="1" Width="300" MaxDropDownHeight="360"
+                        <Grid ColumnDefinitions="160,*,200" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="4" Margin="0,8,0,0">
+                            <TextBlock Text="{loc:Tr Key=Settings_SshFontSection}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <ComboBox x:Name="SshFontChoice" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="{loc:Tr Key=Settings_SshFont}" MaxDropDownHeight="360"
                                       ItemsSource="{x:Static vm:SettingsViewModel.SshFontOptions}"
                                       SelectedItem="{Binding SshFont}">
                                 <ComboBox.ItemTemplate>
@@ -276,25 +329,26 @@
                                             <TextBlock Text="{Binding Label}" FontFamily="{Binding Preview}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Grid.Column="1" Text="{loc:Tr Key=Settings_SshFontMonospace}"
-                                                       Classes="secondary" FontSize="11" VerticalAlignment="Center"
+                                                       Classes="secondary" FontSize="{DynamicResource Tandem.FontSize.Data}" VerticalAlignment="Center"
                                                        IsVisible="{Binding IsMonospace}" />
                                         </Grid>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            <TextBlock Grid.Row="1" Text="{loc:Tr Key=Settings_FontSize}" VerticalAlignment="Center" />
-                            <NumericUpDown x:Name="SshFontSizeField" Grid.Row="1" Grid.Column="1" Width="120"
-                                           HorizontalAlignment="Left" Increment="1" FormatString="0"
+                            <TextBlock Grid.Row="1" Text="{loc:Tr Key=Settings_FontSize}" Margin="0,8,0,0" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:Tr Key=Settings_SshFontWeight}" Margin="0,8,0,0" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{loc:Tr Key=Settings_SshLineSpacing}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <NumericUpDown x:Name="SshFontSizeField" Grid.Row="2" Increment="1" FormatString="0"
+                                           AutomationProperties.Name="{loc:Tr Key=Settings_FontSize}"
                                            Minimum="{x:Static vm:SettingsViewModel.MinConsoleFontSize}"
                                            Maximum="{x:Static vm:SettingsViewModel.MaxConsoleFontSize}"
                                            Value="{Binding SshFontSize, Converter={x:Static s:NumberFieldConverter.Instance}}" />
-                            <TextBlock Grid.Row="2" Text="{loc:Tr Key=Settings_SshFontWeight}" VerticalAlignment="Center" />
-                            <ComboBox x:Name="SshFontWeightChoice" Grid.Row="2" Grid.Column="1" Width="180"
+                            <ComboBox x:Name="SshFontWeightChoice" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="{loc:Tr Key=Settings_SshFontWeight}"
                                       ItemsSource="{x:Static vm:SettingsViewModel.SshFontWeightOptions}"
                                       SelectedIndex="{Binding SshFontWeightIndex}" />
-                            <TextBlock Grid.Row="3" Text="{loc:Tr Key=Settings_SshLineSpacing}" VerticalAlignment="Center" />
-                            <NumericUpDown x:Name="SshLineSpacingField" Grid.Row="3" Grid.Column="1" Width="120"
-                                           HorizontalAlignment="Left" Increment="0.1" FormatString="0.0"
+                            <NumericUpDown x:Name="SshLineSpacingField" Grid.Row="2" Grid.Column="2" Increment="0.1" FormatString="0.0"
+                                           AutomationProperties.Name="{loc:Tr Key=Settings_SshLineSpacing}"
                                            Minimum="{x:Static vm:SettingsViewModel.MinLineSpacing}"
                                            Maximum="{x:Static vm:SettingsViewModel.MaxLineSpacing}"
                                            Value="{Binding SshLineSpacing, Converter={x:Static s:NumberFieldConverter.Instance}}" />

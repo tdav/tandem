@@ -1,0 +1,276 @@
+{
+  "name": "Carbon Copper",
+  "version": 1,
+  "color": {
+    "themes": [
+      {
+        "id": "light",
+        "name": "Светлая"
+      },
+      {
+        "id": "dark",
+        "name": "Тёмная"
+      }
+    ],
+    "tokens": [
+      { "name": "surface", "value": { "light": "#FFFDF9", "dark": "#000000" } },
+      { "name": "surface-raised", "value": { "light": "#F7F4EE", "dark": "#171717" } },
+      { "name": "bar", "value": { "light": "#F0EDE6", "dark": "#101010" } },
+      { "name": "bar-hover", "value": { "light": "#EBE2D7", "dark": "#282420" } },
+      { "name": "bar-pressed", "value": { "light": "#EAD8C6", "dark": "#362419" } },
+      { "name": "field", "value": { "light": "#FFFFFE", "dark": "#090909" } },
+      { "name": "line", "value": { "light": "#DCD6CB", "dark": "#303030" } },
+      { "name": "edge", "value": { "light": "#8B8076", "dark": "#85817C" } },
+      { "name": "ink", "value": { "light": "#211F1B", "dark": "#F8F5F1" } },
+      { "name": "ink-muted", "value": { "light": "#61594E", "dark": "#C5BDB6" } },
+      { "name": "ink-disabled", "value": { "light": "#837B70", "dark": "#918981" } },
+      { "name": "accent", "value": { "light": "#9A421B", "dark": "#FFAB70" } },
+      { "name": "on-accent", "value": { "light": "#FFFFFF", "dark": "#221408" } },
+      { "name": "cursor", "value": { "light": "#FBE4D2", "dark": "#372213" } },
+      { "name": "focus", "value": { "light": "#983F15", "dark": "#FFAB70" } },
+      { "name": "on-focus", "value": { "light": "#FFFFFF", "dark": "#19120C" } },
+      { "name": "folder", "value": { "light": "#99461F", "dark": "#FFB176" } },
+      { "name": "file", "value": { "light": "#726859", "dark": "#B6ADA2" } },
+      { "name": "syntax", "value": { "light": "#883611", "dark": "#FFC594" } }
+    ]
+  },
+  "type": {
+    "families": {
+      "ui": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+      "mono": "\"Menlo\", \"Consolas\", monospace"
+    },
+    "groups": [
+      {
+        "family": "ui",
+        "styles": [
+          {
+            "name": "dialog-tab",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "fontWeight": 600
+          },
+          {
+            "name": "dialog-text",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 400
+          },
+          {
+            "name": "item",
+            "fontSize": "14px",
+            "lineHeight": "24px",
+            "fontWeight": 400
+          },
+          {
+            "name": "data",
+            "fontSize": "12px",
+            "lineHeight": "18px",
+            "fontWeight": 400,
+            "family": "mono"
+          },
+          {
+            "name": "caption",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 600
+          }
+        ]
+      },
+      {
+        "family": "mono",
+        "styles": [
+          {
+            "name": "code",
+            "fontSize": "13px",
+            "lineHeight": "20px",
+            "fontWeight": 400
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      { "name": "space-1", "value": "4px" },
+      { "name": "space-2", "value": "8px" },
+      { "name": "space-3", "value": "12px" },
+      { "name": "space-4", "value": "16px" },
+      { "name": "space-6", "value": "24px" },
+      { "name": "space-7", "value": "28px" },
+      { "name": "space-8", "value": "32px" }
+    ]
+  },
+  "size": {
+    "tokens": [
+      { "name": "row-height", "value": "24px" },
+      { "name": "fkey-height", "value": "34px" },
+      { "name": "control-height", "value": "30px" },
+      { "name": "field-height", "value": "30px" },
+      { "name": "shortcut-row-height", "value": "38px" },
+      { "name": "pane-gap", "value": "4px" }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      { "name": "radius-field", "value": "2px" },
+      { "name": "radius-button", "value": "3px" },
+      { "name": "radius-control", "value": "2px" },
+      { "name": "radius-window", "value": "6px" }
+    ]
+  },
+  "preview": {
+    "colors": {
+      "link": { "light": "#953B12", "dark": "#FFB278" },
+      "path": { "light": "#FFF5EB", "dark": "#1F160F" },
+      "on-path": { "light": "#89380F", "dark": "#FFC498" },
+      "marked": { "light": "#923908", "dark": "#FFBC88" },
+      "marked-bg": { "light": "#FEF2E3", "dark": "#21160F" },
+      "success": { "light": "#25673D", "dark": "#92DEA5" },
+      "warning": { "light": "#794504", "dark": "#FFD18A" },
+      "danger": { "light": "#AA2434", "dark": "#FF9D9D" },
+      "hidden": { "light": "#6F627D", "dark": "#B8ABC9" },
+      "track": { "light": "#E0D6C8", "dark": "#3B3835" },
+      "keycap": { "light": "#F3E4D6", "dark": "#2D211A" },
+      "button": { "light": "#FFFDF9", "dark": "#161513" },
+      "workspace": { "light": "#F7F4EE", "dark": "#101010" },
+      "doc": { "light": "#456682", "dark": "#A7BDCF" },
+      "archive": { "light": "#875019", "dark": "#E7BD7B" },
+      "image": { "light": "#855264", "dark": "#E0A4C0" },
+      "code": { "light": "#406752", "dark": "#96CBB6" },
+      "media": { "light": "#9B4D4D", "dark": "#F99191" },
+      "shadow": { "light": "#00000000", "dark": "#00000000" }
+    },
+    "layout": {
+      "frame": 0,
+      "paneRadius": 0,
+      "side": 12,
+      "driveHeight": 36,
+      "tabHeight": 30,
+      "pathHeight": 32,
+      "headerHeight": 28,
+      "statusHeight": 26,
+      "titleHeight": 34,
+      "compactRow": 22
+    },
+    "components": {
+      "tabs": {
+        "shape": "outline",
+        "active": "link",
+        "inactive": "ink-muted",
+        "selectedBackground": "surface",
+        "passiveText": "ink",
+        "passiveBackground": "surface"
+      },
+      "meter": {
+        "fill": "accent",
+        "inactive": "ink-muted",
+        "background": "track",
+        "segmented": true
+      },
+      "pane": {
+        "activeBackground": "path",
+        "activeText": "on-path",
+        "inactiveBackground": "bar",
+        "inactiveText": "ink",
+        "focusWidth": 2
+      },
+      "fileRow": {
+        "shape": "outline",
+        "background": "surface",
+        "current": "cursor",
+        "unfocused": "edge",
+        "marked": "marked",
+        "markedSurface": "marked-bg",
+        "markedIcon": "check",
+        "hiddenIcon": "hidden",
+        "focusWidth": 4,
+        "iconSize": 16,
+        "filledIcons": false
+      },
+      "button": {
+        "shape": "outline",
+        "default": "button",
+        "text": "ink",
+        "hover": "bar-hover",
+        "pressed": "bar-pressed",
+        "focus": "focus",
+        "disabled": "ink-disabled",
+        "primary": "accent",
+        "onPrimary": "on-accent",
+        "destructive": "danger",
+        "shortcut": "keycap",
+        "shortcutPosition": "start",
+        "iconPlacement": "trailing"
+      },
+      "input": {
+        "background": "field",
+        "border": "edge",
+        "text": "ink",
+        "placeholder": "ink-muted",
+        "hoverBorder": "link",
+        "focusBorder": "focus",
+        "focusWidth": 2,
+        "selection": "focus",
+        "onSelection": "on-focus",
+        "disabled": "ink-disabled",
+        "error": "danger",
+        "padding": [
+          8,
+          4
+        ],
+        "singleLine": "center",
+        "multiline": "top"
+      },
+      "selection": {
+        "controls": [
+          "CheckBox",
+          "RadioButton",
+          "ToggleSwitch"
+        ],
+        "gap": 8,
+        "indicator": 16,
+        "switch": [
+          32,
+          18
+        ],
+        "off": "field",
+        "outline": "edge",
+        "on": "focus",
+        "glyph": "on-focus",
+        "hover": "bar-hover",
+        "disabled": "ink-disabled"
+      },
+      "menu": {
+        "background": "surface",
+        "border": "line",
+        "hover": "bar-hover",
+        "pressed": "bar-pressed",
+        "selected": "cursor",
+        "disabled": "ink-disabled",
+        "gap": 8
+      },
+      "tooltip": {
+        "background": "surface-raised",
+        "text": "ink",
+        "border": "edge",
+        "padding": [
+          8,
+          4
+        ]
+      },
+      "scrollBar": {
+        "track": "surface",
+        "thumb": "edge",
+        "hover": "link",
+        "width": 4
+      },
+      "feedback": {
+        "positive": "success",
+        "caution": "warning",
+        "error": "danger",
+        "message": "ink",
+        "hint": "ink-muted"
+      }
+    }
+  }
+}

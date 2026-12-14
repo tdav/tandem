@@ -277,9 +277,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         var current = settings.Current;
         keyMap ??= KeyMap.Platform.WithOverrides(current.KeyBindings);
         _theme = current.Theme;
-        colorSchemeId = current.ThemeName ?? BuiltInThemes.StoneId;
+        colorSchemeId = current.ThemeName ?? BuiltInThemes.SwissBlueId;
         var themes = settings.Themes?.List()
-                     ?? [new ThemeInfo(BuiltInThemes.StoneId, BuiltInThemes.Stone.Name, null, null)];
+                     ?? ThemeCatalog.BuiltIns;
         ColorSchemes = themes.Select(ColorSchemeOption.From).ToArray();
         _fontSize = current.FontSize;
         _rowHeight = current.RowHeight;
@@ -511,7 +511,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             Theme = Theme,
             ThemeName = SelectedColorScheme is { } scheme
-                ? scheme.IsBuiltIn ? null : scheme.Id
+                ? scheme.IsBuiltIn && scheme.Id == BuiltInThemes.SwissBlueId ? null : scheme.Id
                 : current.ThemeName,
             SshConsolePlacement = SshInPanelTab ? SshConsolePlacement.PanelTab : SshConsolePlacement.SeparateWindow,
             SshConsolePanel = SshPanelIndex == 0 ? SshConsoleSide.Left : SshConsoleSide.Right,

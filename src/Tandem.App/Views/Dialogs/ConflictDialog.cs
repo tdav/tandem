@@ -26,7 +26,8 @@ public sealed class ConflictDialog : DialogWindow
         var buttons = vm.Actions.Select(action =>
         {
             var button = MakeButton(Loc.Enum(action), isDefault: action == vm.DefaultAction,
-                isCancel: action == ConflictAction.Cancel, name: action.ToString());
+                isCancel: action == ConflictAction.Cancel, name: action.ToString(),
+                danger: action is ConflictAction.Overwrite or ConflictAction.OverwriteOlder);
             button.Width = 120;
             button.Click += (_, _) => Close(vm.Decide(action));
             return button;

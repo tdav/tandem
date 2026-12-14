@@ -15,7 +15,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
     </Window.Styles>
-    <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+    <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="8">
         <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
               ColumnSpacing="10" RowSpacing="8">
             <TextBlock Text="{loc:Tr Key=Rename_NameTemplate}" VerticalAlignment="Center" />
@@ -29,23 +29,23 @@
             <CheckBox Grid.Row="2" Grid.ColumnSpan="2" Content="{loc:Tr Key=Rename_Regex}" IsChecked="{Binding UseRegex}" />
             <CheckBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Content="{loc:Tr Key=Rename_MatchCase}" IsChecked="{Binding MatchCase}" />
             <TextBlock Grid.Row="3" Text="{loc:Tr Key=Rename_Case}" VerticalAlignment="Center" />
-            <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding CaseOptions}" SelectedItem="{Binding SelectedCase}">
+            <ComboBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" MinWidth="208" ItemsSource="{Binding CaseOptions}" SelectedItem="{Binding SelectedCase}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:RenameCaseOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <StackPanel Grid.Row="4" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="6">
+            <Grid Grid.Row="4" Grid.ColumnSpan="4" ColumnDefinitions="Auto,*,Auto,*,Auto,112" ColumnSpacing="8">
                 <TextBlock Text="{loc:Tr Key=Rename_CounterStart}" VerticalAlignment="Center" />
-                <NumericUpDown Width="74" FormatString="0" Value="{Binding CounterStart}" />
-                <TextBlock Text="{loc:Tr Key=Rename_CounterStep}" VerticalAlignment="Center" />
-                <NumericUpDown Width="74" FormatString="0" Value="{Binding CounterStep}" />
-                <TextBlock Text="{loc:Tr Key=Rename_CounterDigits}" VerticalAlignment="Center" />
-                <NumericUpDown Width="66" FormatString="0" Minimum="1" Maximum="255" Value="{Binding CounterDigits}" />
-            </StackPanel>
+                <NumericUpDown Grid.Column="1" FormatString="0" Value="{Binding CounterStart}" />
+                <TextBlock Grid.Column="2" Text="{loc:Tr Key=Rename_CounterStep}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Column="3" FormatString="0" Value="{Binding CounterStep}" />
+                <TextBlock Grid.Column="4" Text="{loc:Tr Key=Rename_CounterDigits}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Column="5" FormatString="0" Minimum="1" Maximum="255" Value="{Binding CounterDigits}" />
+            </Grid>
         </Grid>
         <TextBlock Grid.Row="1" Text="{loc:Tr Key=Rename_Tokens}" Classes="secondary" TextWrapping="Wrap" />
         <StackPanel Grid.Row="2" Spacing="5">
-            <TextBlock Text="{Binding RuleError}" IsVisible="{Binding HasRuleError}" Classes="rename-error" />
+            <TextBlock Text="{Binding RuleError}" TextWrapping="Wrap" IsVisible="{Binding HasRuleError}" Classes="rename-error" />
             <TextBlock Text="{Binding Summary}" />
             <Grid ColumnDefinitions="*,*,150" ColumnSpacing="10" Margin="8,0">
                 <TextBlock Text="{loc:Tr Key=Rename_OldName}" FontWeight="SemiBold" />
@@ -57,10 +57,10 @@
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:RenamePreviewRow">
                     <Grid ColumnDefinitions="*,*,150" ColumnSpacing="10">
-                        <TextBlock Text="{Binding OldName}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{Binding NewName}" TextTrimming="CharacterEllipsis"
+                        <TextBlock Text="{Binding OldName}" ToolTip.Tip="{Binding OldName}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding NewName}" ToolTip.Tip="{Binding NewName}" TextTrimming="CharacterEllipsis"
                                    Classes.rename-error="{Binding HasError}" />
-                        <TextBlock Grid.Column="2" Text="{Binding StatusText}" Classes.rename-error="{Binding HasError}" />
+                        <TextBlock Grid.Column="2" Text="{Binding StatusText}" TextWrapping="Wrap" Classes.rename-error="{Binding HasError}" />
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

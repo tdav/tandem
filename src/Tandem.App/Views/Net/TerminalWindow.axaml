@@ -4,7 +4,7 @@
         xmlns:vm="using:Tandem.App.ViewModels.Net"
         x:Class="Tandem.App.Views.Net.TerminalWindow"
         x:DataType="vm:TerminalViewModel"
-        Title="{Binding Title}" RequestedThemeVariant="Dark"
+        Title="{Binding Title}"
         Width="840" Height="500" MinWidth="280" MinHeight="180">
     <net:TerminalView x:Name="ConsoleView" />
 </Window>

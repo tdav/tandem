@@ -7,6 +7,18 @@
              xmlns:net="using:Tandem.Net"
              x:Class="Tandem.App.Views.SidebarView"
              x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.flat">
+            <Setter Property="MinHeight" Value="{DynamicResource Tandem.Size.ControlHeight}" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FontSize" Value="{DynamicResource Tandem.FontSize.Caption}" />
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="Margin" Value="12,12,8,4" />
+            <Setter Property="FontSize" Value="{DynamicResource Tandem.FontSize.Caption}" />
+        </Style>
+    </UserControl.Styles>
     <Border Background="{DynamicResource Tandem.BarBackground}" BorderBrush="{DynamicResource Tandem.DividerBrush}"
             BorderThickness="0,0,1,0">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -19,7 +31,10 @@
                             <Button Classes="flat" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding}"
                                     Command="{Binding $parent[v:SidebarView].((vm:MainViewModel)DataContext).OpenFavoriteCommand}"
                                     CommandParameter="{Binding}">
-                                <TextBlock Text="{Binding}" />
+                                <Grid ColumnDefinitions="16,*" ColumnSpacing="8">
+                                    <v:SwissIcon Kind="star" Foreground="{DynamicResource Tandem.Link}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding}" VerticalAlignment="Center" TextTrimming="LeadingCharacterEllipsis" />
+                                </Grid>
                             </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -32,7 +47,10 @@
                             <Button Classes="flat" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding MountPoint}"
                                     Command="{Binding $parent[v:SidebarView].((vm:MainViewModel)DataContext).OpenVolumeCommand}"
                                     CommandParameter="{Binding}">
-                                <TextBlock Text="{Binding Name}" />
+                                <Grid ColumnDefinitions="16,*" ColumnSpacing="8">
+                                    <v:SwissIcon Kind="drive" Foreground="{DynamicResource Tandem.Link}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </Grid>
                             </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -45,7 +63,10 @@
                                 <Button Classes="flat" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding Address}"
                                         Command="{Binding $parent[v:SidebarView].((vm:MainViewModel)DataContext).Net.OpenSavedConnectionCommand}"
                                         CommandParameter="{Binding}">
-                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <Grid ColumnDefinitions="16,*" ColumnSpacing="8">
+                                        <v:SwissIcon Kind="terminal" Foreground="{DynamicResource Tandem.Link}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

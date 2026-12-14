@@ -75,7 +75,12 @@ public partial class FileListView : UserControl
                     if (OwnsFocus()) FocusCursorRow();
                 }, DispatcherPriority.Loaded);
         };
-        Rows.SizeChanged += (_, _) => RaisePageSize();
+        Rows.SizeChanged += (_, e) =>
+        {
+            _side?.Layout.SetAvailableWidth(e.NewSize.Width);
+            AlignViewport();
+            RaisePageSize();
+        };
         // Rows matching a colour rule: set when a container takes a row, and on every shown row when the rules change.
         Rows.ContainerPrepared += (_, e) =>
         {
@@ -101,6 +106,7 @@ public partial class FileListView : UserControl
         _side = DataContext as SideViewModel;
         if (_side is not null)
         {
+            _side.Layout.SetAvailableWidth(Rows.Bounds.Width);
             _side.PropertyChanged += OnSidePropertyChanged;
             _side.Layout.PropertyChanged += OnLayoutPropertyChanged;
         }
@@ -112,6 +118,7 @@ public partial class FileListView : UserControl
     {
         if (e.PropertyName == nameof(SideViewModel.FileColors)) PaintRows();
         else if (e.PropertyName == nameof(SideViewModel.IsBrief)) ApplyListMode();
+        else if (e.PropertyName == nameof(SideViewModel.IsActive)) RaisePageSize();
     }
 
     /// <summary>The list as the side's mode wants it. Changing the panel makes new rows: the cursor's row is brought
@@ -119,6 +126,7 @@ public partial class FileListView : UserControl
     private void ApplyListMode()
     {
         var brief = _side?.IsBrief == true;
+        AlignViewport();
         var template = brief ? (IDataTemplate)Resources["BriefRowTemplate"]! : _fullTemplate;
         var panel = brief ? (ITemplate<Panel?>)Resources["BriefPanel"]! : _fullPanel;
         if (ReferenceEquals(Rows.ItemsPanel, panel)) return;
@@ -170,13 +178,28 @@ public partial class FileListView : UserControl
 
     private void OnLayoutPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ListLayoutViewModel.RowHeight)) RaisePageSize();
+        if (e.PropertyName != nameof(ListLayoutViewModel.RowHeight)) return;
+        AlignViewport();
+        RaisePageSize();
+    }
+
+    // Leave any fraction of the last line clear, inside the list's hit area. The brief panel
+    // arranges its own columns and must keep the whole available height.
+    private void AlignViewport()
+    {
+        var height = Rows.Bounds.Height;
+        var row = _side?.Layout.RowHeight ?? 0;
+        var bottom = _side?.IsBrief == false && row > 0 && height >= row ? height % row : 0;
+        if (Rows.FindDescendantOfType<ScrollViewer>() is { } viewport)
+            viewport.Margin = new Thickness(0, 0, 0, bottom);
     }
 
     /// <summary>The rows that fit in the list, less one, by the layout's row height.</summary>
     private void RaisePageSize()
     {
-        var rowHeight = _side?.Layout.RowHeight ?? AppSettings.DefaultRowHeight;
+        // The splitter may leave just one of the two lists in compact mode.
+        if (_side?.IsActive != true) return;
+        var rowHeight = _side.Layout.RowHeight;
         if (Rows.Bounds.Height <= 0 || rowHeight <= 0) return;
         PageSizeChanged?.Invoke(this, Math.Max(1, (int)(Rows.Bounds.Height / rowHeight) - 1));
     }

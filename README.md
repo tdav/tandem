@@ -4,9 +4,12 @@
 
 Tandem is a dual-pane file manager for macOS: two panels with tabs, keyboard control, copying and moving through
 an operation queue with a progress window, Trash, Quick Look, drag and drop from and to Finder, permissions and
-tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.11.1.
+tags, a built-in command line, FTP/FTPS/SFTP and an SSH console. Current version: 0.12.0.
 
-![Tandem main window: two panels with tabs](docs/screenshots/main-window.jpg)
+Version 0.12.0 introduces **Swiss Blue**. Choose the color scheme and appearance in **View → Theme**.
+Tandem keeps your previous selection. [Design system](design.md) · [Dark preview](docs/mockups/tandem/swiss-blue/dark-wide.png)
+
+![Tandem main window mockup in Swiss Blue light mode](docs/mockups/tandem/swiss-blue/light-wide.png)
 
 ## Download
 
@@ -27,8 +30,8 @@ the app is compiled ahead of time to machine code, so you do not need to install
 
 ### Windows x64
 
-Windows 10/11 x64: `Tandem-<version>-win-x64.zip` in the
-[releases](https://github.com/tdav/tandem/releases). It is Native AOT, compiled ahead of time to
+For Windows 10/11 x64, download `Tandem-0.11.1-win-x64.zip` from the
+[previous release](https://github.com/tdav/tandem/releases/tag/v0.11.1). It is Native AOT, compiled ahead of time to
 machine code, so .NET does not need to be installed. Unpack it anywhere and run `Tandem.exe` (keep the
 three DLLs beside it). The exe is not signed, so SmartScreen may warn once:
 "More info" → "Run anyway".

@@ -21,7 +21,21 @@ using Tandem.Core.Vfs;
 namespace Tandem.App.ViewModels;
 
 /// <summary>One key of the F-key bar: the key's name, what it does, and the command it runs.</summary>
-public sealed record FKeyItem(string Key, string Label, string CommandId);
+public sealed record FKeyItem(string Key, string Label, string CommandId)
+{
+    public string Icon => CommandId switch
+    {
+        CommandIds.FileView => "eye",
+        CommandIds.FileEdit => "edit",
+        CommandIds.FileCopy => "copy",
+        CommandIds.FileMove => "move",
+        CommandIds.FileMkdir => "new-folder",
+        CommandIds.FileDelete => "trash",
+        _ => ""
+    };
+
+    public bool IsDelete => CommandId == CommandIds.FileDelete;
+}
 
 /// <summary>
 /// The main window's model: the workspace with its two sides, the commands and key map, the volumes, and the routing

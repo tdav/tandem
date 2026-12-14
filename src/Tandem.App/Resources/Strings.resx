@@ -66,6 +66,9 @@
     <value>Selected {0} of {1}, {2}</value>
     <comment>{0} selected items, {1} all items, {2} selected size</comment>
   </data>
+  <data name="Panel_SelectedCount" xml:space="preserve">
+    <value>Selected {0} of {1}</value>
+  </data>
   <data name="Panel_Error_AccessDenied" xml:space="preserve">
     <value>Access to the folder {0} is denied</value>
     <comment>{0} folder path</comment>
@@ -503,6 +506,9 @@
   <!-- Main window parts; View_VolumeFree: {0} = free space, {1} = total size -->
   <data name="View_VolumeFree" xml:space="preserve">
     <value>{0} free of {1}</value>
+  </data>
+  <data name="View_VolumeCompact" xml:space="preserve">
+    <value>{0} of {1}</value>
   </data>
   <data name="View_Back" xml:space="preserve">
     <value>Back (right-click for history)</value>
@@ -965,6 +971,9 @@ Details were written to {1}.</value>
   </data>
   <data name="Shell_OpenAccessSettings" xml:space="preserve">
     <value>Open access settings</value>
+  </data>
+  <data name="CommandLine_Hint" xml:space="preserve">
+    <value>Enter a command…</value>
   </data>
   <data name="CommandLine_Unavailable" xml:space="preserve">
     <value>The command line is not available for this source</value>

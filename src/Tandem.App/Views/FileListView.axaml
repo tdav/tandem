@@ -6,13 +6,40 @@
              x:Class="Tandem.App.Views.FileListView"
              x:DataType="vm:SideViewModel">
     <UserControl.Resources>
-        <!-- Hidden entries draw the same shapes as the theme's folder and file icons (Tandem.FolderIcon,
-             Tandem.FileIcon), filled with the theme's hidden brushes. -->
-        <StreamGeometry x:Key="HiddenFolderBody">M1.5 12.5v-9a1 1 0 0 1 1-1h3.25l1.5 2h6.25a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1Z</StreamGeometry>
-        <StreamGeometry x:Key="HiddenFolderDetail">M2 7h12v5.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5Z</StreamGeometry>
-        <StreamGeometry x:Key="HiddenFileBody">M4.5 1.5h5l3 3v9a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z</StreamGeometry>
-        <StreamGeometry x:Key="HiddenFileDetail">M9.5 1.5v3h3Z</StreamGeometry>
-        <StreamGeometry x:Key="HiddenFileLines">M5.5 8.5h5m-5 2.5h4</StreamGeometry>
+        <!-- The Fluent selected presenter paints over the row frame. Give the file list its own item
+             theme so only RowSurface paints selection, without changing the content's alignment. -->
+        <ControlTheme x:Key="FileItem" TargetType="ListBoxItem">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="{DynamicResource Tandem.ListItemPadding}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <!-- Draw the frame independently from the content. Selection and dragging never move the cells. -->
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <Border x:Name="RowSurface" x:DataType="vm:EntryRowViewModel"
+                                Classes.marked="{Binding IsSelected}" IsHitTestVisible="False" />
+                        <ContentPresenter x:Name="PART_ContentPresenter" Background="Transparent" Padding="{TemplateBinding Padding}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme x:Key="FileThumb" TargetType="Thumb">
+            <Setter Property="MinHeight" Value="16" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <Border x:Name="Grip" Width="4" CornerRadius="2" Background="{DynamicResource Tandem.Edge}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#Grip, ^:pressed /template/ Border#Grip">
+                <Setter Property="Background" Value="{DynamicResource Tandem.Link}" />
+            </Style>
+        </ControlTheme>
         <!-- The brief view's items panel; FileListView puts it, BriefRowTemplate and sideways scrolling in place of
              the list's own while the side shows the brief view. -->
         <ItemsPanelTemplate x:Key="BriefPanel">
@@ -25,16 +52,12 @@
             <Grid Classes.marked="{Binding IsSelected}" Classes.folder="{Binding IsDirectoryLike}"
                   Classes.cut="{Binding IsCut}" ColumnDefinitions="*,Auto">
                 <DockPanel x:Name="RowNameCell">
-                    <Image DockPanel.Dock="Left" Classes="entryIcon" Classes.folder="{Binding IsDirectoryLike}"
-                           Classes.parent="{Binding IsParentLink}" Width="16" Height="16" Margin="0,0,6,0"
-                           VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{Binding !IsHidden}" />
-                    <Panel x:Name="HiddenIcon" DockPanel.Dock="Left" Classes="hiddenIcon"
-                           Classes.folder="{Binding IsDirectoryLike}" Width="16" Height="16" Margin="0,0,6,0"
-                           VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{Binding IsHidden}">
-                        <Path x:Name="HiddenIconBody" />
-                        <Path x:Name="HiddenIconDetail" />
-                        <Path x:Name="HiddenIconLines" />
-                    </Panel>
+                    <v:SwissIcon DockPanel.Dock="Left" Classes="entryIcon" Classes.hidden="{Binding IsHidden}"
+                                 Kind="{Binding IconKind}" Filled="True" Width="16" Height="16" VerticalAlignment="Center"
+                                 IsHitTestVisible="False" />
+                    <v:SwissIcon DockPanel.Dock="Right" Classes="rowMark" Kind="check" Width="14" Height="14"
+                                 Margin="3,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsSelected}"
+                                 Foreground="{DynamicResource Tandem.MarkedForeground}" IsHitTestVisible="False" />
                     <Panel>
                         <TextBlock x:Name="RowName" Classes="name" Text="{Binding NameWithoutExtension}"
                                    TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" />
@@ -53,72 +76,131 @@
         </DataTemplate>
     </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="Image.entryIcon">
-            <Setter Property="Source" Value="{DynamicResource Tandem.FileIcon}" />
+        <!-- An 8 DIP hit area around the slim thumb. The list surface shows through the idle track,
+             including the cursor outline at its right edge. The brief view scrolls horizontally. -->
+        <Style Selector="ListBox#Rows /template/ ScrollViewer /template/ ScrollBar:vertical">
+            <Setter Property="MinWidth" Value="8" />
+            <!-- Leave room for the panel splitter's hit area. -->
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" Padding="0,4">
+                        <Track Orientation="Vertical" IsDirectionReversed="True"
+                               Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                               ViewportSize="{TemplateBinding ViewportSize}" Value="{TemplateBinding Value, Mode=TwoWay}"
+                               DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}">
+                            <Track.DecreaseButton>
+                                <RepeatButton x:Name="PART_PageUpButton" Theme="{StaticResource FluentScrollBarPageButton}"
+                                              AutomationProperties.Name="{DynamicResource StringScrollBarPageUp}" Focusable="False" />
+                            </Track.DecreaseButton>
+                            <Track.IncreaseButton>
+                                <RepeatButton x:Name="PART_PageDownButton" Theme="{StaticResource FluentScrollBarPageButton}"
+                                              AutomationProperties.Name="{DynamicResource StringScrollBarPageDown}" Focusable="False" />
+                            </Track.IncreaseButton>
+                            <Thumb Width="8" Theme="{StaticResource FileThumb}" />
+                        </Track>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
         </Style>
-        <Style Selector="Image.entryIcon.folder">
-            <Setter Property="Source" Value="{DynamicResource Tandem.FolderIcon}" />
+        <Style Selector="ListBox#Rows /template/ ScrollViewer /template/ ScrollBar:vertical:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Tandem.Surface}" />
         </Style>
-        <Style Selector="Image.entryIcon.parent">
-            <Setter Property="Source" Value="{DynamicResource Tandem.ParentIcon}" />
+        <Style Selector="v|SwissIcon.entryIcon">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.File}" />
+            <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
-        <!-- Hidden entries: the icon in the hidden colour, a file's shape or a folder's. Only the icon: a colour rule
-             and the marked style colour the name (TextBlocks), so the three never compete. -->
-        <Style Selector="Panel.hiddenIcon Path">
-            <Setter Property="Width" Value="16" />
-            <Setter Property="Height" Value="16" />
-            <Setter Property="StrokeThickness" Value="1" />
-            <Setter Property="StrokeJoin" Value="Round" />
-            <Setter Property="StrokeLineCap" Value="Round" />
+        <Style Selector="ListBox.compact v|SwissIcon.entryIcon">
+            <Setter Property="Margin" Value="0,0,5,0" />
         </Style>
-        <!-- A hidden file: a pale page with a darker folded corner; a hidden folder: a darker body with a pale band. -->
-        <Style Selector="Panel.hiddenIcon Path#HiddenIconBody">
-            <Setter Property="Data" Value="{StaticResource HiddenFileBody}" />
-            <Setter Property="Fill" Value="{DynamicResource Tandem.HiddenIconAccent}" />
-            <Setter Property="Stroke" Value="{DynamicResource Tandem.HiddenIconBorder}" />
+        <Style Selector="v|SwissIcon.entryIcon[Kind=folder], v|SwissIcon.entryIcon[Kind=parent]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Folder}" />
         </Style>
-        <Style Selector="Panel.hiddenIcon Path#HiddenIconDetail">
-            <Setter Property="Data" Value="{StaticResource HiddenFileDetail}" />
-            <Setter Property="Fill" Value="{DynamicResource Tandem.HiddenIcon}" />
-            <Setter Property="Stroke" Value="{DynamicResource Tandem.HiddenIconBorder}" />
+        <Style Selector="v|SwissIcon.entryIcon[Kind=doc]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Doc}" />
         </Style>
-        <Style Selector="Panel.hiddenIcon Path#HiddenIconLines">
-            <Setter Property="Data" Value="{StaticResource HiddenFileLines}" />
-            <Setter Property="Stroke" Value="{DynamicResource Tandem.HiddenIconBorder}" />
+        <Style Selector="v|SwissIcon.entryIcon[Kind=pdf]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Danger}" />
         </Style>
-        <Style Selector="Panel.hiddenIcon.folder Path#HiddenIconBody">
-            <Setter Property="Data" Value="{StaticResource HiddenFolderBody}" />
-            <Setter Property="Fill" Value="{DynamicResource Tandem.HiddenIcon}" />
+        <Style Selector="v|SwissIcon.entryIcon[Kind=sheet]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Success}" />
         </Style>
-        <Style Selector="Panel.hiddenIcon.folder Path#HiddenIconDetail">
-            <Setter Property="Data" Value="{StaticResource HiddenFolderDetail}" />
-            <Setter Property="Fill" Value="{DynamicResource Tandem.HiddenIconAccent}" />
-            <Setter Property="StrokeThickness" Value="0" />
+        <Style Selector="v|SwissIcon.entryIcon[Kind=image]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Image}" />
         </Style>
-        <Style Selector="Panel.hiddenIcon.folder Path#HiddenIconLines">
-            <Setter Property="IsVisible" Value="False" />
+        <Style Selector="v|SwissIcon.entryIcon[Kind=audio], v|SwissIcon.entryIcon[Kind=video]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Media}" />
+        </Style>
+        <Style Selector="v|SwissIcon.entryIcon[Kind=archive]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Archive}" />
+        </Style>
+        <Style Selector="v|SwissIcon.entryIcon[Kind=code]">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Code}" />
+        </Style>
+        <!-- Hidden entries keep their type. File colour rules and marks apply only to the text. -->
+        <Style Selector="v|SwissIcon.entryIcon.hidden">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.HiddenIcon}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.SecondaryForeground}" />
+        </Style>
+        <Style Selector="TextBlock.name">
+            <Setter Property="FontSize" Value="{Binding $parent[v:FileListView].((vm:SideViewModel)DataContext).Layout.FontSize}" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+        </Style>
+        <Style Selector="Grid.folder TextBlock.name">
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="ListBox#Rows ListBoxItem:selected TextBlock.name, Grid.marked TextBlock.name">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="DockPanel#RowNameCell">
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style Selector="ListBox.compact DockPanel#RowNameCell, ListBox.brief DockPanel#RowNameCell">
+            <Setter Property="Margin" Value="0,0,4,0" />
+        </Style>
+        <Style Selector="TextBlock#RowSize">
+            <Setter Property="Margin" Value="0,0,16,0" />
+        </Style>
+        <Style Selector="ListBox.compact TextBlock#RowSize">
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style Selector="TextBlock#RowModified" x:DataType="vm:EntryRowViewModel">
+            <Setter Property="Text" Value="{Binding ListDate}" />
+        </Style>
+        <Style Selector="ListBox.compact TextBlock#RowModified" x:DataType="vm:EntryRowViewModel">
+            <Setter Property="Text" Value="{Binding CompactDate}" />
         </Style>
         <!-- Вырезанная в буфер строка (Ctrl+X) приглушена, пока её не вставили. -->
         <Style Selector="Grid.cut">
             <Setter Property="Opacity" Value="0.5" />
         </Style>
+        <Style Selector="ListBox#Rows">
+            <Setter Property="Background" Value="{DynamicResource Tandem.Surface}" />
+        </Style>
         <!-- Fixed row height (from the settings, the same for every row): the virtualizing panel never measures rows
              one by one. -->
         <Style Selector="ListBox#Rows ListBoxItem">
             <Setter Property="Height" Value="{Binding $parent[v:FileListView].((vm:SideViewModel)DataContext).Layout.RowHeight}" />
-            <Setter Property="MinHeight" Value="0" />
-            <Setter Property="Padding" Value="{StaticResource Tandem.ListItemPadding}" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
-        <!-- The cursor: a filled row in the active panel, an outlined row in the other one. -->
-        <Style Selector="ListBox#Rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="ListBox.compact ListBoxItem, ListBox.brief ListBoxItem">
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style Selector="ListBox#Rows ListBoxItem:pointerover /template/ Border#RowSurface">
+            <Setter Property="Background" Value="{DynamicResource Tandem.BarHover}" />
+        </Style>
+        <Style Selector="ListBox#Rows ListBoxItem /template/ Border#RowSurface.marked">
+            <Setter Property="Background" Value="{DynamicResource Tandem.MarkedBg}" />
+        </Style>
+        <Style Selector="ListBox#Rows:not(.inactive) ListBoxItem:selected /template/ Border#RowSurface">
             <Setter Property="Background" Value="{DynamicResource Tandem.CursorBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Focus}" />
+            <Setter Property="BorderThickness" Value="3,0,0,0" />
         </Style>
-        <Style Selector="ListBox#Rows ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Tandem.CursorBackground}" />
-        </Style>
-        <Style Selector="ListBox#Rows.inactive ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Tandem.Transparent}" />
+        <Style Selector="ListBox#Rows.inactive ListBoxItem:selected /template/ Border#RowSurface">
             <Setter Property="BorderBrush" Value="{DynamicResource Tandem.CursorBorder}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
@@ -148,26 +230,15 @@
         <Style Selector="ListBox#Rows ListBoxItem.fileGray TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource Tandem.FileColor.Gray}" />
         </Style>
-        <!-- Where an entry of another folder (a search result) lies, after its name. Before the marked style, which
-             colours it too. -->
-        <Style Selector="TextBlock.location">
-            <Setter Property="Foreground" Value="{DynamicResource Tandem.SecondaryForeground}" />
-        </Style>
         <!-- Marked rows: coloured text. -->
         <Style Selector="Grid.marked TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource Tandem.MarkedForeground}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="TextBox.error">
             <Setter Property="BorderBrush" Value="{DynamicResource Tandem.ErrorForeground}" />
         </Style>
         <!-- Drag and drop: the folder row a drop would go into, or the whole list for the panel's own folder. -->
-        <Style Selector="ListBox#Rows ListBoxItem.dropTarget /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Tandem.DropTargetBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.DropTargetBorder}" />
-            <Setter Property="BorderThickness" Value="1" />
-        </Style>
-        <Style Selector="ListBox#Rows ListBoxItem.dropTarget:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="ListBox#Rows ListBoxItem.dropTarget /template/ Border#RowSurface">
             <Setter Property="Background" Value="{DynamicResource Tandem.DropTargetBackground}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Tandem.DropTargetBorder}" />
             <Setter Property="BorderThickness" Value="1" />
@@ -175,19 +246,19 @@
         <Style Selector="ListBox#Rows.dropTarget">
             <Setter Property="Background" Value="{DynamicResource Tandem.DropTargetBackground}" />
         </Style>
-        <Style Selector="Grid.folder TextBlock.name">
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
     </UserControl.Styles>
 
     <!-- The list's own selection is the cursor only (one way, from CursorIndex); marking is EntryRowViewModel.IsSelected.
          Clicks and keys are handled before the list sees them. -->
     <v:PanelListBox x:Name="Rows"
              ItemsSource="{Binding Panel.Rows}"
+             ItemContainerTheme="{StaticResource FileItem}"
              SelectedIndex="{Binding Panel.CursorIndex, Mode=OneWay}"
              SelectionMode="Single"
              IsTextSearchEnabled="False"
-             FontSize="{Binding Layout.FontSize}"
+             FontSize="{Binding Layout.DataFontSize}"
+             Classes.compact="{Binding Layout.IsCompact}"
+             Classes.brief="{Binding IsBrief}"
              AutoScrollToSelectedItem="True"
              Classes.inactive="{Binding !IsActive}"
              DragDrop.AllowDrop="True"
@@ -204,21 +275,24 @@
                       Classes.cut="{Binding IsCut}" ColumnDefinitions="*,0,0,0,0"
                       v:ListLayoutColumns.Layout="{Binding $parent[v:FileListView].((vm:SideViewModel)DataContext).Layout}">
                     <DockPanel x:Name="RowNameCell">
-                        <Image DockPanel.Dock="Left" Classes="entryIcon" Classes.folder="{Binding IsDirectoryLike}"
-                               Classes.parent="{Binding IsParentLink}" Width="16" Height="16" Margin="0,0,6,0"
-                               VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{Binding !IsHidden}" />
-                        <Panel x:Name="HiddenIcon" DockPanel.Dock="Left" Classes="hiddenIcon"
-                               Classes.folder="{Binding IsDirectoryLike}" Width="16" Height="16" Margin="0,0,6,0"
-                               VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{Binding IsHidden}">
-                            <Path x:Name="HiddenIconBody" />
-                            <Path x:Name="HiddenIconDetail" />
-                            <Path x:Name="HiddenIconLines" />
-                        </Panel>
+                        <v:SwissIcon DockPanel.Dock="Left" Classes="entryIcon" Classes.hidden="{Binding IsHidden}"
+                                     Kind="{Binding IconKind}" Filled="True" Width="16" Height="16" VerticalAlignment="Center"
+                                     IsHitTestVisible="False" />
+                        <v:SwissIcon DockPanel.Dock="Right" Classes="rowMark" Kind="check" Width="14" Height="14"
+                                     Margin="3,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsSelected}"
+                                     Foreground="{DynamicResource Tandem.MarkedForeground}" IsHitTestVisible="False" />
                         <Panel>
                             <!-- The name is measured first, leaving the remaining room for the result location. -->
                             <DockPanel IsVisible="{Binding !IsRenaming}">
-                                <TextBlock x:Name="RowName" DockPanel.Dock="Left" Classes="name" Text="{Binding Name}"
-                                           TextTrimming="CharacterEllipsis" />
+                                <Grid DockPanel.Dock="Left" ColumnDefinitions="*,Auto" HorizontalAlignment="Left"
+                                      ToolTip.Tip="{Binding Name}">
+                                    <TextBlock x:Name="RowName" Classes="name" Text="{Binding NameWithoutExtension}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <!-- Keep the suffix visible beside the stem when the extension column is hidden. -->
+                                    <TextBlock x:Name="RowSuffix" Grid.Column="1" Classes="name" Text="{Binding Suffix}"
+                                               IsVisible="{Binding !$parent[v:FileListView].((vm:SideViewModel)DataContext).Layout.ExtensionVisible}"
+                                               MaxWidth="80" TextTrimming="CharacterEllipsis" />
+                                </Grid>
                                 <TextBlock x:Name="LocationText" Classes="location" Text="{Binding LocationText}"
                                            IsVisible="{Binding IsForeign}" TextTrimming="CharacterEllipsis"
                                            Margin="8,0,0,0" />
@@ -234,11 +308,11 @@
                         </Panel>
                     </DockPanel>
                     <TextBlock x:Name="RowExtension" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Extension}"
-                               Text="{Binding Extension}" TextTrimming="CharacterEllipsis" Margin="6,0,0,0" />
+                               Text="{Binding Extension}" TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="RowSize" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Size}"
-                               Text="{Binding SizeText}" TextAlignment="Right" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                               Text="{Binding SizeText}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="RowModified" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Modified}"
-                               Text="{Binding DateText}" TextTrimming="CharacterEllipsis" />
+                               ToolTip.Tip="{Binding DateText}" TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="RowMode" v:ListLayoutColumns.Cell="{x:Static settings:ColumnId.Mode}"
                                Text="{Binding ModeText}" TextTrimming="CharacterEllipsis" />
                 </Grid>

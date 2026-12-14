@@ -18,10 +18,8 @@
                          (Services/ThemeResourceMap.cs). -->
                     <SolidColorBrush x:Key="Tandem.Transparent" Color="#00FFFFFF" />
                     <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#00000000" />
-                    <!-- No design system token: kept as they were (marked files, errors, drag and drop, the comparison,
+                    <!-- No design system token: kept as they were (drag and drop, the comparison,
                          the colour rules' palette, hidden entries). -->
-                    <SolidColorBrush x:Key="Tandem.MarkedForeground" Color="#FFD21F3C" />
-                    <SolidColorBrush x:Key="Tandem.ErrorForeground" Color="#FFB91C1C" />
                     <SolidColorBrush x:Key="Tandem.DropTargetBackground" Color="#FFD9F2E0" />
                     <SolidColorBrush x:Key="Tandem.DropTargetBorder" Color="#FF16A34A" />
                     <SolidColorBrush x:Key="Tandem.DiffChangedBackground" Color="#FFFFF5D8" />
@@ -38,7 +36,6 @@
                     <SolidColorBrush x:Key="Tandem.FileColor.Purple" Color="#FF6A1B9A" />
                     <SolidColorBrush x:Key="Tandem.FileColor.Gray" Color="#FF6B6B73" />
                     <!-- Icons of hidden entries (dot-names, UF_HIDDEN, the Windows Hidden attribute), in lilac. -->
-                    <SolidColorBrush x:Key="Tandem.HiddenIcon" Color="#FF9C88D8" />
                     <SolidColorBrush x:Key="Tandem.HiddenIconAccent" Color="#FFCFC4F0" />
                     <SolidColorBrush x:Key="Tandem.HiddenIconBorder" Color="#FF5B47A0" />
                 </ResourceDictionary>
@@ -48,10 +45,8 @@
                          (Services/ThemeResourceMap.cs). -->
                     <SolidColorBrush x:Key="Tandem.Transparent" Color="#00000000" />
                     <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#00000000" />
-                    <!-- No design system token: kept as they were (marked files, errors, drag and drop, the comparison,
+                    <!-- No design system token: kept as they were (drag and drop, the comparison,
                          the colour rules' palette, hidden entries). -->
-                    <SolidColorBrush x:Key="Tandem.MarkedForeground" Color="#FFFF6B81" />
-                    <SolidColorBrush x:Key="Tandem.ErrorForeground" Color="#FFF87171" />
                     <SolidColorBrush x:Key="Tandem.DropTargetBackground" Color="#FF1C4A2E" />
                     <SolidColorBrush x:Key="Tandem.DropTargetBorder" Color="#FF4ADE80" />
                     <SolidColorBrush x:Key="Tandem.DiffChangedBackground" Color="#FF43381F" />
@@ -67,7 +62,6 @@
                     <SolidColorBrush x:Key="Tandem.FileColor.Blue" Color="#FF64B5F6" />
                     <SolidColorBrush x:Key="Tandem.FileColor.Purple" Color="#FFCE93D8" />
                     <SolidColorBrush x:Key="Tandem.FileColor.Gray" Color="#FFA1A1AA" />
-                    <SolidColorBrush x:Key="Tandem.HiddenIcon" Color="#FF6E5BB0" />
                     <SolidColorBrush x:Key="Tandem.HiddenIconAccent" Color="#FF9583D0" />
                     <SolidColorBrush x:Key="Tandem.HiddenIconBorder" Color="#FFC9BDF2" />
                 </ResourceDictionary>
@@ -82,7 +76,7 @@
             <StreamGeometry x:Key="Tandem.DriveGlyph">M4,3.5 H12 L14.5,8 H1.5 Z M1.5,8 H14.5 V12.5 H1.5 Z M10.5,10.25 H12.5</StreamGeometry>
             <!-- The file list's row padding; the column headers use it too, so each header starts where its cells
                  start. -->
-            <Thickness x:Key="Tandem.ListItemPadding">6,0</Thickness>
+            <Thickness x:Key="Tandem.ListItemPadding">12,0</Thickness>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -91,12 +85,14 @@
             <!-- Fluent's own palette on the design system: its accent is the input colour (focus, not the
                  navigation accent), the window background the surface, the main text the ink. -->
             <FluentTheme.Palettes>
-                <ColorPaletteResources x:Key="Light" Accent="#FF7C3F21" RegionColor="#FFBBB8B0" BaseHigh="#FF1B1A18" />
-                <ColorPaletteResources x:Key="Dark" Accent="#FFC7754F" RegionColor="#FF2A2927" BaseHigh="#FFDBD7CE" />
+                <ColorPaletteResources x:Key="Light" Accent="#FF005DC1" RegionColor="#FFFFFFFF" BaseHigh="#FF151F2E" />
+                <ColorPaletteResources x:Key="Dark" Accent="#FF6FBEFF" RegionColor="#FF393F46" BaseHigh="#FFF5F8FF" />
             </FluentTheme.Palettes>
         </FluentTheme>
         <!-- The built-in text editor's own look (AvaloniaEdit's Fluent theme). -->
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+
+        <StyleInclude Source="avares://Tandem.App/Styles/SwissBlue.axaml" />
 
         <!-- The app icon in the title bar and the taskbar of every window (the main one, dialogs, viewer, editor…).
              Generated from build/icon/tandem.svg by build/icon/make-icons.py. -->
@@ -106,7 +102,7 @@
             <Setter Property="FontFamily" Value="{DynamicResource Tandem.Font.Ui}" />
         </Style>
 
-        <!-- Flat buttons of the bars (volumes, tabs, headers, F-keys, sidebar): they never take the focus, so the
+        <!-- Flat buttons of the bars (volumes, tabs, headers, sidebar): they never take the focus, so the
              keyboard stays with the file list. -->
         <Style Selector="Button.flat">
             <Setter Property="Focusable" Value="False" />

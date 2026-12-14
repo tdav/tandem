@@ -62,7 +62,7 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
 
     public const int CurrentVersion = 1;
     public const double DefaultFontSize = 14, MinFontSize = 10, MaxFontSize = 24;
-    public const double DefaultRowHeight = 22, MinRowHeight = 16, MaxRowHeight = 48;
+    public const double DefaultRowHeight = 26, MinRowHeight = 16, MaxRowHeight = 48;
     public const double MinColumnWidth = 30, MaxColumnWidth = 400;
     public const double MinConsoleFontSize = 8, MaxConsoleFontSize = 36;
     public const int DefaultConsoleFontWeight = 400;
@@ -78,10 +78,10 @@ public sealed record AppSettings(int Version, ThemeChoice Theme, double FontSize
     /// <summary>Every optional column, shown, in their usual order and widths.</summary>
     public static IReadOnlyList<ColumnSetting> DefaultColumns { get; } =
     [
-        new(ColumnId.Extension, true, 56),
-        new(ColumnId.Size, true, 84),
-        new(ColumnId.Modified, true, 124),
-        new(ColumnId.Mode, true, 84),
+        new(ColumnId.Extension, true, 53),
+        new(ColumnId.Size, true, 87),
+        new(ColumnId.Modified, true, 119),
+        new(ColumnId.Mode, true, 74),
     ];
 
     /// <summary>A first-run setup: the system theme, the usual sizes and columns, nothing else set.</summary>

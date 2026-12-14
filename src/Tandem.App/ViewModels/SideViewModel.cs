@@ -43,6 +43,10 @@ public sealed partial class SideViewModel : ObservableObject
         });
         ReconnectCommand = new AsyncRelayCommand(ReconnectAsync);
         tabs.PropertyChanged += OnTabsPropertyChanged;
+        Layout.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(ListLayoutViewModel.IsCompact)) RefreshBreadcrumbs();
+        };
     }
 
     public PanelSide Side { get; }
@@ -130,21 +134,33 @@ public sealed partial class SideViewModel : ObservableObject
 
     public IReadOnlyList<VolumeInfo> Volumes => _main.Volumes;
 
-    /// <summary>Free and total space of the volume holding the folder shown; empty when it is not known.</summary>
-    public string VolumeText
+    /// <summary>For non-local tabs the first drive stays available as a shortcut, without its disk stats.</summary>
+    public VolumeInfo? PrimaryVolume => _currentVolume ?? Volumes.FirstOrDefault();
+    private VolumeInfo? _currentVolume;
+
+    public bool HasVolumeSize => _currentVolume is { TotalBytes: > 0 };
+    public double VolumeUsage => _currentVolume is { TotalBytes: > 0 } volume
+        ? Math.Clamp(1 - (double)volume.FreeBytes / volume.TotalBytes, 0, 1) : 0;
+
+    public string VolumeText => VolumeSpace("View_VolumeFree");
+    public string CompactVolumeText => VolumeSpace("View_VolumeCompact");
+
+    private string VolumeSpace(string key) => _currentVolume is { TotalBytes: > 0 } volume
+        ? Loc.Format(key, SizeFormatter.Format(volume.FreeBytes), SizeFormatter.Format(volume.TotalBytes))
+        : "";
+
+    /// <summary>Nearest folder first, so long paths drop the outermost names first.</summary>
+    [ObservableProperty] public partial string[] PathAncestors { get; private set; } = [];
+    [ObservableProperty] public partial string PathLeaf { get; private set; } = "";
+
+    // Archive, search and remote providers supply their own display text. Only split paths on the local disk.
+    private void RefreshBreadcrumbs()
     {
-        get
-        {
-            if (_panel is not { CurrentPath: var path } || path == default ||
-                path.ProviderId != VfsPath.LocalProviderId) return "";
-            var volume = _main.Volumes
-                .Where(v => IsOnVolume(path.Path, VfsPath.Local(v.MountPoint).Path))
-                .MaxBy(v => v.MountPoint.Length);
-            return volume is null
-                ? ""
-                : Loc.Format("View_VolumeFree", SizeFormatter.Format(volume.FreeBytes),
-                    SizeFormatter.Format(volume.TotalBytes));
-        }
+        var path = _panel?.DisplayPath ?? "";
+        var parts = _panel?.CurrentPath.ProviderId == VfsPath.LocalProviderId
+            ? path.Split(path.StartsWith('/') ? '/' : Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries) : [];
+        PathLeaf = parts.Length > 1 ? parts[^1] : path;
+        PathAncestors = parts.Length < 2 ? [] : Layout.IsCompact ? [parts[^2]] : [.. parts.SkipLast(1).Reverse()];
     }
 
     /// <summary>Whether the path row is a text field (<see cref="BeginPathEdit"/>).</summary>
@@ -162,6 +178,12 @@ public sealed partial class SideViewModel : ObservableObject
     /// <summary>The status row: this side's message, else the panel's error, else its notice, else its selection
     /// status.</summary>
     public string StatusLine => Message ?? _panel?.Error ?? _panel?.Notice ?? _panel?.StatusText ?? "";
+
+    public bool ShowsSelection => _panel is { Error: null, Notice: null } && Message is null;
+    public bool HasSelection => ShowsSelection && _panel!.SelectedCount > 0;
+    public string StatusCaption => ShowsSelection
+        ? Loc.Format("Panel_SelectedCount", _panel!.SelectedCount, _panel.TotalCount) : StatusLine;
+    public string SelectionSize => ShowsSelection ? SizeFormatter.Format(_panel!.SelectedBytes) : "";
 
     public bool HasError => Message is not null || _panel?.Error is not null;
 
@@ -313,6 +335,13 @@ public sealed partial class SideViewModel : ObservableObject
 
     /// <summary>The tabs' close buttons: <see cref="CloseTab"/> with the button's tab.</summary>
     public IAsyncRelayCommand<TabViewModel> CloseTabCommand { get; }
+
+    [RelayCommand]
+    private Task NewTabAsync()
+    {
+        Activate();
+        return _main.ExecuteCommandAsync(CommandIds.TabNew);
+    }
 
     /// <summary>A tab's close button: activates this side and closes that tab, unless
     /// <see cref="PanelTabsViewModel.CanClose"/> refuses (a pinned tab, the only one). True when it was closed.</summary>
@@ -485,8 +514,17 @@ public sealed partial class SideViewModel : ObservableObject
 
     internal void OnVolumesChanged()
     {
+        var path = _panel?.CurrentPath ?? default;
+        _currentVolume = path != default && path.ProviderId == VfsPath.LocalProviderId
+            ? Volumes.Where(v => IsOnVolume(path.Path, VfsPath.Local(v.MountPoint).Path))
+                .MaxBy(v => v.MountPoint.Length)
+            : null;
         OnPropertyChanged(nameof(Volumes));
+        OnPropertyChanged(nameof(PrimaryVolume));
         OnPropertyChanged(nameof(VolumeText));
+        OnPropertyChanged(nameof(CompactVolumeText));
+        OnPropertyChanged(nameof(HasVolumeSize));
+        OnPropertyChanged(nameof(VolumeUsage));
     }
 
     private void OnTabsPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -508,7 +546,8 @@ public sealed partial class SideViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowsVolumeBarForFiles));
         RaiseStatusChanged();
         RaiseSortChanged();
-        OnPropertyChanged(nameof(VolumeText));
+        RefreshBreadcrumbs();
+        OnVolumesChanged();
         OnPropertyChanged(nameof(CanOpenSshConsole));
         OnPropertyChanged(nameof(HistoryEntries));
     }
@@ -527,7 +566,8 @@ public sealed partial class SideViewModel : ObservableObject
                 RaiseSortChanged();
                 break;
             case nameof(PanelViewModel.CurrentPath):
-                OnPropertyChanged(nameof(VolumeText));
+                RefreshBreadcrumbs();
+                OnVolumesChanged();
                 OnPropertyChanged(nameof(CanOpenSshConsole));
                 OnPropertyChanged(nameof(HistoryEntries));
                 break;
@@ -539,6 +579,10 @@ public sealed partial class SideViewModel : ObservableObject
     private void RaiseStatusChanged()
     {
         OnPropertyChanged(nameof(StatusLine));
+        OnPropertyChanged(nameof(ShowsSelection));
+        OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(StatusCaption));
+        OnPropertyChanged(nameof(SelectionSize));
         OnPropertyChanged(nameof(HasError));
         OnPropertyChanged(nameof(IsAccessDenied));
         OnPropertyChanged(nameof(IsConnectionLost));

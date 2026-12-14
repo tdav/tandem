@@ -31,7 +31,7 @@ public sealed class ThemeMenuModel(SettingsService settings)
     /// <summary>Whether <paramref name="id"/> is the theme of the current settings (the built-in one when none is
     /// named).</summary>
     public bool IsChosen(string id) =>
-        string.Equals(id, settings.Current.ThemeName ?? BuiltInThemes.StoneId, StringComparison.OrdinalIgnoreCase);
+        string.Equals(id, settings.Current.ThemeName ?? BuiltInThemes.SwissBlueId, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Makes the theme <paramref name="id"/> the chosen one and saves the settings; false (nothing changes)
     /// when there is no such theme or its file cannot be read.</summary>
@@ -40,7 +40,7 @@ public sealed class ThemeMenuModel(SettingsService settings)
         var theme = Themes().FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
         if (theme is not { Error: null }) return false;
         // The built-in theme is saved as no name; a file named like it (it replaces it) by its name.
-        var name = theme.Path is null ? null : theme.Id;
+        var name = theme.Path is null && theme.Id == BuiltInThemes.SwissBlueId ? null : theme.Id;
         var current = settings.Current;
         if (!string.Equals(current.ThemeName, name, StringComparison.Ordinal))
             settings.Update(current with { ThemeName = name });
@@ -48,5 +48,5 @@ public sealed class ThemeMenuModel(SettingsService settings)
     }
 
     private IReadOnlyList<ThemeInfo> Themes() =>
-        settings.Themes?.List() ?? [new ThemeInfo(BuiltInThemes.StoneId, BuiltInThemes.Stone.Name, null, null)];
+        settings.Themes?.List() ?? ThemeCatalog.BuiltIns;
 }

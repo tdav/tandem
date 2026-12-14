@@ -45,7 +45,7 @@ public sealed class TerminalViewModelTests
     public void Terminal_window_keeps_its_dark_palette_and_can_be_pinned()
     {
         var parent = new Window { RequestedThemeVariant = ThemeVariant.Light };
-        var window = new TerminalWindow();
+        var window = new TerminalWindow { RequestedThemeVariant = ThemeVariant.Light };
         parent.Show();
         window.Show(parent);
         try
@@ -53,13 +53,15 @@ public sealed class TerminalViewModelTests
             var terminal = window.FindControl<TerminalView>("ConsoleView")!.FindControl<TerminalControl>("Terminal")!;
             var pin = window.FindControl<TerminalView>("ConsoleView")!
                 .FindControl<Avalonia.Controls.Primitives.ToggleButton>("KeepOnTop")!;
+            Assert.Equal(ThemeVariant.Light, pin.ActualThemeVariant);
             Assert.Equal(ThemeVariant.Dark, terminal.ActualThemeVariant);
             Assert.True(terminal.TryFindResource("Tandem.TerminalBackground", terminal.ActualThemeVariant, out var brush));
             Assert.Equal(Colors.Black, Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color);
             Assert.False(window.Topmost);
             pin.IsChecked = true;
             Assert.True(window.Topmost);
-            parent.RequestedThemeVariant = ThemeVariant.Dark;
+            window.RequestedThemeVariant = ThemeVariant.Dark;
+            Assert.Equal(ThemeVariant.Dark, pin.ActualThemeVariant);
             Assert.Equal(ThemeVariant.Dark, terminal.ActualThemeVariant);
             pin.IsChecked = false;
             Assert.False(window.Topmost);

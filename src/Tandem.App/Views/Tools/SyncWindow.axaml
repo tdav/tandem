@@ -5,22 +5,21 @@
         xmlns:converters="using:Avalonia.Data.Converters"
         x:Class="Tandem.App.Views.Tools.SyncWindow" x:DataType="vm:SyncViewModel"
         Title="{loc:Tr Key=Sync_Title}" Width="990" Height="640" MinWidth="680" MinHeight="400">
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="14">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="16">
         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-            <TextBlock Text="{Binding LeftTitle}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="1" Text="{Binding RightTitle}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding LeftTitle}" ToolTip.Tip="{Binding LeftTitle}" TextTrimming="LeadingCharacterEllipsis" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="{Binding RightTitle}" ToolTip.Tip="{Binding RightTitle}" TextTrimming="LeadingCharacterEllipsis" FontWeight="SemiBold" />
         </Grid>
-        <WrapPanel Grid.Row="1" Margin="0,10,0,4" ItemSpacing="8" LineSpacing="6">
-            <WrapPanel ItemSpacing="8" LineSpacing="6" IsEnabled="{Binding CanEdit}">
-                <CheckBox IsChecked="{Binding ByContent}" Content="{loc:Tr Key=Sync_ByContent}" />
-                <CheckBox IsChecked="{Binding Subfolders}" Content="{loc:Tr Key=Sync_Subfolders}" />
-                <CheckBox IsChecked="{Binding IncludeHidden}" Content="{loc:Tr Key=Sync_IncludeHidden}" />
+        <WrapPanel Grid.Row="1" Margin="0,12,0,8" ItemSpacing="12" LineSpacing="8">
+            <CheckBox IsEnabled="{Binding CanEdit}" IsChecked="{Binding ByContent}" Content="{loc:Tr Key=Sync_ByContent}" />
+            <CheckBox IsEnabled="{Binding CanEdit}" IsChecked="{Binding Subfolders}" Content="{loc:Tr Key=Sync_Subfolders}" />
+            <CheckBox IsEnabled="{Binding CanEdit}" IsChecked="{Binding IncludeHidden}" Content="{loc:Tr Key=Sync_IncludeHidden}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock VerticalAlignment="Center" Text="{loc:Tr Key=Sync_Mask}" />
-                <TextBox Width="110" Text="{Binding Mask}" AutomationProperties.Name="{loc:Tr Key=Sync_Mask}" />
-                <Button Command="{Binding CompareCommand}" Content="{loc:Tr Key=Sync_Compare}" />
-            </WrapPanel>
-            <Button IsEnabled="{Binding IsComparing}" Command="{Binding StopComparingCommand}"
-                    Content="{loc:Tr Key=Sync_Stop}" />
+                <TextBox Width="110" IsEnabled="{Binding CanEdit}" Text="{Binding Mask}" AutomationProperties.Name="{loc:Tr Key=Sync_Mask}" />
+                <Button IsEnabled="{Binding CanEdit}" Command="{Binding CompareCommand}" Content="{loc:Tr Key=Sync_Compare}" />
+                <Button IsEnabled="{Binding IsComparing}" Command="{Binding StopComparingCommand}" Content="{loc:Tr Key=Sync_Stop}" />
+            </StackPanel>
         </WrapPanel>
         <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="6">
             <CheckBox IsChecked="{Binding ShowEqual}" Content="{loc:Tr Key=Sync_ShowEqual}" />
@@ -28,39 +27,50 @@
             <CheckBox IsChecked="{Binding ShowToLeft}" Content="{loc:Tr Key=Sync_ShowToLeft}" />
             <CheckBox IsChecked="{Binding ShowDifferent}" Content="{loc:Tr Key=Sync_ShowDifferent}" />
         </WrapPanel>
-        <StackPanel Grid.Row="3" Spacing="5" Margin="0,4,0,6">
+        <StackPanel Grid.Row="3" Spacing="5" Margin="0,8,0,0">
             <TextBlock Text="{Binding UnreadableStatus}" ToolTip.Tip="{Binding UnreadablePaths}"
                        TextWrapping="Wrap" Foreground="{DynamicResource Tandem.ErrorForeground}"
                        IsVisible="{Binding UnreadableStatus, Converter={x:Static converters:ObjectConverters.IsNotNull}}" />
-            <Grid ColumnDefinitions="2*,1.5*,70,1.5*" ColumnSpacing="8" Margin="10,0,10,0">
-                <TextBlock Text="{loc:Tr Key=Sync_Path}" Classes="secondary" />
-                <TextBlock Grid.Column="1" Text="{loc:Tr Key=Sync_Left}" Classes="secondary" />
-                <TextBlock Grid.Column="2" Text="{loc:Tr Key=Sync_Action}" Classes="secondary" />
-                <TextBlock Grid.Column="3" Text="{loc:Tr Key=Sync_Right}" Classes="secondary" />
-            </Grid>
+            <Border Background="{DynamicResource Tandem.SurfaceRaised}" BorderBrush="{DynamicResource Tandem.Line}"
+                    BorderThickness="0,1" Padding="12,6">
+                <Grid ColumnDefinitions="1.2*,*,92,*" ColumnSpacing="8">
+                    <TextBlock Text="{loc:Tr Key=Sync_Path}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{loc:Tr Key=Sync_Left}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="2" Text="{loc:Tr Key=Sync_Action}" FontWeight="SemiBold" TextAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{loc:Tr Key=Sync_Right}" FontWeight="SemiBold" />
+                </Grid>
+            </Border>
         </StackPanel>
         <ListBox Grid.Row="4" x:Name="SyncRows" ItemsSource="{Binding Rows}" SelectionMode="Multiple"
                  Background="{DynamicResource Tandem.Surface}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="12,4" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListBox.Styles>
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:SyncRowViewModel">
-                    <Grid ColumnDefinitions="2*,1.5*,70,1.5*" ColumnSpacing="8">
+                    <Grid ColumnDefinitions="1.2*,*,92,*" ColumnSpacing="8">
                         <TextBlock Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis"
                                    ToolTip.Tip="{Binding RelativePath}" />
-                        <TextBlock Grid.Column="1" Text="{Binding LeftText}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding LeftText}" TextWrapping="Wrap"
+                                   FontSize="{DynamicResource Tandem.FontSize.Data}" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="2" Text="{Binding ActionText}" TextAlignment="Center"
                                    AutomationProperties.Name="{Binding ActionDescription}" ToolTip.Tip="{Binding ActionDescription}" />
-                        <TextBlock Grid.Column="3" Text="{Binding RightText}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="{Binding RightText}" TextWrapping="Wrap"
+                                   FontSize="{DynamicResource Tandem.FontSize.Data}" VerticalAlignment="Center" />
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
         <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="14" Margin="0,10,0,0">
             <StackPanel>
-                <TextBlock Text="{Binding Status}" />
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding TotalsText}" TextWrapping="Wrap" />
             </StackPanel>
-            <Button Grid.Column="1" Command="{Binding SynchronizeCommand}" IsEnabled="{Binding CanSynchronize}"
+            <Button Grid.Column="1" Classes="primary" Command="{Binding SynchronizeCommand}" IsEnabled="{Binding CanSynchronize}"
                     Content="{loc:Tr Key=Sync_Run}" VerticalAlignment="Center" />
         </Grid>
     </Grid>

@@ -41,6 +41,75 @@ public class TabStripWindowTests : LanguageTestBase
     private static string HeaderText(MenuItem item) => item.Header as string ?? (item.Header as TextBlock)?.Text ?? "";
 
     [AvaloniaFact]
+    public async Task Plus_duplicates_the_active_folder_of_the_clicked_side()
+    {
+        await using var app = await StartWithTwoTabsAsync();
+        var right = app.Main.Workspace.Right;
+        await app.Right.NavigateToAsync(VfsPath.Local("/home/docs"));
+        var source = right.Active;
+        app.Pump();
+
+        app.Click(Named<Button>(app.PanelView(PanelSide.Right), "NewTabButton"));
+        await TestApp.WaitUntil(() => right.Tabs.Count == 3);
+        app.Pump();
+
+        Assert.Equal(PanelSide.Right, app.Main.Workspace.ActiveSide);
+        Assert.NotSame(source, right.Active);
+        Assert.Equal(source.Panel.CurrentPath, right.Active.Panel.CurrentPath);
+        Assert.Equal(2, app.Main.Workspace.Left.Tabs.Count);
+        Assert.Empty(app.Failures);
+    }
+
+    [AvaloniaFact]
+    public async Task Resizing_preserves_the_path_and_collapses_only_the_ancestors_and_meter()
+    {
+        var fs = TestApp.DefaultFileSystem();
+        fs.AddDirectory("/home/docs/Проекты");
+        await using var app = await TestApp.StartAsync(fs);
+        var side = app.Main.Left;
+        var view = app.PanelView(PanelSide.Left);
+        await app.Left.NavigateToAsync(VfsPath.Local("/home/docs/Проекты"));
+        await TestApp.WaitUntil(() => side.HasVolumeSize);
+        app.Pump();
+
+        Assert.Equal(["docs", "home"], side.PathAncestors);
+        Assert.Equal("Проекты", Named<TextBlock>(view, "PathLabel").Text);
+        Assert.True(side.SelectedTab!.CanGoBack);
+        Assert.False(side.SelectedTab.CanGoForward);
+        var meter = Named<ProgressBar>(view, "Usage");
+        Assert.True(meter.IsEffectivelyVisible);
+        Assert.Equal(0.75, meter.Value);
+        Assert.Equal(54, Named<Border>(meter, "PART_Indicator").Bounds.Width, 1);
+        Assert.Equal(40, Named<Border>(view, "VolumeBar").Bounds.Height);
+        Assert.Equal(34, Named<Grid>(view, "TabsBar").Bounds.Height);
+        Assert.Equal(34, Named<Grid>(view, "Navigation").Bounds.Height);
+        Assert.Equal(30, Named<Border>(view, "HeaderRow").Bounds.Height);
+        Assert.Equal(30, Named<Border>(view, "StatusBar").Bounds.Height);
+
+        app.Window.Width = 640;
+        app.Window.Height = 400;
+        app.Pump();
+        Assert.False(meter.IsEffectivelyVisible);
+        Assert.Equal(["docs"], side.PathAncestors);
+        Assert.Equal("Проекты", Named<TextBlock>(view, "PathLabel").Text);
+        Assert.Equal(29, Named<Border>(view, "VolumeBar").Bounds.Height);
+        Assert.Equal(26, Named<Grid>(view, "TabsBar").Bounds.Height);
+        Assert.Equal(28, Named<Grid>(view, "Navigation").Bounds.Height);
+        Assert.Equal(24, Named<Border>(view, "HeaderRow").Bounds.Height);
+        Assert.Equal(24, Named<Border>(view, "StatusBar").Bounds.Height);
+
+        side.BeginPathEdit();
+        app.Pump();
+        Assert.Equal(app.Left.DisplayPath, Named<TextBox>(view, "PathEditor").Text);
+        side.CancelPathEdit();
+        app.Pump();
+        app.Click(Named<Button>(view, "BackButton"));
+        await TestApp.WaitUntil(() => side.SelectedTab.CanGoForward);
+        Assert.Equal(VfsPath.Local(TestApp.Home), app.Left.CurrentPath);
+        Assert.Empty(app.Failures);
+    }
+
+    [AvaloniaFact]
     public async Task Right_click_on_tab_activates_it_before_showing_menu()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "macOS chords (Cmd); KeyMapWindowsTests and WindowsStartTests cover Windows.");

@@ -50,6 +50,10 @@ public partial class ViewerView : UserControl
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         TextArea.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
         TextArea.SizeChanged += (_, _) => UpdatePageLines();
+        PageText.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBlock.LineHeightProperty) UpdatePageLines();
+        };
         OffsetBar.ValueChanged += OnOffsetBarChanged;
     }
 
@@ -129,7 +133,8 @@ public partial class ViewerView : UserControl
     private void UpdatePageLines()
     {
         if (_viewer is null || TextArea.Bounds.Height <= 0) return;
-        var rows = (int)((TextArea.Bounds.Height - PageText.Margin.Top - PageText.Margin.Bottom) / PageText.LineHeight);
+        var lineHeight = PageText.LineHeight > 0 ? PageText.LineHeight : PageText.FontSize * 1.4;
+        var rows = (int)((TextArea.Bounds.Height - PageText.Margin.Top - PageText.Margin.Bottom) / lineHeight);
         _viewer.PageLines = Math.Max(1, rows);
     }
 

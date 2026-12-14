@@ -32,18 +32,20 @@ public sealed class AboutDialog : Window
         };
         ok.Click += (_, _) => Close();
         Opened += (_, _) => ok.Focus();
+        var title = new TextBlock { Text = "Tandem", FontSize = 24, FontWeight = FontWeight.SemiBold };
+        title.Bind(TextBlock.ForegroundProperty, title.GetResourceObservable("Tandem.Link"));
         Content = new StackPanel
         {
             Margin = new Thickness(24, 20),
-            Spacing = 6,
+            Spacing = 8,
             MinWidth = 300,
             Children =
             {
-                new TextBlock { Text = "Tandem", FontSize = 20, FontWeight = FontWeight.SemiBold },
+                title,
                 new SelectableTextBlock { Name = "Version", Text = Loc.Format("About_Version", AppVersion.Current) },
                 new TextBlock { Text = Loc.Get("About_Description"), Classes = { "secondary" } },
                 new TextBlock { Text = "© 2026 davron · MIT License", Classes = { "secondary" } },
-                new Border { Height = 10 },
+                new Border { Height = 8 },
                 ok,
             },
         };
