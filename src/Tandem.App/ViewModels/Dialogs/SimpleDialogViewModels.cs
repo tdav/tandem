@@ -84,10 +84,7 @@ public sealed partial class ConflictDialogViewModel(FileEntry source, FileEntry 
 
     /// <summary>The buttons, in order; the first is the default, the last is Esc.</summary>
     public IReadOnlyList<ConflictAction> Actions { get; } =
-    [
-        ConflictAction.Overwrite, ConflictAction.OverwriteOlder, ConflictAction.Skip, ConflictAction.Rename,
-        ConflictAction.Cancel,
-    ];
+        [ConflictAction.Overwrite, ConflictAction.Skip, ConflictAction.Cancel];
 
     /// <summary>The default button: Skip, which changes nothing.</summary>
     public ConflictAction DefaultAction => ConflictAction.Skip;

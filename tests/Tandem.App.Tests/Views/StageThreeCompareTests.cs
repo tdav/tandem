@@ -1,12 +1,7 @@
-using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using Tandem.App.Commands;
 using Tandem.App.Resources;
-using Tandem.App.ViewModels.Dialogs;
 using Tandem.App.ViewModels.Tools;
-using Tandem.App.Views.Dialogs;
 using Tandem.App.Views.Tools;
 using Tandem.Core.Tools.Compare;
 using Tandem.Core.Vfs;
@@ -51,30 +46,5 @@ public sealed class StageThreeCompareTests : LanguageTestBase
         Assert.NotEmpty(model.Ranges);
         Assert.Contains("6E", model.Ranges[0].LeftHex + model.Ranges[0].RightHex);
         window.Close();
-    }
-
-    [AvaloniaFact]
-    public async Task Conflict_compare_keeps_the_dialog_open_and_is_missing_for_links()
-    {
-        await using var app = await TestApp.StartAsync();
-        var source = (await app.Fs.GetEntryAsync(VfsPath.Local(TestApp.Home + "/notes.txt"), Ct))!;
-        var existing = (await app.Fs.GetEntryAsync(VfsPath.Local(TestApp.Home + "/README.md"), Ct))!;
-        var hook = Assert.IsType<Func<FileEntry, FileEntry, Window, Task>>(app.Dialogs.CompareFiles);
-        var dialog = new ConflictDialog(new(source, existing), hook);
-        var answered = dialog.ShowDialog(app.Window);
-        var button = Assert.Single(dialog.GetVisualDescendants().OfType<Button>(), b => b.Name == "CompareFiles");
-        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        var compare = Assert.IsType<FileCompareWindow>(Assert.Single(app.ToolWindows.Open));
-        compare.Close();
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => { });
-        Assert.False(answered.IsCompleted);
-        Assert.True(dialog.IsVisible);
-        dialog.Close();
-        await answered;
-
-        var link = new ConflictDialog(new ConflictDialogViewModel(source with { Kind = EntryKind.Symlink }, existing), hook);
-        link.Show();
-        Assert.DoesNotContain(link.GetVisualDescendants().OfType<Button>(), b => b.Name == "CompareFiles");
-        link.Close();
     }
 }

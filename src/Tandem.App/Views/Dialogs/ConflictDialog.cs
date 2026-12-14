@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Tandem.App.Resources;
 using Tandem.App.Services;
 using Tandem.App.ViewModels.Dialogs;
@@ -21,41 +20,20 @@ public sealed class ConflictDialog : DialogWindow
         Compare = compare;
         var all = new CheckBox { Name = "ApplyToAll", Content = Loc.Get("Conflict_ApplyToAll") };
         all.IsCheckedChanged += (_, _) => vm.ApplyToAll = all.IsChecked == true;
+        all.Margin = new Thickness(0, 4, 0, 0);
+        // Один ряд: «Отмена», «Перезаписать», «Пропустить» (по умолчанию, крайняя справа), все одной ширины.
+        // Флажок «Применить ко всем» — над кнопками, сразу после строк о файлах.
         var buttons = vm.Actions.Select(action =>
         {
             var button = MakeButton(Loc.Enum(action), isDefault: action == vm.DefaultAction,
                 isCancel: action == ConflictAction.Cancel, name: action.ToString());
+            button.Width = 120;
             button.Click += (_, _) => Close(vm.Decide(action));
             return button;
-        }).ToList();
-        if (compare is not null && vm.Source.Kind == EntryKind.File && vm.Existing.Kind == EntryKind.File)
-        {
-            var compareButton = MakeButton(Loc.Get("Compare_ConflictButton"), name: "CompareFiles");
-            compareButton.Click += async (_, _) =>
-            {
-                compareButton.IsEnabled = false;
-                try { await compare(vm.Source, vm.Existing, this); }
-                finally { compareButton.IsEnabled = true; }
-            };
-            buttons.Insert(0, compareButton);
-        }
-        // Два ряда кнопок: сверху — сравнение и перезапись, снизу — «Применить ко всем», «Отмена», «Переименовать»
-        // и «Пропустить» (по умолчанию, крайняя справа). В один ряд шесть кнопок не помещаются в ширину окна.
-        string[] topNames = ["CompareFiles", nameof(ConflictAction.Overwrite), nameof(ConflictAction.OverwriteOlder)];
-        var topRow = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 8, 0, -12), // промежуток между рядами — как между кнопками
-        };
-        foreach (var button in buttons.Where(b => topNames.Contains(b.Name))) topRow.Children.Add(button);
-        var bottom = buttons.Where(b => !topNames.Contains(b.Name))
-            .OrderBy(b => b.IsCancel ? 0 : b.IsDefault ? 2 : 1).ToArray();
+        }).ToArray();
         SetContent(buttons.Single(b => b.IsDefault),
-            [Text(vm.Message), Text(vm.SourceDetails, secondary: true), Text(vm.ExistingDetails, secondary: true),
-                topRow],
-            all, bottom);
+            [Text(vm.Message), Text(vm.SourceDetails, secondary: true), Text(vm.ExistingDetails, secondary: true), all],
+            buttons);
     }
 
     /// <summary>The comparison this dialog was given (<see cref="IDialogService.CompareFiles"/>), or null.</summary>
