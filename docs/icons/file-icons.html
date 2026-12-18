@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tandem · Swiss Blue — Иконки типов файлов (Light / Dark)</title>
+<style>
+  :root {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    color: #151F2E;
+    background: #EBEEF3;
+  }
+  body { margin: 0; padding: 24px; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  p.lead { margin: 0 0 24px; color: #4D5B70; font-size: 14px; }
+  h2 { margin: 28px 0 12px; font-size: 16px; color: #151F2E; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid #D4DAE4;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 14px;
+    border-bottom: 1px solid #D4DAE4;
+    background: #F3F5F9;
+  }
+  .card-title { font-weight: 600; font-size: 14px; }
+  .card-id { font-family: "Consolas", monospace; font-size: 12px; color: #4D5B70; }
+  .panes { display: grid; grid-template-columns: 1fr 1fr; }
+  .pane {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pane.light { background: #FFFFFF; color: #151F2E; }
+  .pane.dark { background: #393F46; color: #F5F8FF; }
+  .sizes { display: flex; align-items: flex-end; gap: 12px; }
+  .row-sample {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .pane.light .row-sample.cursor { background: #D8EAFF; border-left: 3px solid #005DC1; padding-left: 5px; }
+  .pane.dark .row-sample.cursor { background: #294E6B; border-left: 3px solid #6FBEFF; padding-left: 5px; }
+  .exts {
+    padding: 8px 14px;
+    border-top: 1px solid #D4DAE4;
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+    color: #4D5B70;
+  }
+  .swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+  .meta-color { font-family: "Consolas", monospace; font-size: 11px; opacity: 0.78; }
+</style>
+</head>
+<body>
+  <h1>Tandem · Swiss Blue — Иконки типов файлов</h1>
+  <p class="lead">
+    38 типов файлов (Топ-20 повседневных + общая иконка кода и Топ-17 форматов программирования) в светлой и тёмной палитрах Swiss Blue.
+    Источники: <code>src/Tandem.App/Assets/FileIcons/light/</code> и <code>dark/</code>.
+  </p>
+  <h2>Топ-20 общих типов файлов</h2>
+  <div id="general" class="grid"></div>
+  <h2>Программирование (общая иконка кода + Топ-10 и dev-форматы)</h2>
+  <div id="programming" class="grid"></div>
+  <script>
+    const icons = [
+  {
+    "id": "folder",
+    "group": "general",
+    "title": "Папка",
+    "extensions": [
+      "директория"
+    ],
+    "light": "#106BC7",
+    "dark": "#75BFFF"
+  },
+  {
+    "id": "file",
+    "group": "general",
+    "title": "Обычный файл",
+    "extensions": [
+      "*.*"
+    ],
+    "light": "#62728A",
+    "dark": "#B3C4D5"
+  },
+  {
+    "id": "txt",
+    "group": "general",
+    "title": "Текст",
+    "extensions": [
+      ".txt",
+      ".rtf"
+    ],
+    "light": "#475569",
+    "dark": "#CBD5E1"
+  },
+  {
+    "id": "pdf",
+    "group": "general",
+    "title": "PDF-документ",
+    "extensions": [
+      ".pdf"
+    ],
+    "light": "#C81E35",
+    "dark": "#FF8A98"
+  },
+  {
+    "id": "doc",
+    "group": "general",
+    "title": "Документ Word",
+    "extensions": [
+      ".doc",
+      ".docx",
+      ".odt",
+      ".pages"
+    ],
+    "light": "#2769BA",
+    "dark": "#88BFFC"
+  },
+  {
+    "id": "xls",
+    "group": "general",
+    "title": "Таблица Excel",
+    "extensions": [
+      ".xls",
+      ".xlsx",
+      ".ods",
+      ".numbers"
+    ],
+    "light": "#087444",
+    "dark": "#75E3AE"
+  },
+  {
+    "id": "ppt",
+    "group": "general",
+    "title": "Презентация",
+    "extensions": [
+      ".ppt",
+      ".pptx",
+      ".odp",
+      ".key"
+    ],
+    "light": "#C2410C",
+    "dark": "#FFA366"
+  },
+  {
+    "id": "csv",
+    "group": "general",
+    "title": "Таблица CSV",
+    "extensions": [
+      ".csv",
+      ".tsv"
+    ],
+    "light": "#0F766E",
+    "dark": "#5EEAD4"
+  },
+  {
+    "id": "md",
+    "group": "general",
+    "title": "Markdown",
+    "extensions": [
+      ".md",
+      ".markdown"
+    ],
+    "light": "#334155",
+    "dark": "#A8B8CC"
+  },
+  {
+    "id": "image",
+    "group": "general",
+    "title": "Изображение",
+    "extensions": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".heic",
+      ".ico",
+      ".tif"
+    ],
+    "light": "#8553C4",
+    "dark": "#D0ABFF"
+  },
+  {
+    "id": "svg",
+    "group": "general",
+    "title": "Векторная графика",
+    "extensions": [
+      ".svg",
+      ".ai",
+      ".eps",
+      ".fig"
+    ],
+    "light": "#9333EA",
+    "dark": "#E0A8FF"
+  },
+  {
+    "id": "audio",
+    "group": "general",
+    "title": "Аудио",
+    "extensions": [
+      ".mp3",
+      ".wav",
+      ".flac",
+      ".ogg",
+      ".aac",
+      ".m4a"
+    ],
+    "light": "#BC3B62",
+    "dark": "#FF9FB6"
+  },
+  {
+    "id": "video",
+    "group": "general",
+    "title": "Видео",
+    "extensions": [
+      ".mp4",
+      ".mkv",
+      ".mov",
+      ".avi",
+      ".webm",
+      ".m4v"
+    ],
+    "light": "#C0265B",
+    "dark": "#FF8FAB"
+  },
+  {
+    "id": "archive",
+    "group": "general",
+    "title": "Архив",
+    "extensions": [
+      ".zip",
+      ".7z",
+      ".rar",
+      ".tar",
+      ".gz",
+      ".bz2",
+      ".xz",
+      ".tgz"
+    ],
+    "light": "#A46503",
+    "dark": "#F8C466"
+  },
+  {
+    "id": "exe",
+    "group": "general",
+    "title": "Приложение / исполняемый",
+    "extensions": [
+      ".exe",
+      ".msi",
+      ".app",
+      ".dmg",
+      ".dll",
+      ".deb",
+      ".apk"
+    ],
+    "light": "#0284C7",
+    "dark": "#67D2FF"
+  },
+  {
+    "id": "iso",
+    "group": "general",
+    "title": "Образ диска",
+    "extensions": [
+      ".iso",
+      ".img",
+      ".vhd"
+    ],
+    "light": "#4F46E5",
+    "dark": "#A5B4FC"
+  },
+  {
+    "id": "font",
+    "group": "general",
+    "title": "Шрифт",
+    "extensions": [
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2"
+    ],
+    "light": "#7C3AED",
+    "dark": "#C4B5FD"
+  },
+  {
+    "id": "db",
+    "group": "general",
+    "title": "База данных",
+    "extensions": [
+      ".db",
+      ".sqlite",
+      ".sqlite3",
+      ".mdb",
+      ".accdb"
+    ],
+    "light": "#0369A1",
+    "dark": "#7DD3FC"
+  },
+  {
+    "id": "config",
+    "group": "general",
+    "title": "Конфигурация",
+    "extensions": [
+      ".ini",
+      ".cfg",
+      ".conf",
+      ".toml",
+      ".env",
+      ".properties",
+      ".editorconfig"
+    ],
+    "light": "#52637A",
+    "dark": "#B8C7D9"
+  },
+  {
+    "id": "log",
+    "group": "general",
+    "title": "Журнал (лог)",
+    "extensions": [
+      ".log"
+    ],
+    "light": "#925800",
+    "dark": "#F4C77B"
+  },
+  {
+    "id": "code",
+    "group": "programming",
+    "title": "Исходный код (общий)",
+    "extensions": [
+      "код"
+    ],
+    "light": "#007670",
+    "dark": "#64DECE"
+  },
+  {
+    "id": "csharp",
+    "group": "programming",
+    "title": "C# / .NET",
+    "extensions": [
+      ".cs",
+      ".csproj",
+      ".sln",
+      ".slnx",
+      ".axaml"
+    ],
+    "light": "#6D28D9",
+    "dark": "#C4A5FF"
+  },
+  {
+    "id": "js",
+    "group": "programming",
+    "title": "JavaScript",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".cjs"
+    ],
+    "light": "#9A6700",
+    "dark": "#FACC15"
+  },
+  {
+    "id": "ts",
+    "group": "programming",
+    "title": "TypeScript",
+    "extensions": [
+      ".ts",
+      ".tsx",
+      ".mts"
+    ],
+    "light": "#1D4ED8",
+    "dark": "#60A5FA"
+  },
+  {
+    "id": "python",
+    "group": "programming",
+    "title": "Python",
+    "extensions": [
+      ".py",
+      ".pyw",
+      ".ipynb"
+    ],
+    "light": "#2563EB",
+    "dark": "#60A5FA"
+  },
+  {
+    "id": "html",
+    "group": "programming",
+    "title": "HTML",
+    "extensions": [
+      ".html",
+      ".htm"
+    ],
+    "light": "#C2410C",
+    "dark": "#FB923C"
+  },
+  {
+    "id": "css",
+    "group": "programming",
+    "title": "CSS / стили",
+    "extensions": [
+      ".css",
+      ".scss",
+      ".sass",
+      ".less"
+    ],
+    "light": "#0369A1",
+    "dark": "#38BDF8"
+  },
+  {
+    "id": "json",
+    "group": "programming",
+    "title": "JSON",
+    "extensions": [
+      ".json",
+      ".jsonc",
+      ".json5"
+    ],
+    "light": "#B45309",
+    "dark": "#FBBF24"
+  },
+  {
+    "id": "xml",
+    "group": "programming",
+    "title": "XML / XAML",
+    "extensions": [
+      ".xml",
+      ".xaml",
+      ".resx",
+      ".plist",
+      ".xsd"
+    ],
+    "light": "#0F766E",
+    "dark": "#2DD4BF"
+  },
+  {
+    "id": "yaml",
+    "group": "programming",
+    "title": "YAML",
+    "extensions": [
+      ".yml",
+      ".yaml"
+    ],
+    "light": "#BE123C",
+    "dark": "#FDA4AF"
+  },
+  {
+    "id": "sql",
+    "group": "programming",
+    "title": "SQL-скрипт",
+    "extensions": [
+      ".sql"
+    ],
+    "light": "#0E7490",
+    "dark": "#67E8F9"
+  },
+  {
+    "id": "shell",
+    "group": "programming",
+    "title": "Скрипт оболочки",
+    "extensions": [
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".ps1",
+      ".bat",
+      ".cmd"
+    ],
+    "light": "#15803D",
+    "dark": "#4ADE80"
+  },
+  {
+    "id": "cpp",
+    "group": "programming",
+    "title": "C / C++",
+    "extensions": [
+      ".c",
+      ".h",
+      ".cpp",
+      ".hpp",
+      ".cc"
+    ],
+    "light": "#1E40AF",
+    "dark": "#818CF8"
+  },
+  {
+    "id": "java",
+    "group": "programming",
+    "title": "Java / Kotlin",
+    "extensions": [
+      ".java",
+      ".kt",
+      ".kts",
+      ".jar"
+    ],
+    "light": "#B91C1C",
+    "dark": "#F87171"
+  },
+  {
+    "id": "rust",
+    "group": "programming",
+    "title": "Rust",
+    "extensions": [
+      ".rs"
+    ],
+    "light": "#9A3412",
+    "dark": "#FDBA74"
+  },
+  {
+    "id": "go",
+    "group": "programming",
+    "title": "Go",
+    "extensions": [
+      ".go"
+    ],
+    "light": "#0284C7",
+    "dark": "#38BDF8"
+  },
+  {
+    "id": "git",
+    "group": "programming",
+    "title": "Git",
+    "extensions": [
+      ".gitignore",
+      ".gitattributes",
+      ".gitmodules"
+    ],
+    "light": "#DC2626",
+    "dark": "#FCA5A5"
+  },
+  {
+    "id": "docker",
+    "group": "programming",
+    "title": "Docker",
+    "extensions": [
+      "Dockerfile",
+      ".dockerignore"
+    ],
+    "light": "#0284C7",
+    "dark": "#60A5FA"
+  }
+];
+    const base = "../../src/Tandem.App/Assets/FileIcons";
+    function sampleName(icon) {
+      if (icon.id === "folder") return "Documents";
+      const first = icon.extensions[0] || "";
+      if (first.startsWith(".")) return "example" + first;
+      if (first === "Dockerfile") return "Dockerfile";
+      return "example." + icon.id;
+    }
+    function renderPane(icon, theme) {
+      const src = `${base}/${theme}/${icon.id}.svg`;
+      const hex = icon[theme];
+      const name = sampleName(icon);
+      return `
+        <div class="pane ${theme}">
+          <div class="sizes">
+            <img src="${src}" width="16" height="16" alt="${icon.id} 16px">
+            <img src="${src}" width="24" height="24" alt="${icon.id} 24px">
+            <img src="${src}" width="40" height="40" alt="${icon.id} 40px">
+          </div>
+          <div class="row-sample cursor">
+            <img src="${src}" width="16" height="16" alt="">
+            <span>${name}</span>
+          </div>
+          <div class="meta-color"><span class="swatch" style="background:${hex}"></span>${hex}</div>
+        </div>
+      `;
+    }
+    for (const icon of icons) {
+      const host = document.getElementById(icon.group);
+      host.insertAdjacentHTML("beforeend", `
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">${icon.title}</span>
+            <span class="card-id">${icon.id}.svg</span>
+          </div>
+          <div class="panes">
+            ${renderPane(icon, "light")}
+            ${renderPane(icon, "dark")}
+          </div>
+          <div class="exts">${icon.extensions.join("  ")}</div>
+        </section>
+      `);
+    }
+  </script>
+</body>
+</html>

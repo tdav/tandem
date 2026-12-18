@@ -34,6 +34,8 @@
     <AvaloniaResource Include="Assets/Tandem.ico" />
     <!-- Значок окна SSH-консоли на Windows; из build/icon/console.svg через build/icon/make-icons.py. -->
     <AvaloniaResource Include="Assets/Console.ico" />
+    <!-- Светлые и тёмные SVG-иконки типов файлов (общие и языки программирования) для темы Swiss Blue. -->
+    <AvaloniaResource Include="Assets/FileIcons/**/*.svg" />
   </ItemGroup>
 
   <ItemGroup>
