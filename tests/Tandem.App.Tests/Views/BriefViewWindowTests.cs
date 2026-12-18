@@ -79,8 +79,8 @@ public class BriefViewWindowTests : LanguageTestBase
         Assert.Equal(Scroller(app).Viewport.Height, Scroller(app).Extent.Height, 1);
         // Only the columns in view have rows.
         Assert.Null(list.ContainerFromIndex(app.Left.Rows.Count - 1));
-        // No column headers: the brief view has no columns to head.
-        Assert.False(app.PanelView(PanelSide.Left).GetVisualDescendants().OfType<Border>()
+        // В коротком виде шапка столбцов остаётся видимой для быстрой сортировки списка.
+        Assert.True(app.PanelView(PanelSide.Left).GetVisualDescendants().OfType<Border>()
             .Single(b => b.Name == "HeaderRow").IsEffectivelyVisible);
     }
 
@@ -255,5 +255,39 @@ public class BriefViewWindowTests : LanguageTestBase
         app.Main.Workspace.SwitchPanel(); // the right panel shows the full view
         Assert.False(Item(CommandIds.ViewBrief).IsChecked);
         Assert.True(Item(CommandIds.ViewFull).IsChecked);
+    }
+
+    [AvaloniaFact]
+    public async Task Brief_view_column_headers_sort_the_list()
+    {
+        var fs = TestApp.DefaultFileSystem();
+        fs.AddFile($"{TestApp.Home}/small.txt", new byte[10]);
+        fs.AddFile($"{TestApp.Home}/big.bin", new byte[5000]);
+        await using var app = await TestApp.StartAsync(fs);
+        await app.Main.Commands.ExecuteAsync(CommandIds.ViewBrief);
+        app.Pump();
+        app.Pump();
+
+        var view = app.PanelView(PanelSide.Left);
+        var headerRow = view.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "HeaderRow");
+        Assert.True(headerRow.IsEffectivelyVisible);
+
+        Button Header(string name) => view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == name);
+
+        // Клик по «Размер» сортирует файлы по размеру по возрастанию, повторный клик — по убыванию.
+        app.Click(Header("SortBySize"));
+        await TestApp.WaitUntil(() => app.Left.Sort.Column == Tandem.Core.Listing.SortColumn.Size);
+        Assert.False(app.Left.Sort.Descending);
+
+        app.Click(Header("SortBySize"));
+        await TestApp.WaitUntil(() => app.Left.Sort.Descending);
+        var filesDesc = app.Left.Rows.Where(r => !r.IsDirectoryLike).Select(r => r.Name).ToArray();
+        Assert.Equal("big.bin", filesDesc[0]);
+
+        // Клик по «Тип» сортирует по расширению.
+        app.Click(Header("SortByExtension"));
+        await TestApp.WaitUntil(() => app.Left.Sort.Column == Tandem.Core.Listing.SortColumn.Extension);
+        Assert.False(app.Left.Sort.Descending);
+        Assert.Empty(app.Failures);
     }
 }

@@ -83,8 +83,8 @@ public sealed partial class SideViewModel : ObservableObject
     /// <summary>Whether the quick-view panel shows in place of this side's file list.</summary>
     public bool ShowsQuickView => _main.QuickView.IsOpen && _main.QuickView.Side == Side;
 
-    /// <summary>The column headers show with the full view's list; the brief view has no columns to head.</summary>
-    public bool ShowsColumnHeaders => !ShowsQuickView && !IsBrief;
+    /// <summary>Заголовки столбцов для сортировки показываются и в полном, и в коротком виде; скрываются только при быстром просмотре.</summary>
+    public bool ShowsColumnHeaders => !ShowsQuickView;
 
     /// <summary>The quick-view panel's viewer while this side shows it; null otherwise, so only the side that shows
     /// the panel lays out its pages.</summary>
@@ -456,6 +456,28 @@ public sealed partial class SideViewModel : ObservableObject
     [RelayCommand]
     public Task OpenVolumeAsync(VolumeInfo volume) => OpenFolderAsync(VfsPath.Local(volume.MountPoint));
 
+    /// <summary>Можно перейти в корень текущей папки или диска (кнопка «/» в полосе дисков).</summary>
+    public bool CanGoRoot => _panel?.Root is not null;
+
+    /// <summary>Можно подняться на один уровень вверх (кнопка «..» в полосе дисков).</summary>
+    public bool CanGoUp => _panel?.Up is not null;
+
+    /// <summary>Переход в самый верхний корень текущей папки или диска.</summary>
+    [RelayCommand]
+    public Task GoRootAsync()
+    {
+        Activate();
+        return _panel?.GoRootAsync() ?? Task.CompletedTask;
+    }
+
+    /// <summary>Подъём на один уровень вверх.</summary>
+    [RelayCommand]
+    public Task GoUpAsync()
+    {
+        Activate();
+        return _panel?.GoUpAsync() ?? Task.CompletedTask;
+    }
+
     internal Task OpenFolderAsync(VfsPath path)
     {
         Activate();
@@ -549,6 +571,8 @@ public sealed partial class SideViewModel : ObservableObject
         RefreshBreadcrumbs();
         OnVolumesChanged();
         OnPropertyChanged(nameof(CanOpenSshConsole));
+        OnPropertyChanged(nameof(CanGoRoot));
+        OnPropertyChanged(nameof(CanGoUp));
         OnPropertyChanged(nameof(HistoryEntries));
     }
 
@@ -569,6 +593,8 @@ public sealed partial class SideViewModel : ObservableObject
                 RefreshBreadcrumbs();
                 OnVolumesChanged();
                 OnPropertyChanged(nameof(CanOpenSshConsole));
+                OnPropertyChanged(nameof(CanGoRoot));
+                OnPropertyChanged(nameof(CanGoUp));
                 OnPropertyChanged(nameof(HistoryEntries));
                 break;
         }

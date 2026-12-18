@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Tandem.App.Resources;
 using Tandem.Core.Listing;
 using Tandem.Core.Vfs;
+using Tandem.Core.Vfs.Local;
 
 namespace Tandem.App.ViewModels;
 
@@ -214,6 +215,30 @@ public sealed partial class PanelViewModel : ObservableObject, IDisposable
     /// <summary>Where "up" (and the ".." row) leads from the folder shown (<see cref="ProviderRegistry.UpOf"/>); null
     /// when there is no folder or no up.</summary>
     public HostLocation? Up => _hasPath ? UpOf(CurrentPath) : null;
+
+    /// <summary>Переходит в самый верхний корень текущей папки/диска (корень диска или шары на Windows, «/» на Unix,
+    /// корень удалённого сервера или архива). Ничего не делает, если панель уже в корне.</summary>
+    public Task GoRootAsync() =>
+        Root is { } root ? NavigateToAsync(root) : Task.CompletedTask;
+
+    /// <summary>Корневая папка для текущего пути; null, если путь не открыт или панель уже находится в корне.</summary>
+    public VfsPath? Root => _hasPath ? RootOf(CurrentPath) : null;
+
+    private VfsPath? RootOf(VfsPath path)
+    {
+        if (path.ProviderId == VfsPath.LocalProviderId)
+        {
+            var localRoot = LocalPath.VolumeRootOf(path);
+            return localRoot == path ? null : localRoot;
+        }
+
+        if (_providers.TryGet(path.ProviderId, out var provider) &&
+            provider is IHostedProvider hosted &&
+            hosted.GetHostLocation(path) is not null)
+            return null;
+
+        return path.IsRoot ? null : path with { Path = "/" };
+    }
 
     /// <summary>Reads the folder again, keeping the cursor and the selection on the same names. If the folder no
     /// longer exists, moves to its nearest existing ancestor; if the source lost its connection, stays on the folder

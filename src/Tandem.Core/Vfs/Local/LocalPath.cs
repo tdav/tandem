@@ -181,6 +181,26 @@ public static class LocalPath
     public static bool IsVolumeRoot(VfsPath path) =>
         path.ProviderId == VfsPath.LocalProviderId && IsVolumeRoot(path.Path, Current);
 
+    /// <summary>Корень тома для локального VFS-пути: на Windows — диск (<c>/C:</c>) или сетевая шара
+    /// (<c>/UNC/server/share</c>), в остальных случаях (Unix и тестовые пути) — <c>/</c>.</summary>
+    public static string VolumeRootOf(string vfs, LocalPathStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(vfs);
+        if (style != LocalPathStyle.Windows) return "/";
+        var segments = vfs.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length >= 1 && IsDriveSegment(segments[0]))
+            return "/" + segments[0];
+        if (segments.Length >= 3 && segments[0] == UncSegment)
+            return "/" + UncSegment + "/" + segments[1] + "/" + segments[2];
+        return "/";
+    }
+
+    /// <summary>Корень тома для пути в текущей ОС.</summary>
+    public static VfsPath VolumeRootOf(VfsPath path) =>
+        path.ProviderId == VfsPath.LocalProviderId
+            ? path with { Path = VolumeRootOf(path.Path, Current) }
+            : path with { Path = "/" };
+
     /// <summary>True for a VFS path that is exactly a drive (<c>/C:</c>).</summary>
     public static bool IsDriveRoot(string vfs) =>
         vfs.Length == 3 && vfs[0] == '/' && IsDriveSegment(vfs[1..]);

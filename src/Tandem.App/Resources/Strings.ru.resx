@@ -507,6 +507,12 @@
   <data name="View_Forward" xml:space="preserve">
     <value>Вперёд (правый щелчок — история)</value>
   </data>
+  <data name="View_Root" xml:space="preserve">
+    <value>Перейти в корень</value>
+  </data>
+  <data name="View_Up" xml:space="preserve">
+    <value>На уровень вверх</value>
+  </data>
   <data name="View_Favorites" xml:space="preserve">
     <value>Избранное</value>
   </data>

@@ -516,6 +516,12 @@
   <data name="View_Forward" xml:space="preserve">
     <value>Forward (right-click for history)</value>
   </data>
+  <data name="View_Root" xml:space="preserve">
+    <value>Go to root folder</value>
+  </data>
+  <data name="View_Up" xml:space="preserve">
+    <value>Go to parent folder</value>
+  </data>
   <data name="View_Favorites" xml:space="preserve">
     <value>Favorites</value>
   </data>

@@ -39,6 +39,45 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Padding" Value="6,2,3,2" />
         </Style>
+        <Style Selector="Border.driveDivider">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Margin" Value="8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource Tandem.Line}" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Border.driveDivider">
+            <Setter Property="Height" Value="14" />
+            <Setter Property="Margin" Value="6,0" />
+        </Style>
+        <Style Selector="Border.navChip">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource Tandem.Button}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Tandem.Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Tandem.CornerRadius.RadiusButton}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource Tandem.ButtonShadow}" />
+        </Style>
+        <Style Selector="Border.navChip.unavailable">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+        <Style Selector="Button.driveNav">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinWidth" Value="26" />
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Tandem.CornerRadius.RadiusButton}" />
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.Ink}" />
+        </Style>
+        <Style Selector="DockPanel#Chrome.compact Button.driveNav">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinWidth" Value="22" />
+            <Setter Property="Padding" Value="5,2" />
+        </Style>
+        <Style Selector="Button.driveNav.unavailable">
+            <Setter Property="Foreground" Value="{DynamicResource Tandem.InkDisabled}" />
+        </Style>
         <Style Selector="ProgressBar#Usage">
             <Setter Property="Foreground" Value="{DynamicResource Tandem.InkMuted}" />
         </Style>
@@ -193,47 +232,65 @@
                Background="{DynamicResource Tandem.Bar}" ClipToBounds="True">
         <Border x:Name="VolumeBar" DockPanel.Dock="Top" IsVisible="{Binding ShowsVolumeBarForFiles}">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                <!-- The drive face goes to the root. The arrow always lists all mounted volumes. -->
-                <Border VerticalAlignment="Center" HorizontalAlignment="Left" BoxShadow="{DynamicResource Tandem.ButtonShadow}"
-                        IsVisible="{Binding PrimaryVolume, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        Background="{DynamicResource Tandem.Button}" BorderBrush="{DynamicResource Tandem.Line}"
-                        CornerRadius="{DynamicResource Tandem.CornerRadius.RadiusButton}" BorderThickness="1">
-                    <DockPanel>
-                        <Button x:Name="VolumeMenuButton" DockPanel.Dock="Right" Classes="flat panelIcon" Width="21"
-                                ToolTip.Tip="{loc:Tr Key=Sidebar_Volumes}" AutomationProperties.Name="{loc:Tr Key=Sidebar_Volumes}">
-                            <Button.Flyout><MenuFlyout /></Button.Flyout>
-                            <v:SwissIcon Kind="down" Width="12" Height="12" Foreground="{DynamicResource Tandem.InkMuted}" />
-                        </Button>
-                        <ItemsControl x:Name="VolumeButtons" ItemsSource="{Binding Volumes}" ClipToBounds="True">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <DockPanel LastChildFill="False" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="platform:VolumeInfo">
-                                    <Button Classes="flat drive" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
-                                            Command="{Binding $parent[v:PanelView].((vm:SideViewModel)DataContext).OpenVolumeCommand}"
-                                            CommandParameter="{Binding}">
-                                        <Button.IsVisible>
-                                            <MultiBinding Converter="{x:Static v:PanelView.ShowDrive}">
-                                                <Binding />
-                                                <Binding Path="$parent[v:PanelView].((vm:SideViewModel)DataContext).PrimaryVolume" />
-                                            </MultiBinding>
-                                        </Button.IsVisible>
-                                        <DockPanel>
-                                            <v:SwissIcon DockPanel.Dock="Left" Margin="0,0,6,0"
-                                                         Kind="{Binding IsRemovable, Converter={x:Static v:PanelView.DriveIcon}}"
-                                                         Width="16" Height="16" Foreground="{DynamicResource Tandem.Link}" />
-                                            <TextBlock Text="{Binding ShortName}" FontWeight="SemiBold" MaxWidth="180"
-                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        </DockPanel>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </DockPanel>
-                </Border>
+                <!-- Кнопки дисков и раздельно рядом — быстрая навигация в корень («/») и на уровень вверх («..»).
+                     В узкой панели сначала резервируются «/» и «..» справа, а капсула дисков сжимается без наезда на объём. -->
+                <DockPanel VerticalAlignment="Center" HorizontalAlignment="Left" LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Border Classes="navChip" Classes.unavailable="{Binding !CanGoRoot}">
+                            <Button x:Name="GoRootButton" Classes="flat driveNav" Classes.unavailable="{Binding !CanGoRoot}"
+                                    Content="/" Command="{Binding GoRootCommand}"
+                                    ToolTip.Tip="{loc:Tr Key=View_Root}" AutomationProperties.Name="{loc:Tr Key=View_Root}" />
+                        </Border>
+                        <Border Classes="navChip" Classes.unavailable="{Binding !CanGoUp}">
+                            <Button x:Name="GoUpButton" Classes="flat driveNav" Classes.unavailable="{Binding !CanGoUp}"
+                                    Content=".." Command="{Binding GoUpCommand}"
+                                    ToolTip.Tip="{loc:Tr Key=View_Up}" AutomationProperties.Name="{loc:Tr Key=View_Up}" />
+                        </Border>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Right" Classes="driveDivider"
+                            IsVisible="{Binding PrimaryVolume, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <!-- The drive face goes to the root. The arrow always lists all mounted volumes. -->
+                    <Border VerticalAlignment="Center" BoxShadow="{DynamicResource Tandem.ButtonShadow}"
+                            IsVisible="{Binding PrimaryVolume, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Background="{DynamicResource Tandem.Button}" BorderBrush="{DynamicResource Tandem.Line}"
+                            CornerRadius="{DynamicResource Tandem.CornerRadius.RadiusButton}" BorderThickness="1">
+                        <DockPanel>
+                            <Button x:Name="VolumeMenuButton" DockPanel.Dock="Right" Classes="flat panelIcon" Width="21"
+                                    ToolTip.Tip="{loc:Tr Key=Sidebar_Volumes}" AutomationProperties.Name="{loc:Tr Key=Sidebar_Volumes}">
+                                <Button.Flyout><MenuFlyout /></Button.Flyout>
+                                <v:SwissIcon Kind="down" Width="12" Height="12" Foreground="{DynamicResource Tandem.InkMuted}" />
+                            </Button>
+                            <ItemsControl x:Name="VolumeButtons" ItemsSource="{Binding Volumes}" ClipToBounds="True">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <DockPanel LastChildFill="False" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="platform:VolumeInfo">
+                                        <Button Classes="flat drive" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                                                Command="{Binding $parent[v:PanelView].((vm:SideViewModel)DataContext).OpenVolumeCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Button.IsVisible>
+                                                <MultiBinding Converter="{x:Static v:PanelView.ShowDrive}">
+                                                    <Binding />
+                                                    <Binding Path="$parent[v:PanelView].((vm:SideViewModel)DataContext).PrimaryVolume" />
+                                                </MultiBinding>
+                                            </Button.IsVisible>
+                                            <DockPanel>
+                                                <v:SwissIcon DockPanel.Dock="Left" Margin="0,0,6,0"
+                                                             Kind="{Binding IsRemovable, Converter={x:Static v:PanelView.DriveIcon}}"
+                                                             Width="16" Height="16" Foreground="{DynamicResource Tandem.Link}" />
+                                                <TextBlock Text="{Binding ShortName}" FontWeight="SemiBold" MaxWidth="180"
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Border>
+                </DockPanel>
                 <Button x:Name="OpenSshConsole" Grid.Column="1" IsVisible="{Binding CanOpenSshConsole}"
                         Command="{Binding OpenSshConsoleCommand}" ToolTip.Tip="{loc:Tr Key=Menu_net_console}"
                         Padding="6,1" MinHeight="0" VerticalAlignment="Center" FontWeight="SemiBold"
