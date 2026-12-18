@@ -86,7 +86,7 @@ if [[ -f "$PLIST" ]]; then
     check_plist CFBundleExecutable Tandem.App
     check_plist CFBundlePackageType APPL
     check_plist CFBundleIconFile Tandem
-    check_plist CFBundleShortVersionString 0.12.0
+    check_plist CFBundleShortVersionString 0.13.0
     check_plist CFBundleVersion 13
     check_plist CFBundleInfoDictionaryVersion 6.0
     check_plist CFBundleDevelopmentRegion en
